@@ -254,7 +254,11 @@ export default function DashboardHome() {
 
           <DemographyCard
             title="Health Allocation"
-            value={formatNumber(stateData.healthFin?.[0]?.value * 100 || 0)}
+            value={formatNumber(
+              stateData?.healthFin?.[0]?.value
+                ? stateData.healthFin[0].value * 100
+                : 0,
+            )}
             icon={
               <Image
                 src={healthAllocation}
@@ -263,7 +267,7 @@ export default function DashboardHome() {
                 height={24}
               />
             }
-            showRed={stateData.healthFin?.[0]?.value < 0.15}
+            showRed={(stateData?.healthFin?.[0]?.value ?? 1) < 0.15}
           />
         </div>
 
