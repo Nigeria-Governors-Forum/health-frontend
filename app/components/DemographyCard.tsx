@@ -15,6 +15,7 @@ interface DemographyCardProps {
   subtitle?: string;
   showPerCapita?: boolean;
   showSqm?: boolean;
+  showRed?: boolean;
 }
 
 const DemographyCard: React.FC<DemographyCardProps> = ({
@@ -27,6 +28,7 @@ const DemographyCard: React.FC<DemographyCardProps> = ({
   subtitle,
   showPerCapita = false,
   showSqm = false,
+  showRed = false,
 }) => {
   const ArrowUp = "/svg/arrowUp.svg";
   const ArrowDown = "/svg/arrowDown.svg";
@@ -55,7 +57,7 @@ const DemographyCard: React.FC<DemographyCardProps> = ({
 
       {/* Value */}
       <div className="flex min-w-0 flex-col items-baseline gap-2 pr-1 text-xl font-bold text-green-600 sm:flex-row sm:justify-between sm:pr-4 sm:text-2xl">
-        <span className="flex min-w-0 flex-wrap items-baseline gap-1.5">
+        <span className={`flex min-w-0 flex-wrap items-baseline gap-1.5 ${showRed ? "text-red-500" : ""}`}>
           {value}
           {showPerCapita && (
             <span className="text-sm text-gray-500 italic font-normal">

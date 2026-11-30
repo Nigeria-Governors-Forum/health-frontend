@@ -149,11 +149,7 @@ export default function DashboardHome() {
     return (stateData?.graph_data ?? []).map((item: any) => ({
       year: item.year,
 
-      // ANC is already a proportion
-      anc:
-        item.fourth_anc_visit != null
-          ? Number((item.fourth_anc_visit * 100).toFixed(1))
-          : null,
+      anc: item.fourth_anc_visit || null,
 
       // Convert stunting count to percentage
       stunting:
@@ -161,11 +157,7 @@ export default function DashboardHome() {
           ? Number(((item.stunting / population) * 100).toFixed(1))
           : null,
 
-      // Convert zero-dose count to percentage
-      zeroDose:
-        item.zero_dose != null && population > 0
-          ? Number(((item.zero_dose / population) * 100).toFixed(1))
-          : null,
+      zeroDose: item.zero_dose || null,
     }));
   };
 
@@ -173,7 +165,7 @@ export default function DashboardHome() {
 
   const lines = [
     { key: "anc", name: "4th ANC", color: "#155DFC" },
-    { key: "stunting", name: "Stunting", color: "#F98600" },
+    // { key: "stunting", name: "Stunting", color: "#F98600" },
     { key: "zeroDose", name: "Zero Dose", color: "#7600CD" },
   ];
 
@@ -262,7 +254,7 @@ export default function DashboardHome() {
 
           <DemographyCard
             title="Health Allocation"
-            value={formatNumber(stateData?.healthFin?.value || "N/A")}
+            value={formatNumber(stateData.healthFin?.[0]?.value * 100 || 0)}
             icon={
               <Image
                 src={healthAllocation}
@@ -271,6 +263,7 @@ export default function DashboardHome() {
                 height={24}
               />
             }
+            showRed={stateData.healthFin?.[0]?.value < 0.15}
           />
         </div>
 

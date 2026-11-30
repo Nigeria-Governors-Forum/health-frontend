@@ -54,7 +54,9 @@ const Topbar: React.FC<TopbarProps> = ({
   useEffect(() => {
     if (!selectedYear) return;
 
-    const zoneArea = selectedState ? getZoneByState(selectedState.toLocaleLowerCase()) : null;
+    const zoneArea = selectedState
+      ? getZoneByState(selectedState.toLocaleLowerCase())
+      : null;
     const computedZone = zoneArea?.zone || "Zonal";
 
     const titleMap: Record<string, string> = {
@@ -86,7 +88,10 @@ const Topbar: React.FC<TopbarProps> = ({
     setTopBarTitle(titleMap[pathname] || title);
   }, [selectedYear, pathname, title, onYearChange, selectedState]);
 
-  const years = Array.from({ length: 10 }, (_, i) => 2025 - i);
+  const years = Array.from(
+    { length: 11 },
+    (_, i) => new Date().getFullYear() - 10 + i,
+  );
 
   const handleLogout = () => setShowConfirm(true);
 
@@ -105,7 +110,6 @@ const Topbar: React.FC<TopbarProps> = ({
   });
 
   const StateLogo = selectedState ? logos[selectedState] : null;
-
 
   return (
     <div className="w-full bg-[#F5F7FA] border-b px-4 py-3 md:py-4">
@@ -138,7 +142,7 @@ const Topbar: React.FC<TopbarProps> = ({
 
         <div className="flex items-center gap-2 bg-[#00A141] text-white text-xs px-2.5 py-1 rounded-full font-medium">
           <Image
-            src={'/svg/globe.svg'}
+            src={"/svg/globe.svg"}
             alt={selectedState}
             width={14}
             height={14}
@@ -195,7 +199,9 @@ const Topbar: React.FC<TopbarProps> = ({
           <h1 className="text-black font-bold text-base md:text-xl leading-snug">
             {topBarTitle}
           </h1>
-          <p className="text-xs md:text-lg text-gray-600 mt-0.5">{currentDate}</p>
+          <p className="text-xs md:text-lg text-gray-600 mt-0.5">
+            {currentDate}
+          </p>
         </div>
 
         {/* COLUMN 3 — User + Logo (Desktop only) */}
@@ -203,7 +209,7 @@ const Topbar: React.FC<TopbarProps> = ({
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2 bg-green-600 text-white text-sm px-3 py-1 rounded-full">
               <Image
-                src={'/svg/globe.svg'}
+                src={"/svg/globe.svg"}
                 alt={selectedState}
                 width={20}
                 height={20}
