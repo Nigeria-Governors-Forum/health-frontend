@@ -68,6 +68,8 @@ const HealthFinance = () => {
   const stateTotal = Number(stateData?.state_budget?.total) || 0;
   const healthTotal = Number(stateData?.health_budget?.total) || 0;
 
+  const perCapital = stateTotal / healthTotal || 0;
+
   const percentage =
     healthTotal > 0 ? ((healthTotal / stateTotal) * 100).toFixed(2) : "0";
 
@@ -103,15 +105,10 @@ const HealthFinance = () => {
             variant="simple"
             title="Health Expenditure per Capita"
             amount={
-              formatNumber(
-                parseFloat(
-                  Number(stateData?.expenditure?.[0]?.per_capita).toFixed(2),
-                ),
-              ) as string
+              perCapital.toFixed(2) === "NaN" ? "0.00" : perCapital.toFixed(2)
             }
             currencySymbol="₦"
-            currencyDenotation="T"
-
+            currencyDenotation={stateData?.state_budget?.currencyDenotation || ""}
           />
         </div>
 
