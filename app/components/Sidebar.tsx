@@ -86,12 +86,6 @@ export const navItem: NavItem[] = [
         label: "Score Cards",
         roles: ["user", "h-admin", "s-admin"],
       },
-      // {
-      //   href: "/dashboard/service-coverage",
-      //   icon: <FaMoneyCheck />,
-      //   label: "Service Coverage",
-      //   roles: ["user", "h-admin", "s-admin"],
-      // },
       {
         href: "/dashboard/health-outcomes",
         icon: <FaMoneyCheck />,
