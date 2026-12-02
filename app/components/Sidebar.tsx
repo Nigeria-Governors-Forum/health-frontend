@@ -35,13 +35,13 @@ export const navItem: NavItem[] = [
   {
     label: "Health",
     icon: HealthIcon,
-    roles: ["user", "h-admin", "s-admin"],
+    roles: ["user", "ngf", "h-admin", "s-admin"],
     children: [
       {
         href: "/dashboard/",
         icon: <FaTachometerAlt />,
         label: "Dashboard",
-        roles: ["user", "h-admin", "s-admin"],
+        roles: ["user", "ngf", "h-admin", "s-admin"],
       },
       {
         href: "/dashboard/demography",
@@ -117,12 +117,12 @@ export const navItem: NavItem[] = [
       //   label: "Data Upload",
       //   roles: ["h-admin", "s-admin", "s-admin"],
       // },
-      // {
-      //   href: "/dashboard/register",
-      //   icon: <FaMoneyCheck />,
-      //   label: "Register User",
-      //   roles: ["h-admin", "s-admin", "s-admin"],
-      // },
+      {
+        href: "/dashboard/register",
+        icon: <FaMoneyCheck />,
+        label: "Register User",
+        roles: ["ngf", "h-admin", "s-admin"],
+      },
     ],
   },
   // {

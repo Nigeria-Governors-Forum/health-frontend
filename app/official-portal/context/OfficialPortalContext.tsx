@@ -84,6 +84,7 @@ export const SHP_PAGE_ROUTES: Record<string, string> = {
   comments: "/official-portal/comments",
   admin: "/official-portal/admin",
   "health-admin": "/official-portal/health-admin",
+  users: "/official-portal/users",
 };
 
 export function getPageRoute(pageId: string): string {
@@ -107,6 +108,7 @@ export const SPECIAL_PAGE_TITLES: Record<string, string> = {
   comments: "Comments & Resolutions",
   admin: "System administration",
   "health-admin": "Health Admin console",
+  users: "User & Role Management",
 };
 
 export function buildShpSections(stateName: string): ShpSectionDef[] {

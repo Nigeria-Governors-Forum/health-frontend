@@ -4,6 +4,7 @@ export const Endpoints = {
     login: "/user/login",
     officialLogin: "/user/official-login",
     register: "/user/register",
+    resetPassword: "/user/reset-password",
     profile: "/user/me",
   },
   dashboard: {

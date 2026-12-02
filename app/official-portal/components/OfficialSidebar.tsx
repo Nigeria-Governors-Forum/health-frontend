@@ -29,9 +29,9 @@ export default function OfficialSidebar() {
     dhprs: [],
     mda: [],
     hch: ["review"],
-    ngf: ["dash", "cta"],
-    "h-admin": ["health-admin", "dash"],
-    "s-admin": ["admin", "dash", "cta"],
+    ngf: ["dash", "cta", "users"],
+    "h-admin": ["health-admin", "users", "dash"],
+    "s-admin": ["admin", "users", "dash", "cta"],
   };
 
   const topSpecial = topSpecialMap[role] ?? [];

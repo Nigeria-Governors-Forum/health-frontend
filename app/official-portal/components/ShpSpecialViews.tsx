@@ -836,12 +836,19 @@ export function AdminConsoleView({ mode }: { mode: "admin" | "health-admin" }) {
         >
           Open Analytics Dashboard
         </Link>
+        <button
+          type="button"
+          onClick={() => goToPage("users")}
+          className="min-h-[42px] inline-flex items-center rounded-[9px] bg-[#017F01] text-white font-bold px-4 py-2 text-sm hover:bg-[#026A02]"
+        >
+          Manage Users &amp; Passwords
+        </button>
         {isSuper ? (
           <Link
             href="/dashboard/register"
             className="min-h-[42px] inline-flex items-center rounded-[9px] bg-white text-[#017F01] ring-1 ring-inset ring-[#017F01] font-bold px-4 py-2 text-sm hover:bg-[#EEF6EC]"
           >
-            Manage Users &amp; Roles
+            Dashboard User Console
           </Link>
         ) : (
           <Link

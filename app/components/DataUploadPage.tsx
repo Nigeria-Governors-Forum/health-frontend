@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { connectSSE } from "@/app/api-client/src";
+import { connectSSE, getApiUrl } from "@/app/api-client/src";
 import React, { useEffect, useState, useRef } from "react";
 import { FiCalendar, FiChevronDown, FiFolder, FiX } from "react-icons/fi";
 import { FaSpinner } from "react-icons/fa";
@@ -35,7 +35,7 @@ const UploadPage = ({
 
   useEffect(() => {
     const disconnect = connectSSE<UploadProgress>(
-      `${process.env.NEXT_PUBLIC_API_URL}/user/progress/details`,
+      `${getApiUrl()}/user/progress/details`,
       (data) => {
         setProgress(data);
       }
@@ -106,7 +106,7 @@ const UploadPage = ({
       setMessage("⏳ Uploading...");
 
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/user/data/${year}`,
+        `${getApiUrl()}/user/data/${year}`,
         {
           method: "POST",
           body: formData,
