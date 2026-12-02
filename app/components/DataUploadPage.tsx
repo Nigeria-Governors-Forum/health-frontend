@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { connectSSE } from "@/app/api-client/src";
 import React, { useEffect, useState, useRef } from "react";
 import { FiCalendar, FiChevronDown, FiFolder, FiX } from "react-icons/fi";
@@ -199,6 +200,15 @@ const UploadPage = ({
                 </div>
               )}
             </div>
+          </div>
+
+          {/* File Drop/Choose Section */}
+          <div className="mb-4 rounded-xl border border-green-200 bg-green-50/70 px-4 py-3 text-xs text-green-900">
+            <b>Notice:</b> Excel upload covers historical data through <b>2025</b>. For <b>2026 onward</b>, state data entered in the{" "}
+            <Link href="/official-login" className="font-bold underline text-[#00A141]">
+              Official Data Collection Portal
+            </Link>{" "}
+            feeds directly into the dashboard.
           </div>
 
           {/* File Drop/Choose Section */}

@@ -13,8 +13,14 @@ async function request<T>(
     ...headers,
   };
 
-  if (path !== Endpoints.auth.login || path !== Endpoints.auth.register) {
-    const token = sessionStorage.getItem("token");
+  const isPublicAuthPath =
+    path === Endpoints.auth.login ||
+    path === Endpoints.auth.officialLogin ||
+    path === Endpoints.auth.register;
+
+  if (!isPublicAuthPath && typeof window !== "undefined") {
+    const token =
+      sessionStorage.getItem("token") || localStorage.getItem("token");
     if (token) {
       finalHeaders.Authorization = `Bearer ${token}`;
     }

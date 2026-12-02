@@ -2,6 +2,7 @@
 export const Endpoints = {
   auth: {
     login: "/user/login",
+    officialLogin: "/user/official-login",
     register: "/user/register",
     profile: "/user/me",
   },
@@ -60,6 +61,23 @@ export const Endpoints = {
   users: {
     list: "/user",
     email: (id: string) => `/user/${id}`,
+    officialTeam: "/user/official-team",
+    officialInvite: "/user/official-invite",
+  },
+  shpComments: {
+    list: "/shp-comments",
+    create: "/shp-comments",
+    updateStatus: (id: number) => `/shp-comments/${id}/status`,
+    notifications: "/shp-comments/notifications",
+    markNotificationsRead: "/shp-comments/notifications/read",
+  },
+  shpSubmissions: {
+    getOne: "/shp-submissions",
+    all: "/shp-submissions/all",
+    saveDraft: "/shp-submissions/draft",
+    submit: "/shp-submissions/submit",
+    publish: "/shp-submissions/publish",
+    review: "/shp-submissions/review",
   },
   documents: {
     list: "/documents",
