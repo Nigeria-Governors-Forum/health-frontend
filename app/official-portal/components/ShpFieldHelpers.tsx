@@ -274,7 +274,7 @@ export function ShpInput({
     );
   }
 
-  const baseInputCls = `w-full border-[1.5px] rounded-lg px-2.5 py-2 bg-white text-base min-h-[42px] transition focus:border-[#017F01] focus:outline-none focus:ring-3 focus:ring-[#017F01]/15 ${isInvalid
+  const baseInputCls = `w-full border-[1.5px] rounded-xl px-3 py-2 bg-white/90 backdrop-blur-xs text-[15px] min-h-[42px] shadow-[inset_0_1px_2px_rgba(11,61,23,0.03)] transition-all focus:bg-white focus:border-[#017F01] focus:outline-none focus:ring-4 focus:ring-[#017F01]/12 ${isInvalid
     ? "border-[#C62828] bg-[#FFF7F6]"
     : "border-[#D7DFD9]"
     } ${ringCls}`;
@@ -583,12 +583,15 @@ export function StatTile({
 
   return (
     <div
-      className={`flex flex-col gap-2.5 border-[1.5px] border-[#D7DFD9] rounded-xl p-3 ${f.src === "calc" ? "bg-[#F3F8F2]" : "bg-white"
-        }`}
+      className={`flex flex-col gap-2.5 border rounded-2xl p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-10px_rgba(11,61,23,0.16)] ${
+        f.src === "calc"
+          ? "bg-gradient-to-br from-[#F3F8F2]/90 to-[#E7F2E6]/80 border-[#CFE0D0] backdrop-blur-md"
+          : "ngf-glass-card"
+      }`}
     >
       <div className="flex items-start justify-between gap-2.5">
         <div className="flex items-start gap-2.5 min-w-0 flex-1">
-          <span className="w-9 h-9 rounded-[10px] bg-[#EEF6EC] text-[#017F01] grid place-items-center shrink-0">
+          <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#EEF6EC] to-[#D8ECD7] text-[#017F01] ring-1 ring-[#017F01]/15 shadow-xs grid place-items-center shrink-0">
             {icon}
           </span>
           <div className="flex flex-col items-start min-w-0 capitalize">
@@ -616,11 +619,11 @@ export function StatTile({
 
 export function GuidanceBar({ text }: { text: string }) {
   return (
-    <div className="grid grid-cols-[auto_minmax(0,1fr)] sm:grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-3.5 gap-y-1.5 bg-[#FFF3D1] rounded-2xl sm:rounded-[40px] p-2.5 sm:pr-5 mb-5">
-      <span className="w-11 h-11 rounded-full bg-[#B8860B] grid place-items-center text-white text-lg font-bold shrink-0">
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] sm:grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-3.5 gap-y-1.5 bg-gradient-to-r from-[#FFF7DF]/90 via-[#FFF2CD]/85 to-[#FEF8E7]/90 backdrop-blur-md border border-[#B8860B]/20 shadow-xs rounded-2xl sm:rounded-[40px] p-2.5 sm:pr-5 mb-5">
+      <span className="w-11 h-11 rounded-full bg-gradient-to-br from-[#C89412] to-[#9E7105] shadow-sm grid place-items-center text-white text-lg font-bold shrink-0">
         💡
       </span>
-      <b className="text-[#7a5a06] text-[17px]">Guidance</b>
+      <b className="text-[#7a5a06] text-[17px] tracking-tight">Guidance</b>
       <p className="col-span-full sm:col-span-1 m-0 text-[15px] text-[#3b3420] leading-snug">
         {text}
       </p>
@@ -645,30 +648,33 @@ export function PageFrame({
 
   return (
     <article
-      className={`bg-white rounded-md p-4 sm:p-9 mb-5 ${preview
-        ? "border border-[#D7DFD9]"
-        : "shadow-[0_1px_2px_rgba(11,61,23,0.08),0_8px_28px_rgba(11,61,23,0.07)]"
+      className={`rounded-2xl p-4 sm:p-9 mb-5 ${preview
+        ? "bg-white/85 backdrop-blur-md border border-[#D7DFD9]"
+        : "ngf-glass-panel"
         }`}
     >
-      <header className="flex items-center gap-2.5 text-xs text-[#55615B] border-b-2 border-[#017F01] pb-2 mb-4">
-        <Image
-          src="/images/ngf-logo.png"
-          alt="NGF"
-          width={88}
-          height={22}
-          className="h-[22px] w-auto"
-        />
-        <span>
-          {st} Health Profile {currentYear}
-        </span>
+      <header className="flex items-center justify-between gap-2.5 text-xs text-[#55615B] border-b border-emerald-950/10 pb-3 mb-4">
+        <div className="flex items-center gap-2.5">
+          <Image
+            src="/images/ngf-logo.png"
+            alt="NGF"
+            width={88}
+            height={22}
+            className="h-[22px] w-auto"
+          />
+          <span className="font-semibold text-[#4D6354]">
+            {st} Health Profile {currentYear}
+          </span>
+        </div>
+        <span className="hidden sm:inline-block h-1.5 w-16 rounded-full bg-gradient-to-r from-[#017F01] to-[#B8860B] opacity-75" />
       </header>
 
       <div className="flex flex-wrap items-center gap-2.5 mb-3.5">
-        <h2 className="text-2xl sm:text-[32px] font-bold text-[#017F01] tracking-tight leading-tight">
+        <h2 className="text-2xl sm:text-[32px] font-extrabold text-[#0B3D17] tracking-tight leading-tight">
           {page?.title || pid}
         </h2>
         {page?.chip && (
-          <span className="bg-[#017F01] text-white font-bold text-[15px] rounded-md px-2 py-0.5">
+          <span className="bg-gradient-to-r from-[#017F01] to-[#0B5A1D] text-white font-bold text-[13px] rounded-full px-3 py-0.5 shadow-xs">
             {page.chip}
           </span>
         )}

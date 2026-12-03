@@ -5,10 +5,10 @@ import { FieldSource, TAG_LABELS } from "../../data/shpEngine";
 
 export function ThHeader({ text, src }: { text: string; src?: FieldSource }) {
   return (
-    <th className="bg-[#0B3D17] text-white text-left font-bold py-2.5 px-3 text-sm align-bottom first:rounded-tl-[10px] last:rounded-tr-[10px]">
+    <th className="bg-gradient-to-b from-[#0E4A1C] to-[#0B3D17] text-white text-left font-bold py-3 px-3.5 text-sm align-bottom first:rounded-tl-xl last:rounded-tr-xl border-b border-[#072B10]">
       {text}
       {src && (
-        <small className="block font-semibold text-[11px] text-[#F6DE9C]">
+        <small className="block font-semibold text-[11px] text-[#F6DE9C] mt-0.5">
           {TAG_LABELS[src]}
         </small>
       )}

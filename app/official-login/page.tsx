@@ -82,50 +82,62 @@ export default function OfficialLoginPage() {
   return (
     <>
       <Toaster position="top-right" />
-      <section className="min-h-screen grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] bg-[#F3F8F2] text-[#1C2421]">
+      <section className="min-h-screen grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] ngf-ambient-bg text-[#1C2421]">
         {/* Left photo panel matching SHP 2027 reference */}
-        <div className="relative min-h-[300px] lg:min-h-screen bg-[#0B3D17] overflow-hidden">
+        <div className="relative min-h-[320px] lg:min-h-screen bg-[#0B3D17] overflow-hidden">
           <Image
             src="/images/ngf-meeting.jpg"
             alt="Governors seated around the Nigeria Governors' Forum meeting table"
             fill
             priority
-            className="object-cover"
+            className="object-cover scale-[1.02]"
           />
           <div
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(180deg, rgba(11,61,23,.15) 0%, rgba(11,61,23,.55) 45%, rgba(11,61,23,.94) 100%)",
+                "linear-gradient(180deg, rgba(11,61,23,.20) 0%, rgba(11,61,23,.58) 48%, rgba(7,38,14,.95) 100%)",
             }}
           />
+          <div className="absolute top-6 left-[clamp(24px,5vw,64px)] z-10 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/12 backdrop-blur-md px-3.5 py-1.5 text-xs font-bold tracking-wide text-[#F6DE9C] shadow-lg">
+            <span className="h-2 w-2 rounded-full bg-[#F6DE9C]" />
+            Nigeria Governors&apos; Forum · Official Portal
+          </div>
           <div className="absolute left-[clamp(24px,5vw,64px)] right-[clamp(24px,5vw,64px)] bottom-[clamp(28px,6vh,64px)] z-10 text-white">
-            <span className="block w-[72px] h-1 bg-[#B8860B] mb-[18px]" />
-            <h1 className="text-[clamp(34px,4.5vw,56px)] font-extrabold leading-[1.03] tracking-[-0.02em]">
+            <span className="block w-[72px] h-1 rounded-full bg-gradient-to-r from-[#F6DE9C] to-[#B8860B] mb-[18px]" />
+            <h1 className="text-[clamp(34px,4.5vw,56px)] font-extrabold leading-[1.03] tracking-[-0.02em] drop-shadow-sm">
               State Health Profile{" "}
               <span className="text-[#F6DE9C]">{currentYear}</span>
             </h1>
             <p className="mt-3.5 text-base sm:text-[18px] max-w-[34em] text-[#E8F1EA] leading-relaxed">
               Data collection portal ({currentYear - 1} data). Confirm what NGF
-              has pre-filled, complete what has changed, and send it to the
-              Honourable Commissioner for Health for approval.
+              has pre-filled, complete what has changed, and send it through
+              state &amp; NGF approvals.
             </p>
           </div>
         </div>
 
-        {/* Right login panel */}
-        <div className="flex flex-col justify-center bg-white p-[clamp(28px,5vw,72px)]">
-          <div className="w-full max-w-[460px] mx-auto lg:mx-0">
+        {/* Right glassmorphism login panel */}
+        <div className="relative flex flex-col justify-center p-[clamp(24px,5vw,64px)] overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#017F01]/12 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-24 left-8 h-72 w-72 rounded-full bg-[#F6DE9C]/45 blur-3xl"
+          />
+          <div className="relative z-10 w-full max-w-[460px] mx-auto ngf-glass-panel rounded-3xl p-6 sm:p-9">
             <Image
               src="/images/ngf-logo.png"
               alt="Nigeria Governors' Forum"
               width={260}
               height={76}
               priority
-              className="w-[min(240px,70%)] h-auto mb-7"
+              className="w-[min(220px,68%)] h-auto mb-6"
             />
 
-            <h2 className="text-[28px] font-bold text-[#0B3D17] leading-tight">
+            <h2 className="text-[28px] font-extrabold text-[#0B3D17] leading-tight tracking-tight">
               Sign in
             </h2>
             <p className="text-[#55615B] mt-1.5 mb-6 text-[15px]">

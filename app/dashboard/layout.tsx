@@ -103,7 +103,7 @@ export default function DashboardLayout({
           <div
             aria-label="sidebar-wrapper"
             className={`
-              fixed left-0 top-0 h-full z-10 transition-all duration-300 bg-white shadow
+              fixed left-0 top-0 h-full z-10 transition-all duration-300 bg-white/85 backdrop-blur-xl border-r border-emerald-950/10 shadow-[4px_0_24px_-8px_rgba(11,61,23,0.12)]
               ${mobileOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0
             `}
             style={{ width: sidebarWidth }}
@@ -116,7 +116,7 @@ export default function DashboardLayout({
             />
           </div>
 
-          <div className={`flex bg-[#ecf1ec] flex-col flex-1 transition-all duration-300 ease-in-out ${collapsed ? "md:ml-20" : "md:ml-64"}`}>
+          <div className={`flex ngf-ambient-bg flex-col flex-1 transition-all duration-300 ease-in-out ${collapsed ? "md:ml-20" : "md:ml-64"}`}>
             <TopbarWithFilters
               collapsed={collapsed}
               onToggleSidebar={() => setMobileOpen((o) => !o)}

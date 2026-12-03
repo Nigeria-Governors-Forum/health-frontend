@@ -452,7 +452,7 @@ export default function UserManagementView({
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-xl border border-[#DCE5DD] shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="ngf-glass-panel rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-[#0B3D17]">
             {title}
@@ -472,7 +472,7 @@ export default function UserManagementView({
       {/* Create / Edit User Card */}
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-xl border border-[#DCE5DD] shadow-sm p-5 sm:p-6 space-y-5"
+        className="ngf-glass-panel rounded-2xl p-5 sm:p-6 space-y-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2.5">
@@ -674,7 +674,7 @@ export default function UserManagementView({
       </form>
 
       {/* Users Table Card */}
-      <div className="bg-white rounded-xl border border-[#DCE5DD] shadow-sm p-5 sm:p-6 space-y-4">
+      <div className="ngf-glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h2 className="text-base sm:text-lg font-bold text-[#0B3D17]">
             Registered Users ({filteredUsers.length})

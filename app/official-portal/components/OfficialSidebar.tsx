@@ -47,22 +47,22 @@ export default function OfficialSidebar() {
       aria-label="Sections"
       className={`${
         mobileMenuOpen ? "block" : "hidden lg:block"
-      } bg-[#0B3D17] text-[#E7F0E9] px-3.5 pt-[18px] pb-20 lg:sticky lg:top-[64px] lg:h-[calc(100vh-64px)] overflow-y-auto`}
+      } ngf-glass-dark text-[#E7F0E9] px-3.5 pt-[18px] pb-20 lg:sticky lg:top-[64px] lg:h-[calc(100vh-64px)] overflow-y-auto`}
     >
-      <div className="rounded-xl bg-white/[0.06] px-3.5 py-3 mb-3.5">
-        <div className="flex items-baseline justify-between text-sm">
+      <div className="rounded-2xl bg-white/[0.08] backdrop-blur-md border border-white/10 px-3.5 py-3.5 mb-3.5 shadow-inner">
+        <div className="flex items-baseline justify-between text-xs uppercase tracking-wider text-[#CFE0D4] font-semibold">
           <span>{role === "mda" ? "Your sections" : "Form completion"}</span>
-          <b className="text-[26px] font-bold text-[#F6DE9C] leading-none tabular-nums">
+          <b className="text-[26px] font-extrabold text-[#F6DE9C] leading-none tabular-nums tracking-tight">
             {overallProgress}%
           </b>
         </div>
-        <span className="block h-2.5 rounded-md bg-white/15 overflow-hidden my-2">
+        <span className="block h-2 rounded-full bg-white/15 overflow-hidden my-2.5">
           <i
-            className="block h-full bg-[#F6DE9C] rounded-md transition-all duration-300"
+            className="block h-full bg-gradient-to-r from-[#F6DE9C] to-[#e6be53] rounded-full transition-all duration-500 shadow-[0_0_12px_rgba(246,222,156,0.45)]"
             style={{ width: `${overallProgress}%` }}
           />
         </span>
-        <small className="hidden lg:block text-xs text-[#B9CCBE]">
+        <small className="hidden lg:block text-[11px] text-[#B9CCBE]/90">
           {user.roleLabel} · {user.state}
         </small>
       </div>
@@ -70,7 +70,7 @@ export default function OfficialSidebar() {
       <button
         type="button"
         onClick={() => setShowAllOnMobile((prev) => !prev)}
-        className="lg:hidden block w-full text-center border border-white/25 rounded-lg text-[#CFE0D4] py-1.5 px-2.5 text-sm font-semibold mb-2 cursor-pointer"
+        className="lg:hidden block w-full text-center border border-white/25 rounded-xl bg-white/5 text-[#CFE0D4] py-1.5 px-2.5 text-sm font-semibold mb-2 cursor-pointer"
       >
         {showAllOnMobile ? "Show current section only" : "Show all sections"}
       </button>
@@ -82,10 +82,10 @@ export default function OfficialSidebar() {
             key={specialId}
             type="button"
             onClick={() => goToPage(specialId)}
-            className={`block w-full text-left rounded-lg px-2.5 py-2 text-sm font-bold my-1 transition cursor-pointer ${
+            className={`block w-full text-left rounded-xl px-3 py-2 text-sm font-bold my-1 transition-all cursor-pointer ${
               active
-                ? "bg-[#F6DE9C] text-[#0B3D17]"
-                : "bg-white/[0.06] text-white hover:bg-white/10"
+                ? "bg-gradient-to-r from-[#F6DE9C] to-[#eed07c] text-[#0B3D17] shadow-md"
+                : "bg-white/[0.06] text-white/95 hover:bg-white/12 border border-white/[0.06]"
             }`}
           >
             {SPECIAL_PAGE_TITLES[specialId] ?? specialId}
@@ -159,10 +159,10 @@ export default function OfficialSidebar() {
                         key={p.id}
                         type="button"
                         onClick={() => goToPage(p.id)}
-                        className={`block w-full text-left px-2.5 py-1.5 rounded-lg text-[14px] min-h-[36px] transition cursor-pointer ${
+                        className={`block w-full text-left px-2.5 py-1.5 rounded-xl text-[13.5px] min-h-[36px] transition-all cursor-pointer ${
                           isCurrent
-                            ? "bg-white text-[#0B3D17] font-bold"
-                            : "text-[#CFE0D4] hover:bg-white/[0.07]"
+                            ? "bg-white/95 text-[#0B3D17] font-bold shadow-sm"
+                            : "text-[#CFE0D4] hover:bg-white/[0.08]"
                         }`}
                       >
                         {p.title}
@@ -190,10 +190,10 @@ export default function OfficialSidebar() {
         <button
           type="button"
           onClick={() => goToPage(tailSpecial.id)}
-          className={`block w-full text-left rounded-lg px-2.5 py-2 text-sm font-bold mt-2 transition cursor-pointer ${
+          className={`block w-full text-left rounded-xl px-3 py-2 text-sm font-bold mt-2 transition-all cursor-pointer ${
             activePage === tailSpecial.id
-              ? "bg-[#F6DE9C] text-[#0B3D17]"
-              : "bg-white/[0.06] text-white hover:bg-white/10"
+              ? "bg-gradient-to-r from-[#F6DE9C] to-[#eed07c] text-[#0B3D17] shadow-md"
+              : "bg-white/[0.06] text-white hover:bg-white/12 border border-white/[0.06]"
           }`}
         >
           {tailSpecial.label}
@@ -203,10 +203,10 @@ export default function OfficialSidebar() {
       <button
         type="button"
         onClick={() => goToPage("comments")}
-        className={`flex items-center justify-between w-full text-left rounded-lg px-2.5 py-2 text-sm font-bold mt-2 transition cursor-pointer ${
+        className={`flex items-center justify-between w-full text-left rounded-xl px-3 py-2 text-sm font-bold mt-2 transition-all cursor-pointer ${
           activePage === "comments"
-            ? "bg-[#F6DE9C] text-[#0B3D17]"
-            : "bg-white/[0.06] text-white hover:bg-white/10"
+            ? "bg-gradient-to-r from-[#F6DE9C] to-[#eed07c] text-[#0B3D17] shadow-md"
+            : "bg-white/[0.06] text-white hover:bg-white/12 border border-white/[0.06]"
         }`}
       >
         <span>Comments</span>

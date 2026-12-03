@@ -46,7 +46,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
   const h3 = "/cover.png";
 
   return (
-    <div className="min-h-screen w-full bg-[#002810] overflow-hidden shadow-xl grid grid-cols-1 relative">
+    <div className="min-h-screen w-full bg-[#062712] overflow-hidden shadow-xl grid grid-cols-1 relative">
       {/* Background Image */}
       <Image
         src={h3}
@@ -54,14 +54,18 @@ const LandingPage: React.FC<LandingPageProps> = ({
         fill
         priority
         aria-hidden="true"
-        className="object-cover z-0"
+        className="object-cover z-0 scale-[1.02]"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 z-[1] bg-gradient-to-br from-[#062712]/75 via-[#0B3D17]/55 to-[#041b0c]/85 backdrop-blur-[2px]"
       />
 
       {/* (Form) */}
       <div className="flex items-center md:justify-center px-4 py-6 md:px-10 relative z-10">
         <form
           onSubmit={onSubmit}
-          className="bg-white/95 backdrop-blur-sm px-6 py-6 md:px-8 md:py-8 rounded-2xl"
+          className="w-full max-w-[430px] bg-white/88 backdrop-blur-2xl border border-white/80 shadow-[0_24px_64px_-12px_rgba(4,27,12,0.55),inset_0_1px_0_rgba(255,255,255,0.9)] px-6 py-7 md:px-9 md:py-9 rounded-3xl"
         >
           {/* Logo */}
           <div className="flex items-center justify-center mb-4">

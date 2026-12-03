@@ -303,10 +303,10 @@ export default function ShpOverlays() {
         aria-label={commentsDrawer ? "Close comments panel" : "Open comments panel"}
         aria-expanded={Boolean(commentsDrawer)}
         title={commentsDrawer ? "Close comments" : "Comments"}
-        className={`fixed top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-1 rounded-l-xl border border-r-0 px-2.5 py-3 shadow-lg transition-all cursor-pointer ${
+        className={`fixed top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-1 rounded-l-2xl border border-r-0 px-2.5 py-3 shadow-[0_12px_32px_-8px_rgba(11,61,23,0.28)] backdrop-blur-xl transition-all cursor-pointer ${
           commentsDrawer
-            ? "right-[min(100vw,420px)] bg-[#0B3D17] text-white border-[#0B3D17]"
-            : "right-0 bg-white text-[#0B3D17] border-[#D7DFD9] hover:bg-[#EEF6EC]"
+            ? "right-[min(100vw,420px)] bg-[#0B3D17]/95 text-white border-[#0B3D17]"
+            : "right-0 bg-white/82 text-[#0B3D17] border-white/80 hover:bg-white"
         }`}
       >
         <div className="relative">
@@ -327,7 +327,7 @@ export default function ShpOverlays() {
         <div
           role="dialog"
           aria-label="Help & Guides"
-          className="fixed bottom-20 right-5 z-30 w-80 max-w-[calc(100vw-2.5rem)] rounded-2xl border border-[#D7DFD9] bg-white p-4 shadow-2xl"
+          className="fixed bottom-20 right-5 z-30 w-80 max-w-[calc(100vw-2.5rem)] rounded-2xl border border-white/80 bg-white/90 backdrop-blur-2xl p-4 shadow-[0_20px_50px_-12px_rgba(11,61,23,0.28)]"
         >
           <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[#D7DFD9]">
             <div className="flex items-center gap-2">
@@ -453,7 +453,7 @@ export default function ShpOverlays() {
         onClick={() => setHelpOpen((prev) => !prev)}
         aria-expanded={helpOpen}
         aria-label={helpOpen ? "Close help" : "Help"}
-        className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 rounded-full bg-[#0B3D17] hover:bg-[#017F01] text-white font-bold px-4 py-2.5 text-sm shadow-xl transition cursor-pointer"
+        className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#0B3D17] to-[#017F01] hover:from-[#0E4F1E] hover:to-[#029402] text-white font-bold px-4 py-2.5 text-sm border border-white/25 shadow-[0_12px_28px_-6px_rgba(11,61,23,0.45)] backdrop-blur-md transition-all hover:scale-[1.03] cursor-pointer"
       >
         {helpOpen ? <FiX size={17} /> : <FiHelpCircle size={17} />}
         <span>{helpOpen ? "Close" : "Help"}</span>
@@ -462,7 +462,7 @@ export default function ShpOverlays() {
       {/* Slide-over Comments Drawer */}
       <aside
         aria-label="Comments"
-        className={`fixed top-0 right-0 bottom-0 w-full max-w-[420px] bg-white z-40 shadow-[-10px_0_30px_rgba(0,0,0,0.15)] p-5 overflow-y-auto transition-transform duration-250 ${
+        className={`fixed top-0 right-0 bottom-0 w-full max-w-[420px] bg-white/88 backdrop-blur-2xl border-l border-white/75 z-40 shadow-[-14px_0_40px_rgba(11,61,23,0.18)] p-5 overflow-y-auto transition-transform duration-250 ${
           commentsDrawer ? "translate-x-0" : "translate-x-full"
         }`}
       >

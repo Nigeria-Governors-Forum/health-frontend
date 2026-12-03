@@ -48,7 +48,7 @@ export default function Page8HealthBudget({
     badgeNode?: React.ReactNode,
     note?: string,
   ) => (
-    <div className="border-[1.5px] border-[#D7DFD9] rounded-[14px] p-4 bg-white flex flex-col h-full">
+    <div className="ngf-glass-card rounded-2xl p-5 flex flex-col h-full transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-10px_rgba(11,61,23,0.16)]">
       <div className="flex items-center gap-2 font-bold min-h-[50px]">
         <span className="flex-1">
           <FieldLabel id={id} text={title} />
@@ -56,13 +56,13 @@ export default function Page8HealthBudget({
         {badgeNode}
         <CommentButton target={`f:${id}`} label={title} preview={preview} />
       </div>
-      <div className="text-[24px] sm:text-[26px] font-bold text-[#0B3D17] my-1 whitespace-nowrap">
+      <div className="text-[24px] sm:text-[26px] font-extrabold text-[#0B3D17] my-1 whitespace-nowrap tracking-tight">
         {naira(numv(id))}
       </div>
       <p className="text-[13px] text-[#55615B] mb-3 min-h-[20px]">
         {note || ""}
       </p>
-      <div className="bg-[#F3F8F2] rounded-[10px] px-3 py-1 text-[15px] mt-auto">
+      <div className="bg-[#F3F8F2]/85 backdrop-blur-xs border border-[#DCE8DC] rounded-xl px-3.5 py-1 text-[15px] mt-auto">
         <div className="flex justify-between py-2 border-b border-[#D7DFD9]">
           <span>Capital</span>
           <b>
@@ -137,7 +137,7 @@ export default function Page8HealthBudget({
           badge(hp, 67),
           "% of health budget",
         )}
-        <div className="border-[1.5px] border-[#D7DFD9] rounded-[14px] p-4 bg-[#F3F8F2] flex flex-col h-full">
+        <div className="rounded-2xl border border-[#CBE0CC] bg-gradient-to-br from-[#F3F8F2]/90 to-[#E7F3E7]/85 backdrop-blur-md p-5 flex flex-col h-full shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
           <div className="flex items-center gap-2 font-bold min-h-[50px]">
             <span className="flex-1">
               <FieldLabel id="fin_pc" text="Health Budget per capita" />

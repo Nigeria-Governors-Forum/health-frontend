@@ -152,7 +152,7 @@ export default function ShpCommentsView() {
   };
 
   return (
-    <div className="bg-white rounded-md p-4 sm:p-8 shadow-[0_8px_28px_rgba(11,61,23,0.07)] space-y-5">
+    <div className="ngf-glass-panel rounded-2xl p-4 sm:p-8 space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-2xl sm:text-[32px] font-bold text-[#017F01] leading-tight">

@@ -112,7 +112,7 @@ const Topbar: React.FC<TopbarProps> = ({
   const StateLogo = selectedState ? logos[selectedState] : null;
 
   return (
-    <div className="w-full bg-[#F5F7FA] border-b px-4 py-3 md:py-4">
+    <div className="sticky top-0 z-10 w-full bg-white/75 backdrop-blur-xl border-b border-emerald-950/10 shadow-[0_4px_20px_-8px_rgba(11,61,23,0.10)] px-4 py-3 md:py-4">
       {/* Mobile Top Header (only on mobile) */}
       <div className="flex md:hidden items-center justify-between w-full mb-3">
         <div className="flex items-center gap-2">

@@ -108,7 +108,7 @@ export default function Page9SpendingProgrammes({
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="border-[1.5px] border-[#D7DFD9] rounded-[14px] p-4 bg-white">
+        <div className="ngf-glass-card rounded-2xl p-5 transition-all duration-200 hover:shadow-md">
           <h4 className="font-bold text-[#0B3D17] mb-3">
             Health share of total state spending
           </h4>
@@ -120,7 +120,7 @@ export default function Page9SpendingProgrammes({
             naira(v0("fin_sp")),
           )}
         </div>
-        <div className="border-[1.5px] border-[#D7DFD9] rounded-[14px] p-4 bg-white">
+        <div className="ngf-glass-card rounded-2xl p-5 transition-all duration-200 hover:shadow-md">
           <h4 className="font-bold text-[#0B3D17] mb-3 flex items-center gap-2">
             Health budget by level of care
             <CommentButton

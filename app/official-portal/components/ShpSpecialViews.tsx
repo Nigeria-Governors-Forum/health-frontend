@@ -91,12 +91,12 @@ function ApprovalPipelineBar({ status }: { status: string }) {
         return (
           <div
             key={step.n}
-            className={`rounded-lg border px-3 py-2 text-xs font-bold flex items-center gap-2 ${
+            className={`rounded-xl border px-3.5 py-2.5 text-xs font-bold flex items-center gap-2.5 backdrop-blur-sm shadow-xs transition-all ${
               done
-                ? "border-[#017F01] bg-[#E4F3E5] text-[#155D27]"
+                ? "border-[#017F01]/40 bg-gradient-to-br from-[#E4F3E5]/95 to-[#D5EED7]/85 text-[#155D27]"
                 : active
-                  ? "border-[#B8860B] bg-[#FFF3D1] text-[#7a5a06]"
-                  : "border-[#D7DFD9] bg-[#F8FAF8] text-[#55615B]"
+                  ? "border-[#B8860B]/40 bg-gradient-to-br from-[#FFF6DA]/95 to-[#FDEEC3]/85 text-[#7a5a06] ring-2 ring-[#B8860B]/15"
+                  : "border-[#D7DFD9]/80 bg-white/75 text-[#55615B]"
             }`}
           >
             <span
@@ -161,7 +161,7 @@ export function SubmitPreviewView() {
   };
 
   return (
-    <div className="bg-white rounded-md p-4 sm:p-8 shadow-[0_8px_28px_rgba(11,61,23,0.07)]">
+    <div className="ngf-glass-panel rounded-2xl p-4 sm:p-8">
       <h2 className="text-2xl sm:text-[34px] font-bold text-[#017F01] mb-3.5">
         {role === "dhprs" ? "Preview and submit" : "Preview the profile"}
       </h2>
@@ -338,7 +338,7 @@ export function CommissionerReviewView() {
               : "MDA Officer approved the submission. Approve each section (or return with comments), then grant Commissioner approval.";
 
   return (
-    <div className="bg-white rounded-md p-4 sm:p-8 shadow-[0_8px_28px_rgba(11,61,23,0.07)]">
+    <div className="ngf-glass-panel rounded-2xl p-4 sm:p-8">
       <h2 className="text-2xl sm:text-[34px] font-bold text-[#017F01] mb-3.5">
         Commissioner review
       </h2>
@@ -594,7 +594,7 @@ export function NgfProgressDashboardView() {
   };
 
   return (
-    <div className="bg-white rounded-md p-4 sm:p-8 shadow-[0_8px_28px_rgba(11,61,23,0.07)]">
+    <div className="ngf-glass-panel rounded-2xl p-4 sm:p-8">
       <h2 className="text-2xl sm:text-[34px] font-bold text-[#017F01] mb-4">
         Progress dashboard: 36 States and the FCT
       </h2>
@@ -1007,7 +1007,7 @@ export function CtaDraftsView() {
     portalState.status === "approved" || portalState.status === "published";
 
   return (
-    <div className="bg-white rounded-md p-4 sm:p-8 shadow-[0_8px_28px_rgba(11,61,23,0.07)]">
+    <div className="ngf-glass-panel rounded-2xl p-4 sm:p-8">
       <h2 className="text-2xl sm:text-[34px] font-bold text-[#017F01] mb-4">
         Summary of calls to action
       </h2>
@@ -1061,7 +1061,7 @@ export function AdminConsoleView({ mode }: { mode: "admin" | "health-admin" }) {
   const isSuper = mode === "admin";
 
   return (
-    <div className="bg-white rounded-md p-4 sm:p-8 shadow-[0_8px_28px_rgba(11,61,23,0.07)]">
+    <div className="ngf-glass-panel rounded-2xl p-4 sm:p-8">
       <span className="inline-block rounded-full bg-[#0B3D17] px-3 py-1 text-xs font-bold text-[#F6DE9C] mb-3">
         {isSuper ? "Super Admin Portal View" : "Health Admin Portal View"}
       </span>

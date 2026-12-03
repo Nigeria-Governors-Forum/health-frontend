@@ -78,14 +78,14 @@ export default function OfficialTopbar() {
       : "Nigeria Governors' Forum");
 
   return (
-    <header className="sticky top-0 z-20 flex flex-wrap items-center gap-3.5 bg-white px-3 sm:px-6 py-2.5 border-b-[3px] border-[#017F01]">
+    <header className="sticky top-0 z-20 flex flex-wrap items-center gap-3.5 bg-white/75 backdrop-blur-xl px-3 sm:px-6 py-2.5 border-b border-emerald-950/10 shadow-[0_6px_28px_-10px_rgba(11,61,23,0.14)] after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:h-[2.5px] after:bg-gradient-to-r after:from-[#0B3D17] after:via-[#017F01] after:to-[#B8860B]">
       <button
         type="button"
         onClick={() => setMobileMenuOpen((prev) => !prev)}
         aria-label={
           mobileMenuOpen ? "Close sections menu" : "Open sections menu"
         }
-        className="lg:hidden inline-flex items-center justify-center rounded-lg border border-[#D7DFD9] bg-[#EEF6EC] p-2 text-[#0B3D17] cursor-pointer"
+        className="lg:hidden inline-flex items-center justify-center rounded-xl border border-emerald-950/10 bg-white/80 p-2 text-[#0B3D17] shadow-xs hover:bg-[#EEF6EC] cursor-pointer"
       >
         {mobileMenuOpen ? <FiX size={18} /> : <FiMenu size={18} />}
       </button>
@@ -95,15 +95,15 @@ export default function OfficialTopbar() {
         alt="Nigeria Governors' Forum"
         width={140}
         height={40}
-        className="h-9 sm:h-10 w-auto"
+        className="h-9 sm:h-10 w-auto drop-shadow-xs"
         priority
       />
 
       <div className="leading-tight">
-        <b className="block text-[17px] sm:text-[18px] font-bold text-[#0B3D17]">
+        <b className="block text-[17px] sm:text-[18px] font-extrabold tracking-tight text-[#0B3D17]">
           State Health Profile {currentYear}
         </b>
-        <span className="hidden sm:block text-[13px] text-[#55615B]">
+        <span className="hidden sm:block text-[12px] font-medium text-[#4D6354]">
           {subtitleState}
         </span>
       </div>
@@ -111,7 +111,10 @@ export default function OfficialTopbar() {
       <span className="flex-1" />
 
       {savingDraft && (
-        <span className="text-xs font-semibold text-[#55615B]">Saving…</span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/75 px-2.5 py-1 text-xs font-semibold text-[#4D6354] border border-emerald-950/10">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#017F01] animate-pulse" />
+          Saving…
+        </span>
       )}
 
       {isNational && (
@@ -121,7 +124,7 @@ export default function OfficialTopbar() {
             value={activeState}
             onChange={(e) => setActiveState(e.target.value)}
             aria-label="Active state profile"
-            className="rounded-lg border-[1.5px] border-[#D7DFD9] bg-white px-2.5 py-1.5 text-xs font-bold text-[#0B3D17] focus:border-[#017F01] focus:outline-none"
+            className="rounded-xl border border-emerald-950/15 bg-white/85 backdrop-blur-sm px-3 py-1.5 text-xs font-bold text-[#0B3D17] shadow-xs focus:border-[#017F01] focus:outline-none focus:ring-2 focus:ring-[#017F01]/20"
           >
             {SHP_STATES.map((s) => (
               <option key={s} value={s}>
@@ -133,7 +136,7 @@ export default function OfficialTopbar() {
       )}
 
       <span
-        className={`inline-block rounded-full px-3 py-1 text-[13px] font-bold whitespace-nowrap ${pill.classes}`}
+        className={`inline-block rounded-full px-3 py-1 text-[12px] font-bold whitespace-nowrap shadow-xs ring-1 ring-inset ring-black/5 ${pill.classes}`}
       >
         {pill.label}
       </span>
@@ -142,7 +145,7 @@ export default function OfficialTopbar() {
         <button
           type="button"
           onClick={() => setMdaModalOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-[9px] border-[1.5px] border-[#017F01] bg-white px-3 py-1.5 text-sm font-bold text-[#017F01] hover:bg-[#EEF6EC] cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#017F01]/35 bg-white/80 px-3 py-1.5 text-sm font-bold text-[#017F01] shadow-xs hover:bg-[#EEF6EC] transition cursor-pointer"
         >
           <FiUsers size={15} />
           MDA officers
@@ -152,7 +155,7 @@ export default function OfficialTopbar() {
       {(role === "h-admin" || role === "s-admin" || role === "ngf") && (
         <Link
           href="/dashboard"
-          className="hidden sm:inline-flex items-center rounded-[9px] border-[1.5px] border-[#017F01] bg-white px-3 py-1.5 text-sm font-bold text-[#017F01] hover:bg-[#EEF6EC]"
+          className="hidden sm:inline-flex items-center rounded-xl border border-[#017F01]/35 bg-white/80 px-3 py-1.5 text-sm font-bold text-[#017F01] shadow-xs hover:bg-[#EEF6EC] transition"
         >
           Analytics Dashboard
         </Link>
@@ -161,12 +164,12 @@ export default function OfficialTopbar() {
       <button
         type="button"
         onClick={() => goToPage("comments")}
-        className="relative inline-flex items-center gap-1.5 rounded-[9px] border border-[#D7DFD9] bg-[#EEF6EC] px-3 py-1.5 text-sm font-bold text-[#0B3D17] hover:bg-[#E4F3E5] cursor-pointer"
+        className="relative inline-flex items-center gap-1.5 rounded-xl border border-emerald-950/10 bg-[#EEF6EC]/85 px-3 py-1.5 text-sm font-bold text-[#0B3D17] shadow-xs hover:bg-[#E1EFE0] transition cursor-pointer"
       >
         <FiMessageSquare size={16} />
         <span className="hidden sm:inline">Comments</span>
         {openCommentsCount > 0 && (
-          <span className="rounded-full bg-[#C62828] px-1.5 py-0.5 text-[11px] font-bold text-white leading-none">
+          <span className="rounded-full bg-[#C62828] px-1.5 py-0.5 text-[11px] font-bold text-white leading-none shadow-xs">
             {openCommentsCount}
           </span>
         )}
@@ -176,19 +179,19 @@ export default function OfficialTopbar() {
         type="button"
         onClick={() => setNotificationsModalOpen(true)}
         aria-label="Notifications"
-        className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#EEF6EC] text-[#0B3D17] hover:bg-[#E4F3E5] cursor-pointer"
+        className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-emerald-950/10 bg-[#EEF6EC]/85 text-[#0B3D17] shadow-xs hover:bg-[#E1EFE0] transition cursor-pointer"
       >
-        <FiBell size={20} />
+        <FiBell size={19} />
         {unreadNotificationsCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#C62828] px-1 text-[11px] font-bold text-white">
+          <span className="absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#C62828] px-1 text-[11px] font-bold text-white shadow-xs">
             {unreadNotificationsCount}
           </span>
         )}
       </button>
 
-      <div className="hidden sm:flex flex-col text-right leading-[1.15]">
-        <b className="text-[14px] text-[#1C2421]">{user.username}</b>
-        <span className="text-[12px] text-[#55615B]">
+      <div className="hidden sm:flex flex-col text-right leading-[1.2] pl-1">
+        <b className="text-[13px] font-bold text-[#0B3D17]">{user.username}</b>
+        <span className="text-[11px] text-[#55615B]">
           {user.roleLabel} · {orgDisplay}
         </span>
       </div>
@@ -196,7 +199,7 @@ export default function OfficialTopbar() {
       <button
         type="button"
         onClick={signOut}
-        className="text-sm font-semibold text-[#017F01] underline underline-offset-3 hover:text-[#0B3D17] cursor-pointer"
+        className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#017F01] hover:bg-[#EEF6EC] hover:text-[#0B3D17] transition cursor-pointer"
       >
         Sign out
       </button>

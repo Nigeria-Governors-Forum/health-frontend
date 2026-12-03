@@ -83,7 +83,7 @@ export default function Page1StateOverview({
               ) : undefined
             }
           />
-          <div className="flex flex-wrap sm:flex-nowrap items-center gap-4 p-3 rounded-xl bg-[#F3F8F2]">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-4 p-3.5 rounded-2xl border border-[#CBE0CC] bg-gradient-to-br from-[#F3F8F2]/90 to-[#E8F3E7]/85 backdrop-blur-md shadow-xs">
             <svg
               viewBox="0 0 120 120"
               aria-hidden="true"

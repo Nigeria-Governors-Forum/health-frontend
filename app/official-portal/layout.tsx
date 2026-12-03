@@ -15,18 +15,33 @@ function OfficialPortalShell({ children }: { children: React.ReactNode }) {
 
   if (loading || !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F3F8F2] text-[#0B3D17] font-semibold">
-        Verifying your official session...
+      <div className="min-h-screen ngf-ambient-bg flex items-center justify-center p-6">
+        <div className="ngf-glass-panel rounded-2xl px-8 py-6 text-center space-y-2">
+          <div className="w-8 h-8 rounded-full border-[3px] border-[#017F01]/25 border-t-[#017F01] animate-spin mx-auto" />
+          <p className="text-sm font-bold text-[#0B3D17]">
+            Verifying your official session...
+          </p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F3F8F2] text-[#1C2421]">
+    <div className="relative min-h-screen ngf-ambient-bg text-[#142219] overflow-x-clip">
+      {/* Ambient background glow orbs for frosted glass depth */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+      >
+        <div className="absolute -top-24 left-[18%] h-80 w-80 rounded-full bg-[#017F01]/12 blur-3xl" />
+        <div className="absolute top-[28%] right-[6%] h-96 w-96 rounded-full bg-[#F6DE9C]/45 blur-3xl" />
+        <div className="absolute -bottom-24 left-[42%] h-80 w-80 rounded-full bg-[#0B3D17]/10 blur-3xl" />
+      </div>
+
       <OfficialTopbar />
       <div className="grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] min-h-[calc(100vh-64px)]">
         <OfficialSidebar />
-        <main className="p-3.5 pr-14 sm:p-6 sm:pr-16 lg:p-8 lg:pr-20 pb-24 max-w-[1240px] w-full">
+        <main className="p-3.5 pr-14 sm:p-6 sm:pr-16 lg:p-8 lg:pr-20 pb-24 max-w-[1260px] w-full">
           {children}
         </main>
       </div>
