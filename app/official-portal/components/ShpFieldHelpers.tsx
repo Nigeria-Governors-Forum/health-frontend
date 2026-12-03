@@ -894,19 +894,6 @@ export function PageFooterNav({ pid }: { pid: string }) {
           >
             Contact NGF
           </button>
-          {allowedRecipients.includes("ngf") && (
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedRecipients(["ngf"]);
-                setCommentKind("question");
-                textareaRef.current?.focus();
-              }}
-              className="text-[#017F01] font-semibold underline underline-offset-3 cursor-pointer"
-            >
-              Ask NGF a question
-            </button>
-          )}
           <button
             type="button"
             onClick={() =>
