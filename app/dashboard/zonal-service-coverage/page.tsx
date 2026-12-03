@@ -201,7 +201,7 @@ const ZonalServiceCoverage = () => {
             </div>
           )}
           {mode === "national" && (
-            <div className="bg-white rounded-2xl shadow p-4">
+            <div className="ngf-glass-panel rounded-3xl p-5">
               <NigeriaStatesChoropleth
                 valueForState={(slug: string) => {
                   const value = stateData?.national?.[slug];
@@ -212,7 +212,7 @@ const ZonalServiceCoverage = () => {
             </div>
           )}
           {mode === "trend" && (
-            <div className="bg-white rounded-2xl shadow p-4">
+            <div className="ngf-glass-panel rounded-3xl p-5">
               <TrendAreaChart
                 data={
                   stateData?.trend && stateData.trend.length > 0

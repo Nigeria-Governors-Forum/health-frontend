@@ -35,8 +35,8 @@ const PerCapitaExpenditureChart: React.FC<PerCapitaExpenditureChartProps> = ({
   maxValue,
 }) => {
   return (
-    <div className="bg-white rounded-xl shadow p-4">
-      <h3 className="text-lg font-semibold text-center mb-4">{title}</h3>
+    <div className="ngf-glass-panel rounded-3xl p-5 sm:p-6">
+      <h3 className="text-lg font-bold text-[#0B3D17] text-center mb-4">{title}</h3>
       <ResponsiveContainer width="100%" height={300}>
         <BarChart
           data={data}

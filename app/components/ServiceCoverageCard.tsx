@@ -30,7 +30,7 @@ const ServiceCoverageCard: React.FC<ServiceCoverageCardProps> = ({
       : `${formatNumber(value)}${showPercentage && !formatAsNumber ? "%" : ""}`;
 
   return (
-    <div className="bg-[#EBF2EE] border border-gray-200/20 rounded-2xl p-4 sm:p-5 flex flex-col items-center gap-3 w-full shadow-sm hover:shadow-md transition-shadow">
+    <div className="ngf-glass-card rounded-2xl p-4 sm:p-5 flex flex-col items-center gap-3 w-full hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200">
       {/* Title */}
       <span className="text-xs sm:text-sm font-semibold text-gray-800 text-center line-clamp-2 min-h-[40px] flex items-center justify-center">
         {title}

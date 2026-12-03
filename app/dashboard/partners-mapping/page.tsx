@@ -58,18 +58,18 @@ const PartnersMapping = () => {
   return (
     <>
       {loading && <LoadingScreen text="Please wait..." />}
-      <div className="flex flex-col gap-6 w-full text-black p-4">
+      <div className="flex flex-col gap-6 w-full text-[#0E2416] p-4">
         {/* Main Grid Content Container */}
-        <div className="w-full bg-white rounded-3xl border border-gray-200/60 shadow-sm overflow-hidden">
+        <div className="ngf-glass-panel w-full rounded-3xl overflow-hidden">
           {/* Table Headers (Visible on md and up) */}
-          <div className="hidden md:grid grid-cols-12 gap-4 p-4 border-b border-gray-200 bg-gray-50/50">
-            <div className="col-span-4 bg-[#00A141] text-white text-[13px] font-bold rounded-xl py-3 px-4 text-center tracking-wider">
+          <div className="hidden md:grid grid-cols-12 gap-4 p-4 border-b border-emerald-950/10 bg-emerald-50/40">
+            <div className="col-span-4 bg-gradient-to-r from-[#0B5D1E] to-[#137A2D] text-white text-[13px] font-bold rounded-xl py-3 px-4 text-center tracking-wider shadow-xs">
               SN &nbsp;&nbsp;&nbsp;&nbsp; Implementing Partner
             </div>
-            <div className="col-span-5 bg-[#00A141] text-white text-[13px] font-bold rounded-xl py-3 px-4 text-center tracking-wider">
+            <div className="col-span-5 bg-gradient-to-r from-[#0B5D1E] to-[#137A2D] text-white text-[13px] font-bold rounded-xl py-3 px-4 text-center tracking-wider shadow-xs">
               Intervention Area
             </div>
-            <div className="col-span-3 bg-[#00A141] text-white text-[13px] font-bold rounded-xl py-3 px-4 text-center tracking-wider">
+            <div className="col-span-3 bg-gradient-to-r from-[#0B5D1E] to-[#137A2D] text-white text-[13px] font-bold rounded-xl py-3 px-4 text-center tracking-wider shadow-xs">
               Coverage Area (No of LGAs)
             </div>
           </div>

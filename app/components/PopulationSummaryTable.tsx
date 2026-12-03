@@ -139,24 +139,24 @@ const PopulationSummaryTable: React.FC<PopulationSummaryTableProps> = ({
   const pages = getPageNumbers(currentPage, totalPages);
 
   return (
-    <div className="w-full min-w-0 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-6 md:p-7">
+    <div className="ngf-glass-panel w-full min-w-0 rounded-2xl p-4 sm:rounded-3xl sm:p-6 md:p-7">
       {/* Header */}
       <div className="mb-5 flex min-w-0 flex-col gap-4 sm:mb-6 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="min-w-0 text-lg font-bold leading-snug text-green-700 sm:text-xl">{title}</h2>
-            <span className="inline-flex items-center rounded-full bg-green-50 px-3 py-0.5 text-xs font-semibold text-green-700">
+            <h2 className="min-w-0 text-lg font-bold leading-snug text-[#0B3D17] sm:text-xl">{title}</h2>
+            <span className="inline-flex items-center rounded-full bg-emerald-100/80 border border-emerald-200 px-3 py-0.5 text-xs font-semibold text-[#0B5D1E]">
               {total} Total
             </span>
             <div className="group relative flex items-center">
-              <FiInfo className="cursor-pointer text-gray-300" size={15} />
-              <span className="pointer-events-none absolute bottom-full left-1/2 mb-2 w-max max-w-xs -translate-x-1/2 scale-95 rounded-lg bg-green-500 px-3 py-1.5 text-center text-xs font-medium text-black opacity-0 shadow-lg transition-all duration-200 group-hover:scale-100 group-hover:opacity-100 z-50">
+              <FiInfo className="cursor-pointer text-[#0B5D1E]/60" size={15} />
+              <span className="pointer-events-none absolute bottom-full left-1/2 mb-2 w-max max-w-xs -translate-x-1/2 scale-95 rounded-lg bg-gray-900 px-3 py-1.5 text-center text-xs font-medium text-white opacity-0 shadow-lg transition-all duration-200 group-hover:scale-100 group-hover:opacity-100 z-50">
                 {subtitle || "Health workforce breakdown summary."}
                 <span className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-900" />
               </span>
             </div>
           </div>
-          <p className="mt-1 text-sm text-black">{subtitle}</p>
+          <p className="mt-1 text-sm text-[#55615B]">{subtitle}</p>
         </div>
 
         <div className="relative w-full sm:w-64 sm:shrink-0">
@@ -165,7 +165,7 @@ const PopulationSummaryTable: React.FC<PopulationSummaryTableProps> = ({
             value={searchValue}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search..."
-            className="w-full rounded-full border border-gray-200 bg-white py-2 pl-4 pr-10 text-sm text-gray-700 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-green-200"
+            className="w-full rounded-full border border-emerald-950/15 bg-white/85 py-2 pl-4 pr-10 text-sm text-[#0E2416] placeholder:text-[#55615B]/70 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
           />
           <FiSearch
             className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"
@@ -176,15 +176,15 @@ const PopulationSummaryTable: React.FC<PopulationSummaryTableProps> = ({
 
       {/* Column headers */}
       <div className="hidden gap-2.5 sm:mb-2.5 sm:grid sm:grid-cols-[1.6fr_1.2fr_1.2fr]">
-        <div className="flex items-center gap-3 rounded-full bg-green-700 px-5 py-3 text-sm font-semibold text-white">
+        <div className="flex items-center gap-3 rounded-full bg-gradient-to-r from-[#0B5D1E] to-[#137A2D] px-5 py-3 text-sm font-semibold text-white shadow-xs">
           <span>Institution</span>
         </div>
-        <div className="flex items-center justify-center rounded-full bg-green-700 px-5 py-3 text-sm font-semibold text-white">
+        <div className="flex items-center justify-center rounded-full bg-gradient-to-r from-[#0B5D1E] to-[#137A2D] px-5 py-3 text-sm font-semibold text-white shadow-xs">
           Number
         </div>
-        <div className="flex items-center justify-center rounded-full bg-green-700 px-5 py-3 text-white">
+        <div className="flex items-center justify-center rounded-full bg-gradient-to-r from-[#0B5D1E] to-[#137A2D] px-5 py-3 text-white shadow-xs">
           <span className="text-sm font-semibold">Density</span>
-          <span className="ml-1 text-xs text-green-100">
+          <span className="ml-1 text-xs text-emerald-100">
             per {formatNumber(densityPer)} Population
           </span>
         </div>

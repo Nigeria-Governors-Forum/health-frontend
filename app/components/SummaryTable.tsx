@@ -71,27 +71,27 @@ const SummaryTable: React.FC<SummaryTableProps> = ({
   void { ...defaultStatusStyles, ...statusStyles };
 
   return (
-    <div className="w-full max-w-xl rounded-3xl border border-gray-100 bg-white shadow-sm overflow-hidden">
+    <div className="ngf-glass-panel w-full max-w-xl rounded-3xl overflow-hidden">
       <div className="p-6">
-        <h2 className="mb-5 text-lg sm:text-xl font-bold text-green-700">{title}</h2>
+        <h2 className="mb-5 text-lg sm:text-xl font-bold text-[#0B3D17]">{title}</h2>
       </div>
 
       {/* Scrollable container with sticky headers */}
       <div className="max-h-96 overflow-y-auto overflow-x-auto mb-5 -mt-8">
         {/* Column headers */}
-        <div className="sticky top-0 grid grid-cols-[2fr_0.8fr_0.8fr_0.7fr] sm:grid-cols-[2fr_1fr_1fr_0.9fr] gap-2 sm:gap-2.5 bg-white z-10 px-4 sm:px-6 py-2.5">
-          <div className="flex items-center gap-1 sm:gap-3 rounded-lg bg-green-600 px-2 sm:px-5 py-2 sm:py-3 text-xs sm:text-sm font-semibold text-white">
+        <div className="sticky top-0 grid grid-cols-[2fr_0.8fr_0.8fr_0.7fr] sm:grid-cols-[2fr_1fr_1fr_0.9fr] gap-2 sm:gap-2.5 bg-white/85 backdrop-blur-md z-10 px-4 sm:px-6 py-2.5">
+          <div className="flex items-center gap-1 sm:gap-3 rounded-xl bg-gradient-to-r from-[#0B5D1E] to-[#137A2D] px-2 sm:px-5 py-2 sm:py-3 text-xs sm:text-sm font-semibold text-white">
             <span className="hidden sm:inline">Level</span>
           </div>
-          <div className="flex items-center justify-center rounded-lg bg-green-600 px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-semibold text-white">
+          <div className="flex items-center justify-center rounded-xl bg-gradient-to-r from-[#0B5D1E] to-[#137A2D] px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-semibold text-white">
             <span className="hidden sm:inline">Private</span>
             <span className="sm:hidden">Priv</span>
           </div>
-          <div className="flex items-center justify-center rounded-lg bg-green-600 px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-semibold text-white">
+          <div className="flex items-center justify-center rounded-xl bg-gradient-to-r from-[#0B5D1E] to-[#137A2D] px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-semibold text-white">
             <span className="hidden sm:inline">Public</span>
             <span className="sm:hidden">Pub</span>
           </div>
-          <div className="flex items-center justify-center rounded-lg bg-green-600 px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-bold text-white">
+          <div className="flex items-center justify-center rounded-xl bg-gradient-to-r from-[#0B5D1E] to-[#137A2D] px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-bold text-white">
             Total
           </div>
         </div>

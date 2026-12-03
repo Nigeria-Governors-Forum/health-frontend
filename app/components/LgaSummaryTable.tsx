@@ -128,17 +128,17 @@ const LgaSummaryTable: React.FC<LgaSummaryTableProps> = ({
   const pages = getPageNumbers(currentPage, totalPages);
 
   return (
-    <div className="w-full max-w-4xl rounded-3xl border border-gray-100 bg-white p-6 shadow-sm md:p-7">
+    <div className="ngf-glass-panel w-full max-w-4xl rounded-3xl p-6 md:p-7">
       {/* Header */}
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-xl font-bold text-green-700">{title}</h2>
-            <span className="inline-flex items-center rounded-full bg-green-50 px-3 py-0.5 text-xs font-semibold text-green-700">
+            <h2 className="text-xl font-bold text-[#0B3D17]">{title}</h2>
+            <span className="inline-flex items-center rounded-full bg-emerald-100/80 border border-emerald-200 px-3 py-0.5 text-xs font-semibold text-[#0B5D1E]">
               {total} Total
             </span>
             <div className="group relative flex items-center">
-              <FiInfo className="cursor-pointer text-green-900" size={15} />
+              <FiInfo className="cursor-pointer text-[#0B5D1E]" size={15} />
               <span className="pointer-events-none absolute bottom-full left-1/2 mb-2 w-max max-w-xs -translate-x-1/2 scale-95 rounded-lg bg-gray-900 px-3 py-1.5 text-center text-xs font-medium text-white opacity-0 shadow-lg transition-all duration-200 group-hover:scale-100 group-hover:opacity-100 z-50">
                 {subtitle}
                 <span className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-900" />
@@ -154,7 +154,7 @@ const LgaSummaryTable: React.FC<LgaSummaryTableProps> = ({
             value={searchValue}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search..."
-            className="w-full rounded-full border border-gray-200 bg-white py-2 pl-4 pr-10 text-sm text-gray-700 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-green-200"
+            className="w-full rounded-full border border-emerald-950/15 bg-white/85 py-2 pl-4 pr-10 text-sm text-[#0E2416] placeholder:text-[#55615B]/70 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
           />
           <FiSearch
             className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"
@@ -168,14 +168,14 @@ const LgaSummaryTable: React.FC<LgaSummaryTableProps> = ({
         <div className="min-w-[550px]">
           {/* Column headers */}
           <div className="grid grid-cols-[1.7fr_1fr_1.3fr] gap-x-4 mb-2.5">
-            <div className="flex items-center gap-3 rounded-lg bg-green-700 px-5 py-3 text-sm font-semibold text-white">
+            <div className="flex items-center gap-3 rounded-xl bg-gradient-to-r from-[#0B5D1E] to-[#137A2D] px-5 py-3 text-sm font-semibold text-white shadow-xs">
               <span className="w-8">S/N</span>
               <span>Local Government Area</span>
             </div>
-            <div className="flex items-center justify-center rounded-lg bg-green-700 px-5 py-3 text-sm font-semibold text-white">
+            <div className="flex items-center justify-center rounded-xl bg-gradient-to-r from-[#0B5D1E] to-[#137A2D] px-5 py-3 text-sm font-semibold text-white shadow-xs">
               Population
             </div>
-            <div className="flex items-center justify-center rounded-lg bg-green-700 px-5 py-3 text-sm font-semibold text-white">
+            <div className="flex items-center justify-center rounded-xl bg-gradient-to-r from-[#0B5D1E] to-[#137A2D] px-5 py-3 text-sm font-semibold text-white shadow-xs">
               Political Wards
             </div>
           </div>

@@ -46,7 +46,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
   const h3 = "/cover.png";
 
   return (
-    <div className="min-h-screen w-full bg-[#062712] overflow-hidden shadow-xl grid grid-cols-1 relative">
+    <main className="min-h-screen w-full bg-[#062712] overflow-hidden shadow-xl grid grid-cols-1 relative">
       {/* Background Image */}
       <Image
         src={h3}
@@ -80,13 +80,14 @@ const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           {/* Heading */}
-          <h2 className="text-lg md:text-2xl font-bold text-center text-[#333333] mb-1">
-            Welcome to the
-          </h2>
-
-          <p className="text-center text-white text-sm md:text-lg font-semibold mb-5 bg-[#00652E] rounded-xl py-3 px-2">
-            {text}
-          </p>
+          <h1 className="text-center mb-5">
+            <span className="block text-lg md:text-2xl font-bold text-[#333333] mb-1">
+              Welcome to the
+            </span>
+            <span className="block text-white text-sm md:text-lg font-semibold bg-[#00652E] rounded-xl py-3 px-2">
+              {text}
+            </span>
+          </h1>
 
           {/* Divider */}
           <div className="flex items-center justify-center mb-4">
@@ -99,11 +100,16 @@ const LandingPage: React.FC<LandingPageProps> = ({
 
           {/* Username */}
           <div className="mb-4">
-            <label className="block text-sm font-medium text-[#333333] mb-1">
+            <label
+              htmlFor="landing-username"
+              className="block text-sm font-medium text-[#333333] mb-1"
+            >
               {usernameLabel}
             </label>
             <input
+              id="landing-username"
               type="text"
+              autoComplete="username"
               value={username}
               onChange={onUsernameChange}
               placeholder="@ Username"
@@ -113,11 +119,16 @@ const LandingPage: React.FC<LandingPageProps> = ({
 
           {/* Password */}
           <div className="mb-6 relative">
-            <label className="block text-sm font-medium text-[#333333] mb-1">
+            <label
+              htmlFor="landing-password"
+              className="block text-sm font-medium text-[#333333] mb-1"
+            >
               {passwordLabel}
             </label>
             <input
+              id="landing-password"
               type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
               value={password}
               onChange={onPasswordChange}
               placeholder="🔐 Password"
@@ -125,12 +136,14 @@ const LandingPage: React.FC<LandingPageProps> = ({
             />
 
             {/* Toggle Icon */}
-            <div
+            <button
+              type="button"
+              aria-label={showPassword ? "Hide passcode" : "Show passcode"}
               onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute top-9 right-3 cursor-pointer text-[#C2C2C2]"
+              className="absolute top-9 right-3 cursor-pointer text-[#C2C2C2] hover:text-[#55615B]"
             >
               {showPassword ? <FaEyeSlash /> : <FaEye />}
-            </div>
+            </button>
           </div>
 
           <div className="flex items-center gap-2 rounded-xl mb-5">
@@ -187,7 +200,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
           )}
         </form>
       </div>
-    </div>
+    </main>
   );
 };
 

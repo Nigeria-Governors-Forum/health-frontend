@@ -328,7 +328,7 @@ const ZonalHumanResource = () => {
           </div>
         )}
         {mode === "national" && (
-          <div className="bg-white rounded-2xl shadow p-4">
+          <div className="ngf-glass-panel rounded-3xl p-5">
             <NigeriaStatesChoropleth
               valueForState={(slug: string) => {
                 return nationalValuesByState.get(slug) ?? 0;
@@ -338,7 +338,7 @@ const ZonalHumanResource = () => {
           </div>
         )}
         {mode === "trend" && (
-          <div className="bg-white rounded-2xl shadow p-4">
+          <div className="ngf-glass-panel rounded-3xl p-5">
             <TrendAreaChart
               data={trendData}
             />

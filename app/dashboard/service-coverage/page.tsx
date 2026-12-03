@@ -107,14 +107,14 @@ const ServiceCoverage = () => {
     <>
       {loading && <LoadingScreen text="Please wait..." />}
 
-      <div className="flex flex-col gap-8 w-full text-black">
+      <div className="flex flex-col gap-8 w-full text-[#0E2416]">
         {/* Main Grid Content */}
-        <div className="w-full bg-white rounded-3xl border border-gray-100 p-5 shadow-sm">
+        <div className="ngf-glass-panel w-full rounded-3xl p-5 sm:p-6">
           <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
             {categoriesData.map((category, index) => (
               <div key={index} className="flex flex-col gap-4">
                 {/* Category Header */}
-                <div className="bg-[#00A141] text-white text-sm font-bold rounded-xl py-3 px-4 text-center min-h-[48px] flex items-center justify-center">
+                <div className="bg-gradient-to-r from-[#0B5D1E] to-[#137A2D] text-white text-sm font-bold rounded-xl py-3 px-4 text-center min-h-[48px] flex items-center justify-center shadow-xs">
                   {category.title}
                 </div>
 

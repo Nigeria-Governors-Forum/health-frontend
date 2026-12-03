@@ -15,14 +15,14 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({
   logoSrc = "/logo.png",
 }) => {
   const containerClass = fullscreen
-    ? "fixed inset-0 bg-black/30 z-50"
+    ? "fixed inset-0 bg-[#08240F]/35 backdrop-blur-sm z-50"
     : "py-10";
 
   return (
     <div
       className={`w-full flex items-center justify-center ${containerClass}`}
     >
-      <div className="flex flex-col items-center justify-center animate-pulse space-y-4">
+      <div className="ngf-glass-panel rounded-3xl px-8 py-6 flex flex-col items-center justify-center animate-pulse space-y-4">
         <Image
           src={logoSrc}
           alt="Loading logo"

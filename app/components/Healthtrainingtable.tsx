@@ -58,15 +58,15 @@ const HealthTrainingTable: React.FC<HealthTrainingTableProps> = ({
     const total = totalCount ?? data.length;
 
     return (
-        <div className="w-full min-w-0 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-6 md:p-7">
+        <div className="ngf-glass-panel w-full min-w-0 rounded-2xl p-4 sm:rounded-3xl sm:p-6 md:p-7">
             {/* Header */}
             <div className="mb-5 flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                    <h2 className="min-w-0 text-base font-bold leading-snug text-green-700 sm:text-lg">
+                    <h2 className="min-w-0 text-base font-bold leading-snug text-[#0B3D17] sm:text-lg">
                         {title}
                     </h2>
                     <div className="group relative flex items-center">
-                        <FiInfo className="shrink-0 cursor-pointer text-green-700" size={15} />
+                        <FiInfo className="shrink-0 cursor-pointer text-[#0B5D1E]" size={15} />
                         <span className="pointer-events-none absolute bottom-full left-1/2 mb-2 w-max max-w-xs -translate-x-1/2 scale-95 rounded-lg bg-gray-900 px-3 py-1.5 text-center text-xs font-medium text-white opacity-0 shadow-lg transition-all duration-200 group-hover:scale-100 group-hover:opacity-100 z-50">
                             {subtitle || "Health training institutions breakdown."}
                             <span className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-900" />
@@ -80,7 +80,7 @@ const HealthTrainingTable: React.FC<HealthTrainingTableProps> = ({
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Search..."
-                        className="w-full rounded-full border border-gray-200 bg-white py-2 pl-4 pr-10 text-sm text-gray-700 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-green-200"
+                        className="w-full rounded-full border border-emerald-950/15 bg-white/85 py-2 pl-4 pr-10 text-sm text-[#0E2416] placeholder:text-[#55615B]/70 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
                     />
                     <FiSearch
                         className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"
@@ -91,10 +91,10 @@ const HealthTrainingTable: React.FC<HealthTrainingTableProps> = ({
 
             {/* Column headers */}
             <div className="mb-2.5 hidden gap-2.5 md:grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.8fr)]">
-                <div className="flex min-w-0 items-center gap-3 rounded-lg bg-green-700 px-5 py-3 text-sm font-semibold text-white">
+                <div className="flex min-w-0 items-center gap-3 rounded-xl bg-gradient-to-r from-[#0B5D1E] to-[#137A2D] px-5 py-3 text-sm font-semibold text-white shadow-xs">
                     <span>Institution</span>
                 </div>
-                <div className="flex min-w-0 items-center justify-center rounded-lg bg-green-700 px-5 py-3 text-sm font-semibold text-white">
+                <div className="flex min-w-0 items-center justify-center rounded-xl bg-gradient-to-r from-[#0B5D1E] to-[#137A2D] px-5 py-3 text-sm font-semibold text-white shadow-xs">
                     Admission Quota
                 </div>
             </div>

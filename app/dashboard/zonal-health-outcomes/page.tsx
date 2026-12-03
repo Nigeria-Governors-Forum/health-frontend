@@ -195,7 +195,7 @@ const ZonalHealthOutcome = () => {
                         </div>
                     )}
                     {mode === "national" && (
-                        <div className="bg-white rounded-2xl shadow p-4">
+                        <div className="ngf-glass-panel rounded-3xl p-5">
                             <NigeriaStatesChoropleth
                                 valueForState={(slug: string) => {
                                     const value = stateData?.[slug];
@@ -206,7 +206,7 @@ const ZonalHealthOutcome = () => {
                         </div>
                     )}
                     {mode === "trend" && (
-                        <div className="bg-white rounded-2xl shadow p-4">
+                        <div className="ngf-glass-panel rounded-3xl p-5">
                             <TrendAreaChart
                                 data={stateData?.trend?.map((point: any) => ({
                                     label: point.year,

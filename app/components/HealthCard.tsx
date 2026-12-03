@@ -42,7 +42,7 @@ const HealthCard: React.FC<SummaryTableProps> = ({
   const total = totalCount ?? data.length;
 
   return (
-    <div className="w-full min-w-0 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-6 md:p-7">
+    <div className="ngf-glass-panel w-full min-w-0 rounded-2xl p-4 sm:rounded-3xl sm:p-6 md:p-7">
       {/* Header */}
       <div className="mb-5 flex min-w-0 flex-col gap-4 sm:mb-6 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
@@ -68,7 +68,7 @@ const HealthCard: React.FC<SummaryTableProps> = ({
             value={searchValue}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search..."
-            className="w-full rounded-full border border-gray-200 bg-white py-2 pl-4 pr-10 text-sm text-gray-700 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-green-200"
+            className="w-full rounded-full border border-emerald-950/15 bg-white/85 py-2 pl-4 pr-10 text-sm text-[#0E2416] placeholder:text-[#55615B]/70 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
           />
           <FiSearch
             className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"
@@ -79,7 +79,7 @@ const HealthCard: React.FC<SummaryTableProps> = ({
 
       {/* Column headers */}
       <div className="hidden gap-2.5 sm:mb-2.5 sm:grid sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="flex items-center gap-3 rounded-lg bg-green-700 px-5 py-3 text-sm font-semibold text-white">
+        <div className="flex items-center gap-3 rounded-xl bg-gradient-to-r from-[#0B5D1E] to-[#137A2D] px-5 py-3 text-sm font-semibold text-white shadow-xs">
           <span>Institution</span>
         </div>
         <div className="flex items-center justify-center rounded-lg bg-green-700 px-5 py-3 text-sm font-semibold text-white">
@@ -104,7 +104,7 @@ const HealthCard: React.FC<SummaryTableProps> = ({
               key={row.id ?? `${row.institution}-${i}`}
               className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] sm:gap-2.5"
             >
-              <div className="flex min-w-0 items-center justify-between gap-3 rounded-lg bg-green-50 px-4 py-3 sm:justify-start sm:px-5">
+              <div className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-emerald-950/10 bg-white/75 px-4 py-3 sm:justify-start sm:px-5 transition hover:bg-emerald-50/75">
                 <span className="text-xs font-medium text-gray-500 sm:hidden">
                   Institution
                 </span>

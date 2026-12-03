@@ -120,10 +120,10 @@ const HealthFinance = () => {
             currencySymbol="₦"
             actualColor="#9011CA"
             budgetColor="#155DFC"
-            className="bg-white rounded-2xl shadow p-4"
+            className="p-4"
           />
 
-          <div className="p-4 bg-white rounded-2xl shadow">
+          <div className="ngf-glass-panel p-4 rounded-3xl">
             <LgaPerCapitaBarChart
               title="Health Expenditure Per Capita Breakdown"
               data={data}

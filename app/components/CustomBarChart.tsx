@@ -36,8 +36,8 @@ export default function CustomBarChart({
   benchmark,
 }: BarChartProps) {
   return (
-    <div className="bg-white shadow-md rounded-xl p-6 w-full">
-      <h2 className="text-lg font-semibold text-gray-800 mb-4">{title}</h2>
+    <div className="ngf-glass-panel rounded-3xl p-6 w-full">
+      <h2 className="text-lg font-bold text-[#0B3D17] mb-4">{title}</h2>
 
       <ResponsiveContainer width="100%" height={320}>
         <BarChart

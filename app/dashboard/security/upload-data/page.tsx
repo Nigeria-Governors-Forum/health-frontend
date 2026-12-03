@@ -415,7 +415,7 @@ const SecurityUploadPage = () => {
       {loading && <LoadingScreen />}
 
       {/* HEADER BAR */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+      <div className="ngf-glass-panel flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-3xl">
         <div className="flex items-center gap-4">
           <div className="rounded-2xl bg-emerald-50 p-3.5 text-emerald-700">
             <FaShieldAlt size={26} />
@@ -504,7 +504,7 @@ const SecurityUploadPage = () => {
 
       {/* TAB 1: LIVE DATA EDITOR */}
       {activeTab === "editor" && (
-        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm space-y-4">
+        <div className="ngf-glass-panel p-6 rounded-3xl space-y-4">
           {/* TOOLBAR */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-2 border-b border-slate-100">
             <div className="flex items-center gap-2.5 flex-1 max-w-md">
@@ -808,7 +808,7 @@ const SecurityUploadPage = () => {
       {activeTab === "upload" && (
         <form
           onSubmit={handleFileUpload}
-          className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8 space-y-6"
+          className="ngf-glass-panel rounded-3xl p-5 sm:p-8 space-y-6"
         >
           <div className="flex items-start gap-4">
             <div className="rounded-2xl bg-emerald-50 p-3 text-emerald-700">
@@ -952,8 +952,8 @@ const SecurityUploadPage = () => {
 
       {/* SEED CONFIRMATION MODAL */}
       {showSeedConfirm && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-150 space-y-4">
+        <div className="fixed inset-0 z-50 bg-[#08240F]/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="ngf-glass-panel rounded-3xl max-w-md w-full p-6 animate-in fade-in zoom-in-95 duration-150 space-y-4">
             <div className="flex items-center gap-3 text-amber-600">
               <FiAlertTriangle size={24} />
               <h3 className="text-lg font-bold text-slate-800">

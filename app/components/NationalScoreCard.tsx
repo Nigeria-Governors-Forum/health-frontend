@@ -93,8 +93,8 @@ const NationalScorecardTable: React.FC<ScorecardTableProps> = ({
   });
 
   return (
-    <div className="max-w-full bg-white rounded-2xl shadow-md p-4 text-black">
-      <h2 className="text-lg font-bold mb-4 capitalize">{title}</h2>
+    <div className="ngf-glass-panel max-w-full rounded-3xl p-5 sm:p-6 text-[#0E2416]">
+      <h2 className="text-lg font-bold mb-4 capitalize text-[#0B3D17]">{title}</h2>
 
       <div className="overflow-x-auto max-w-full">
         <table className="min-w-[600px] w-full border-collapse">

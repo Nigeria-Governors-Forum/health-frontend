@@ -159,9 +159,9 @@ export default function AfricaHealthObservatory() {
   return (
     <div className="space-y-6">
       {/* Top Observatory Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-[#e1ece1]">
+      <div className="ngf-glass-panel flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-3xl">
         <div>
-          <h1 className="text-2xl font-bold text-[#06923E] flex items-center gap-2">
+          <h1 className="text-2xl font-bold text-[#0B3D17] flex items-center gap-2">
             <FaGlobeAfrica className="text-3xl" />
             Africa Health Observatory
           </h1>
@@ -193,7 +193,7 @@ export default function AfricaHealthObservatory() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Map & Filter Area (takes 2 cols) */}
-        <div className="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-[#e1ece1] flex flex-col justify-between">
+        <div className="ngf-glass-panel lg:col-span-2 rounded-3xl p-6 flex flex-col justify-between">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
             <div>
               <h2 className="text-lg font-semibold text-gray-800">
@@ -310,7 +310,7 @@ export default function AfricaHealthObservatory() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -15 }}
                 transition={{ duration: 0.2 }}
-                className="bg-white rounded-2xl p-6 shadow-sm border border-[#e1ece1] space-y-5"
+                className="ngf-glass-panel rounded-3xl p-6 space-y-5"
               >
                 <div className="flex items-center justify-between border-b border-gray-100 pb-3">
                   <div>
@@ -409,7 +409,7 @@ export default function AfricaHealthObservatory() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -15 }}
                 transition={{ duration: 0.2 }}
-                className="bg-white rounded-2xl p-6 shadow-sm border border-[#e1ece1] space-y-6"
+                className="ngf-glass-panel rounded-3xl p-6 space-y-6"
               >
                 <div>
                   <h3 className="text-lg font-bold text-[#06923E] flex items-center gap-1.5">

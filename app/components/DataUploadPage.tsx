@@ -134,11 +134,11 @@ const UploadPage = ({
   return (
     <>
       <div className="flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl border border-gray-200/60 p-8 w-full max-w-5xl text-gray-900 shadow-sm">
+        <div className="ngf-glass-panel rounded-3xl p-8 w-full max-w-5xl text-[#0E2416]">
           
           {/* Title */}
           <h1
-            className={`text-2xl font-bold text-[#00A141] ${
+            className={`text-2xl font-bold text-[#0B3D17] ${
               description ? "mb-2" : "mb-6"
             }`}
           >
@@ -226,8 +226,8 @@ const UploadPage = ({
               onDragLeave={handleDrag}
               onDrop={handleDrop}
               onClick={() => fileInputRef.current?.click()}
-              className={`border-2 border-dashed rounded-xl p-8 bg-white flex flex-col items-center justify-center text-center cursor-pointer transition ${
-                isDragActive ? "border-[#00A141] bg-green-50/20" : "border-green-300 hover:bg-green-50/10"
+              className={`border-2 border-dashed rounded-2xl p-8 bg-white/60 backdrop-blur-xs flex flex-col items-center justify-center text-center cursor-pointer transition ${
+                isDragActive ? "border-[#0B5D1E] bg-emerald-50/40" : "border-emerald-700/30 hover:bg-emerald-50/25"
               }`}
             >
               <input
@@ -374,8 +374,8 @@ const UploadPage = ({
 
       {/* Success Congratulations Modal */}
       {showSuccessModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[2px] p-4 transition-all duration-300">
-          <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl relative flex flex-col items-center text-center gap-5 border border-gray-100 transform scale-100 transition-transform duration-300">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#08240F]/45 backdrop-blur-sm p-4 transition-all duration-300">
+          <div className="ngf-glass-panel rounded-3xl p-8 max-w-md w-full relative flex flex-col items-center text-center gap-5 transform scale-100 transition-transform duration-300">
             {/* Close X icon top-right */}
             <button
               type="button"

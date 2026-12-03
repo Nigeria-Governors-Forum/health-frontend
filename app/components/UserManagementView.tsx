@@ -426,7 +426,7 @@ export default function UserManagementView({
 
   if (!authChecked) {
     return (
-      <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-600">
+      <div className="ngf-glass-panel rounded-3xl p-8 text-center text-sm text-[#55615B]">
         Checking administrator permissions...
       </div>
     );
@@ -434,7 +434,7 @@ export default function UserManagementView({
 
   if (!hasAdminAccess) {
     return (
-      <div className="bg-white rounded-xl border border-red-200 p-8 max-w-2xl mx-auto mt-6 text-center space-y-2">
+      <div className="ngf-glass-panel rounded-3xl p-8 max-w-2xl mx-auto mt-6 text-center space-y-2 border-red-200">
         <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600 mx-auto">
           <FaShieldAlt className="text-xl" />
         </div>
@@ -839,8 +839,8 @@ export default function UserManagementView({
 
       {/* Reset Password Modal */}
       {resetTarget && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+        <div className="fixed inset-0 z-50 bg-[#08240F]/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="ngf-glass-panel rounded-3xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h3 className="text-lg font-bold text-[#0B3D17]">
@@ -936,8 +936,8 @@ export default function UserManagementView({
 
       {/* Delete Confirmation Modal */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+        <div className="fixed inset-0 z-50 bg-[#08240F]/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="ngf-glass-panel rounded-3xl max-w-md w-full p-6 space-y-4">
             <h3 className="text-lg font-bold text-slate-900">
               Delete User Account?
             </h3>

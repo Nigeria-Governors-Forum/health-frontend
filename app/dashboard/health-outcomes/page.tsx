@@ -80,15 +80,15 @@ const HealthOutcomes = () => {
     return (
         <>
             {loading && <LoadingScreen text="Loading health outcomes..." />}
-            <div className="flex flex-col gap-8 w-full text-black">
+            <div className="flex flex-col gap-8 w-full text-[#0E2416]">
                 {!selectedState ? (
-                    <div className="w-full rounded-3xl border border-gray-100 bg-white p-8 text-center text-gray-600 shadow-sm">
+                    <div className="ngf-glass-panel w-full rounded-3xl p-8 text-center text-[#55615B]">
                         Select a state to view health outcomes.
                     </div>
                 ) : outcomes && outcomes.length > 0 ? (
-                    <div className="w-full rounded-3xl border border-gray-100 bg-white p-5 shadow-sm">
+                    <div className="ngf-glass-panel w-full rounded-3xl p-5 sm:p-6">
                         <div className="mb-5">
-                            <h2 className="text-lg font-bold text-gray-800">
+                            <h2 className="text-lg font-bold text-[#0B3D17]">
                                 {selectedState} Health Outcomes
                             </h2>
                             <p className="text-sm text-gray-500">{selectedYear}</p>
@@ -135,12 +135,12 @@ const HealthOutcomes = () => {
                         </div>
                     </div>
                 ) : error ? (
-                    <div className="w-full rounded-3xl border border-red-100 bg-white p-8 text-center text-red-600 shadow-sm">
+                    <div className="ngf-glass-panel w-full rounded-3xl border-red-200/70 p-8 text-center text-red-600">
                         Unable to load health outcomes. Please try again.
                     </div>
                 ) : (
                     !loading && (
-                        <div className="w-full rounded-3xl border border-gray-100 bg-white p-8 text-center text-gray-600 shadow-sm">
+                        <div className="ngf-glass-panel w-full rounded-3xl p-8 text-center text-[#55615B]">
                             No health outcomes found for {selectedState} in {selectedYear}.
                         </div>
                     )

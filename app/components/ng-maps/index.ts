@@ -1,7 +1,11 @@
 export { NigeriaStatesChoropleth, type NigeriaStatesChoroplethProps } from "./NigeriaStatesChoropleth";
 export { StateLGAChoropleth, type StateLGAChoroplethProps } from "./StateLGAChoropleth";
 export { AfricaMap, type AfricaMapProps } from "./AfricaMap";
-export { lgaKeyFromName, stateSlugFromLGAProps } from "./lga-geo";
+export {
+  findMatchingLgaItem,
+  lgaKeyFromName,
+  stateSlugFromLGAProps,
+} from "./lga-geo";
 export type {
   NigeriaLGAFeature,
   NigeriaLGAFeatureCollection,
@@ -13,5 +17,10 @@ export type {
   NigeriaStateFeatureCollection,
   NigeriaStateFeatureProperties,
 } from "./states-geo";
-export { normalizeStateName, slugify } from "./slugs";
+export {
+  canonicalLgaKey,
+  lgaNamesMatch,
+  normalizeStateName,
+  slugify,
+} from "./slugs";
 

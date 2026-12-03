@@ -109,12 +109,12 @@ function SelectField({
 
   return (
     <div className="flex-1">
-      <h3 className="text-sm font-semibold text-green-700">{label}</h3>
-      <p className="mb-2 text-xs text-gray-400">{helperText}</p>
+      <h3 className="text-sm font-semibold text-[#0B3D17]">{label}</h3>
+      <p className="mb-2 text-xs text-[#55615B]/80">{helperText}</p>
 
       <div ref={wrapperRef} className="relative">
         <div
-          className={`flex items-stretch overflow-hidden rounded-md border border-gray-200 ${
+          className={`flex items-stretch overflow-hidden rounded-xl border border-emerald-950/12 bg-white/85 shadow-xs ${
             disabled ? "opacity-50" : ""
           }`}
         >
@@ -122,10 +122,10 @@ function SelectField({
             type="button"
             disabled={disabled || loading}
             onClick={() => setOpen((v) => !v)}
-            className="flex flex-1 items-center gap-2 bg-white px-3 py-2.5 text-left text-sm text-gray-500 disabled:cursor-not-allowed"
+            className="flex flex-1 items-center gap-2 bg-transparent px-3 py-2.5 text-left text-sm text-[#55615B] disabled:cursor-not-allowed"
           >
-            <span className="shrink-0 text-gray-400">{icon}</span>
-            <span className={selectedLabel ? "text-gray-800" : "text-gray-400"}>
+            <span className="shrink-0 text-[#0B5D1E]/70">{icon}</span>
+            <span className={selectedLabel ? "text-[#0E2416] font-medium" : "text-[#55615B]/70"}>
               {displayText}
             </span>
           </button>
@@ -133,7 +133,7 @@ function SelectField({
             type="button"
             disabled={disabled || loading}
             onClick={() => setOpen((v) => !v)}
-            className="flex w-10 shrink-0 items-center justify-center bg-green-600 text-white transition-colors hover:bg-green-700 disabled:cursor-not-allowed"
+            className="flex w-10 shrink-0 items-center justify-center bg-gradient-to-br from-[#0B5D1E] to-[#137A2D] text-white transition-all hover:brightness-105 disabled:cursor-not-allowed"
             aria-label={`Toggle ${label} options`}
           >
             <FiChevronDown
@@ -144,7 +144,7 @@ function SelectField({
         </div>
 
         {open && !disabled && !loading && (
-          <div className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-md border border-gray-200 bg-white py-1 shadow-lg">
+          <div className="ngf-glass-panel absolute z-20 mt-1.5 max-h-56 w-full overflow-auto rounded-xl py-1 shadow-xl">
             {options.length === 0 ? (
               <p className="px-3 py-2 text-sm text-gray-400">No options</p>
             ) : (
@@ -310,7 +310,7 @@ export default function ComparisonFilterPanel({
       </div>
 
       {/* Fields card */}
-      <div className="rounded-xl border border-gray-200 bg-white p-4">
+      <div className="ngf-glass-panel rounded-2xl p-4 sm:p-5">
         <div
           className={
             grid2x2

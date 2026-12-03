@@ -28,7 +28,7 @@ const FlagshipCard: React.FC<FlagshipCardProps> = ({
       <div className="absolute inset-0 bg-[#C2D7CB] rounded-[32px] transform rotate-3 translate-x-3 -translate-y-1.5 shadow-sm transition-transform duration-300 group-hover:rotate-4 group-hover:translate-x-4" />
 
       {/* Front Card Layer (Light Sage Container) */}
-      <div className="relative z-10 bg-[#EBF2EE] border border-gray-200/30 rounded-[32px] p-6 shadow-lg flex flex-col items-center justify-between text-center min-h-[460px] transition-transform duration-300 group-hover:-translate-y-1">
+      <div className="relative z-10 bg-[#F3F8F2]/85 backdrop-blur-md border border-white/80 rounded-[32px] p-6 shadow-[0_14px_34px_-14px_rgba(11,61,23,0.18)] flex flex-col items-center justify-between text-center min-h-[460px] transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_20px_42px_-14px_rgba(11,61,23,0.24)]">
         
         {/* Title pill */}
         <div className="w-full flex justify-center">

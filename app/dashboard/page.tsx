@@ -12,6 +12,7 @@ import Image from "next/image";
 import ToggleSwitch from "../components/ToggleSwitch";
 import {
   StateLGAChoropleth,
+  findMatchingLgaItem,
   normalizeStateName,
   slugify,
 } from "../components/ng-maps";
@@ -286,9 +287,9 @@ export default function DashboardHome() {
                 : "space-y-2"
             }
           >
-            <div className="bg-white rounded-xl shadow-md p-4 w-auto mb-2 border border-gray-100">
+            <div className="ngf-glass-panel rounded-2xl p-4 w-auto mb-2">
               <div className="flex justify-between">
-                <h2 className="text-lg font-semibold text-[#07923F] mb-3 text-center flex items-center gap-2">
+                <h2 className="text-lg font-bold text-[#0B3D17] mb-3 text-center flex items-center gap-2">
                   {titlecaption}
                   <div className="group relative flex items-center">
                     <FiInfo
@@ -324,7 +325,7 @@ export default function DashboardHome() {
                 </div>
               )}
             </div>
-            <div className="relative border border-gray-100 bg-white rounded-3xl p-4 shadow-sm flex items-center justify-center min-h-[380px] w-full flex-1">
+            <div className="ngf-glass-panel relative rounded-3xl p-4 flex items-center justify-center min-h-[380px] w-full flex-1">
               <button
                 onClick={() => setIsFullscreen(!isFullscreen)}
                 className="absolute top-4 right-4 z-20 p-2.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 hover:text-black transition-all shadow-sm cursor-pointer"
@@ -350,8 +351,10 @@ export default function DashboardHome() {
                     {hoveredLGA.name}
                   </p>
                   {(() => {
-                    const item = lgaList.find(
-                      (x: any) => slugify(x.lga) === hoveredLGA.key,
+                    const item = findMatchingLgaItem(
+                      lgaList,
+                      (x: any) => x.lga,
+                      hoveredLGA,
                     );
                     if (!item)
                       return (

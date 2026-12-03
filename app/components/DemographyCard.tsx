@@ -33,12 +33,12 @@ const DemographyCard: React.FC<DemographyCardProps> = ({
   const ArrowUp = "/svg/arrowUp.svg";
   const ArrowDown = "/svg/arrowDown.svg";
   return (
-    <div className="flex min-w-0 flex-col gap-3 rounded-xl border border-[#D6D6D6] bg-white p-3 shadow-sm transition-all duration-200 hover:shadow-md sm:p-4">
+    <div className="ngf-glass-card flex min-w-0 flex-col gap-3 rounded-2xl p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg sm:p-4">
 
       {/* Top Row */}
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         {icon && (
-          <div className="flex shrink-0 items-center justify-center rounded-full bg-green-100 p-2 text-green-600">
+          <div className="flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-50 to-emerald-100/80 border border-emerald-200/70 p-2 text-[#0B5D1E] shadow-xs">
             {icon}
           </div>
         )}

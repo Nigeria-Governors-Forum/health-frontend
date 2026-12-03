@@ -22,15 +22,15 @@ const IndicatorStatusTable: React.FC<IndicatorStatusTableProps> = ({
 }) => {
   return (
     <div
-      className={`w-full rounded-2xl border border-gray-100 bg-white p-3 md:p-4 shadow-sm ${className}`}
+      className={`ngf-glass-panel w-full rounded-3xl p-4 md:p-5 ${className}`}
     >
       {/* Column headers */}
       <div className="mb-2.5 flex gap-2.5 overflow-x-auto pb-2">
-        <div className="flex flex-1 min-w-max md:min-w-0 items-center gap-2 md:gap-4 rounded-full bg-green-700 px-3 md:px-5 py-2 md:py-3 text-xs md:text-sm font-semibold text-white">
+        <div className="flex flex-1 min-w-max md:min-w-0 items-center gap-2 md:gap-4 rounded-full bg-gradient-to-r from-[#0B5D1E] to-[#137A2D] px-3 md:px-5 py-2 md:py-3 text-xs md:text-sm font-semibold text-white shadow-xs">
           <span className="w-6 md:w-8 shrink-0">SN</span>
           <span>Indicator</span>
         </div>
-        <div className="flex w-24 md:w-48 shrink-0 items-center justify-center rounded-full bg-green-700 px-3 md:px-5 py-2 md:py-3 text-xs md:text-sm font-semibold text-white">
+        <div className="flex w-24 md:w-48 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#0B5D1E] to-[#137A2D] px-3 md:px-5 py-2 md:py-3 text-xs md:text-sm font-semibold text-white shadow-xs">
           Status
         </div>
       </div>

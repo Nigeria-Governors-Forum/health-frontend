@@ -44,10 +44,10 @@ const BudgetVariant: React.FC<{
   subtitle?: string;
 }> = ({ title, amount, currencySymbol, breakdown, currencyDenotation, subtitle }) => {
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col gap-4 h-full justify-between">
+    <div className="ngf-glass-panel rounded-3xl p-5 flex flex-col gap-4 h-full justify-between">
       {/* Title */}
-      <div className="flex items-center gap-1.5 pb-3 border-b-2 border-gray-200">
-        <span className="text-base font-bold text-gray-800">{title}</span>
+      <div className="flex items-center gap-1.5 pb-3 border-b border-emerald-950/10">
+        <span className="text-base font-bold text-[#0B3D17]">{title}</span>
         <div className="group relative flex items-center">
           <FiInfo className="cursor-pointer text-green-900" size={20} />
           <span className="pointer-events-none absolute bottom-full left-1/2 mb-2 w-max max-w-xs -translate-x-1/2 scale-95 rounded-lg bg-gray-900 px-3 py-1.5 text-center text-xs font-medium text-white opacity-0 shadow-lg transition-all duration-200 group-hover:scale-100 group-hover:opacity-100 z-50">
@@ -158,10 +158,10 @@ const GaugeVariant: React.FC<{
     const lblPt = targAngle != null ? pt(cx, cy, R + SW / 2 + 22, targAngle) : null;
 
     return (
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col h-full justify-between gap-4">
+      <div className="ngf-glass-panel rounded-3xl p-5 flex flex-col h-full justify-between gap-4">
         {/* Title */}
-        <div className="flex items-center gap-1.5 mb-1 pb-3 border-b-2 border-gray-200">
-          <span className="text-base font-bold text-gray-800">{title}</span>
+        <div className="flex items-center gap-1.5 mb-1 pb-3 border-b border-emerald-950/10">
+          <span className="text-base font-bold text-[#0B3D17]">{title}</span>
           <div className="group relative flex items-center">
             <FiInfo className="cursor-pointer text-green-900" size={20} />
             <span className="pointer-events-none absolute bottom-full left-1/2 mb-2 w-max max-w-xs -translate-x-1/2 scale-95 rounded-lg bg-gray-900 px-3 py-1.5 text-center text-xs font-medium text-white opacity-0 shadow-lg transition-all duration-200 group-hover:scale-100 group-hover:opacity-100 z-50">
@@ -289,10 +289,10 @@ const SimpleVariant: React.FC<{
   subtitle?: string;
 }> = ({ title, amount, currencySymbol, currencyDenotation, subtitle }) => {
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col gap-4 h-full">
+    <div className="ngf-glass-panel rounded-3xl p-5 flex flex-col gap-4 h-full">
       {/* Outer title */}
-      <div className="flex items-center gap-1.5 pb-3 border-b-2 border-gray-200">
-        <span className="text-base font-bold text-gray-800">{title}</span>
+      <div className="flex items-center gap-1.5 pb-3 border-b border-emerald-950/10">
+        <span className="text-base font-bold text-[#0B3D17]">{title}</span>
         <div className="group relative flex items-center">
           <FiInfo className="cursor-pointer text-green-900" size={20} />
           <span className="pointer-events-none absolute bottom-full left-1/2 mb-2 w-max max-w-xs -translate-x-1/2 scale-95 rounded-lg bg-gray-900 px-3 py-1.5 text-center text-xs font-medium text-white opacity-0 shadow-lg transition-all duration-200 group-hover:scale-100 group-hover:opacity-100 z-50">
@@ -303,9 +303,9 @@ const SimpleVariant: React.FC<{
       </div>
 
       {/* Inner card */}
-      <div className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm flex flex-col gap-3 flex-1 justify-center">
+      <div className="ngf-glass-card rounded-2xl p-4 flex flex-col gap-3 flex-1 justify-center">
         {/* Green icon circle */}
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-600">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0B5D1E] to-[#137A2D] shadow-xs">
           <svg viewBox="0 0 24 24" fill="none" width={20} height={20}>
             <text
               x="12" y="17"

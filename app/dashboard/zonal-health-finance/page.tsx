@@ -84,7 +84,7 @@ const ZonalHealthFinance = () => {
         <ZonalPerBarChart
           title="Per Capita Expenditure (Zonal Comparison)"
           data={perCapita}
-          className="bg-white rounded-xl shadow"
+          className="ngf-glass-panel rounded-3xl p-5"
         />
         {/* <CustomBarChart
               title="Per Capita Expenditure (Zonal Comparison)"

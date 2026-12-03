@@ -52,7 +52,7 @@ export default function TrendAreaChart({
   if (!hasData) {
     return (
       <div
-        className={`flex w-full flex-col items-center justify-center gap-2 bg-white text-gray-400 ${className}`}
+        className={`flex w-full flex-col items-center justify-center gap-2 rounded-2xl bg-white/40 text-gray-400 ${className}`}
         style={{ height }}
       >
         <FiBarChart2 size={28} className="text-gray-300" />
@@ -62,7 +62,7 @@ export default function TrendAreaChart({
   }
 
   return (
-    <div className={`w-full bg-white ${className}`} style={{ height }}>
+    <div className={`w-full bg-transparent ${className}`} style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart
           data={data}

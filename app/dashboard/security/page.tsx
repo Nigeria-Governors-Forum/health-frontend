@@ -21,6 +21,7 @@ import {
   StateLGAChoropleth,
   NigeriaStatesChoropleth,
   lgaKeyFromName,
+  lgaNamesMatch,
 } from "@/app/components/ng-maps";
 
 // Security Indicators
@@ -362,12 +363,12 @@ const SecurityPage = () => {
   }, [data, searchQuery]);
 
   return (
-    <div className="flex flex-col gap-6 p-4 md:p-6 bg-[#f8fafc] min-h-screen">
+    <div className="flex flex-col gap-6 p-4 md:p-6 min-h-screen">
       {loading && <LoadingScreen />}
 
       {/* SUMMARY STAT CARDS */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-        <div className="bg-white p-4 rounded-2xl border border-red-100 shadow-sm">
+        <div className="ngf-glass-card p-4 rounded-2xl border-red-200/60 hover:-translate-y-0.5 transition-all">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-red-600">
               Critical Risk
@@ -382,7 +383,7 @@ const SecurityPage = () => {
           </p>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-rose-100 shadow-sm">
+        <div className="ngf-glass-card p-4 rounded-2xl border-rose-200/60 hover:-translate-y-0.5 transition-all">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-[#e11d48]">
               High Risk
@@ -397,7 +398,7 @@ const SecurityPage = () => {
           </p>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-red-100 shadow-sm">
+        <div className="ngf-glass-card p-4 rounded-2xl border-red-200/60 hover:-translate-y-0.5 transition-all">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-[#ef4444]">
               Elevated Risk
@@ -412,7 +413,7 @@ const SecurityPage = () => {
           </p>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-blue-100 shadow-sm">
+        <div className="ngf-glass-card p-4 rounded-2xl border-blue-200/60 hover:-translate-y-0.5 transition-all">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
               Moderate Risk
@@ -427,7 +428,7 @@ const SecurityPage = () => {
           </p>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-[#964B00]/20 shadow-sm col-span-2 md:col-span-1">
+        <div className="ngf-glass-card p-4 rounded-2xl border-[#964B00]/25 hover:-translate-y-0.5 transition-all col-span-2 md:col-span-1">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-[#964B00]">
               Low-Moderate
@@ -444,7 +445,7 @@ const SecurityPage = () => {
       </div>
 
       {/* TOP BAR / HEADER */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-3xl shadow-sm border border-slate-100">
+      <div className="ngf-glass-panel flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-3xl">
         <div>
           <div className="flex items-center gap-3">
             <div className="p-2.5 bg-red-100 text-red-600 rounded-2xl">
@@ -529,7 +530,7 @@ const SecurityPage = () => {
       {/* MAP AND DETAILS CONTAINER */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* MAP SECTION (7 COLS) */}
-        <div className="lg:col-span-7 bg-white p-5 rounded-3xl border border-slate-100 shadow-sm relative flex flex-col">
+        <div className="ngf-glass-panel lg:col-span-7 p-5 rounded-3xl relative flex flex-col">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-base font-bold text-slate-800">
@@ -620,8 +621,8 @@ const SecurityPage = () => {
                   <span className="text-[11px] text-slate-300">
                     State: {selectedState}
                   </span>
-                  {currentStateHotspotLgas.some(
-                    (l) => l.toLowerCase() === hoveredLGA.name.toLowerCase(),
+                  {currentStateHotspotLgas.some((l) =>
+                    lgaNamesMatch(l, hoveredLGA.name),
                   ) ? (
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-600 text-white">
                       HOTSPOT ({currentStateRecord?.risk})
@@ -632,8 +633,8 @@ const SecurityPage = () => {
                     </span>
                   )}
                 </div>
-                {currentStateHotspotLgas.some(
-                  (l) => l.toLowerCase() === hoveredLGA.name.toLowerCase(),
+                {currentStateHotspotLgas.some((l) =>
+                  lgaNamesMatch(l, hoveredLGA.name),
                 ) && (
                     <p className="text-[11px] text-slate-300 border-t border-white/10 pt-1.5 mt-1">
                       {currentStateRecord?.primary_threats}
@@ -705,7 +706,7 @@ const SecurityPage = () => {
         <div className="lg:col-span-5 flex flex-col gap-5">
           {selectedState && currentStateRecord ? (
             // STATE SPECIFIC CARD
-            <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col gap-4">
+            <div className="ngf-glass-panel p-6 rounded-3xl flex flex-col gap-4">
               <div className="flex items-start justify-between">
                 <div>
                   <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
@@ -763,7 +764,7 @@ const SecurityPage = () => {
             </div>
           ) : (
             // NATIONAL OVERVIEW CARD
-            <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col gap-4">
+            <div className="ngf-glass-panel p-6 rounded-3xl flex flex-col gap-4">
               <div className="flex items-center gap-2 text-slate-800">
                 <FiLayers className="text-emerald-600" size={20} />
                 <h3 className="text-lg font-bold">
@@ -804,7 +805,7 @@ const SecurityPage = () => {
       </div>
 
       {/* FULL STATE-BY-STATE ASSESSMENT TABLE */}
-      <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col gap-4">
+      <div className="ngf-glass-panel p-6 rounded-3xl flex flex-col gap-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <h3 className="text-lg font-bold text-slate-800">
@@ -913,8 +914,8 @@ const SecurityPage = () => {
 
       {/* INDICATOR SELECTION MODAL */}
       {showIndicatorModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-[#08240F]/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="ngf-glass-panel rounded-3xl max-w-lg w-full p-6 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
                 <h3 className="text-lg font-bold text-slate-800">

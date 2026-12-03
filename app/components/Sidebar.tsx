@@ -249,7 +249,7 @@ const Sidebar: React.FC<SidebarProps> = ({
       <div
         aria-label="Sidebar"
         className={cn(
-          "fixed top-0 left-0 h-screen bg-white text-black p-4 z-40 flex flex-col transition-all duration-300",
+          "fixed top-0 left-0 h-screen bg-white/82 backdrop-blur-2xl text-[#0B3D17] border-r border-emerald-950/10 shadow-[8px_0_32px_-12px_rgba(11,61,23,0.14)] p-4 z-40 flex flex-col transition-all duration-300",
           collapsed ? "w-20" : "w-64",
           mobileOpen ? "translate-x-0" : "-translate-x-full",
           "md:translate-x-0",
@@ -259,7 +259,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         <button
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           onClick={() => setCollapsed(!collapsed)}
-          className="hidden md:flex items-center justify-center absolute top-4 right-[-16px] text-white bg-[#06923E] border border-white rounded-full w-8 h-8 z-50 shadow cursor-pointer"
+          className="hidden md:flex items-center justify-center absolute top-4 right-[-16px] text-white bg-gradient-to-br from-[#017F01] to-[#0B3D17] border border-white/80 rounded-full w-8 h-8 z-50 shadow-md hover:scale-105 transition cursor-pointer"
         >
           {collapsed ? <FaChevronRight /> : <FaChevronLeft />}
         </button>
@@ -303,7 +303,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                   {/* Parent item */}
                   <button
                     onClick={() => toggleExpand(item.label)}
-                    className="w-full flex items-center justify-between p-2 rounded hover:bg-[#00A141] hover:text-white cursor-pointer "
+                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-semibold text-sm hover:bg-gradient-to-r hover:from-[#017F01] hover:to-[#0B5A1D] hover:text-white hover:shadow-xs transition-all cursor-pointer"
                   >
                     <div className="flex items-center space-x-2">
                       {typeof item.icon === "string" ? (
@@ -344,8 +344,11 @@ const Sidebar: React.FC<SidebarProps> = ({
                           <Link
                             key={child.label}
                             href={child.href!}
-                            className={`p-2 rounded flex items-center space-x-2 hover:bg-[#00A141] hover:text-white ${isActive ? "bg-[#00A141] text-white" : ""
-                              }`}
+                            className={`px-3 py-2 rounded-xl text-sm flex items-center space-x-2.5 transition-all hover:bg-[#EEF6EC] hover:text-[#0B3D17] ${
+                              isActive
+                                ? "bg-gradient-to-r from-[#017F01] to-[#0B5A1D] text-white font-semibold shadow-sm hover:text-white"
+                                : "text-[#354E3C]"
+                            }`}
                             onClick={closeMobile}
                           >
                             {typeof child.icon === "string" ? (
@@ -380,8 +383,11 @@ const Sidebar: React.FC<SidebarProps> = ({
                 rel={isExternal ? "noopener noreferrer" : undefined}
                 key={item.label}
                 href={item.href!}
-                className={`p-2 rounded flex items-center space-x-2 hover:bg-[#009B72] hover:text-white ${isActive ? "bg-[#009B72] text-white" : ""
-                  }`}
+                className={`px-3 py-2.5 rounded-xl text-sm font-medium flex items-center space-x-2.5 transition-all hover:bg-[#EEF6EC] hover:text-[#0B3D17] ${
+                  isActive
+                    ? "bg-gradient-to-r from-[#017F01] to-[#0B5A1D] text-white font-semibold shadow-sm hover:text-white"
+                    : "text-[#0B3D17]"
+                }`}
                 onClick={closeMobile}
               >
                 {typeof item.icon === "string" ? (
@@ -406,15 +412,15 @@ const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Footer with logout (Fixed at bottom) */}
-        <div className="mt-auto pt-4 border-t border-gray-200 shrink-0">
+        <div className="mt-auto pt-4 border-t border-emerald-950/10 shrink-0">
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-2 px-2 py-2 rounded transition-colors duration-200 cursor-pointer hover:bg-[#00A141] hover:text-white outline-none"
+            className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl transition-all duration-200 cursor-pointer text-[#0B3D17] hover:bg-[#FBE6E3] hover:text-[#C62828] outline-none"
             aria-label="Logout"
           >
             <FaSignOutAlt className="text-xl" />
             {!collapsed && (
-              <span className="ml-2 text-sm font-medium">Logout</span>
+              <span className="ml-2 text-sm font-semibold">Logout</span>
             )}
           </button>
         </div>
@@ -425,7 +431,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         <div
           aria-hidden="true"
           onClick={closeMobile}
-          className="fixed inset-0 bg-black bg-opacity-40 z-30 md:hidden"
+          className="fixed inset-0 bg-[#08240F]/45 backdrop-blur-xs z-30 md:hidden"
         />
       )}
 

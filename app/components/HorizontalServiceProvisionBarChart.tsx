@@ -48,13 +48,13 @@ const HorizontalServiceProvisionBarChart: React.FC<
 }) => {
     return (
       <div
-        className={`w-full rounded-2xl border border-gray-100 bg-white p-6 shadow-sm ${className}`}
+        className={`ngf-glass-panel w-full rounded-3xl p-6 ${className}`}
       >
         {title && (
-          <div className="mb-4 flex items-center gap-1.5 text-lg font-bold text-green-700">
+          <div className="mb-4 flex items-center gap-1.5 text-lg font-bold text-[#0B3D17]">
             {title}
             <div className="group relative flex items-center">
-              <FiInfo className="cursor-pointer text-green-700" size={15} />
+              <FiInfo className="cursor-pointer text-[#0B5D1E]" size={15} />
               <span className="pointer-events-none absolute bottom-full left-1/2 mb-2 w-max max-w-xs -translate-x-1/2 scale-95 rounded-lg bg-gray-900 px-3 py-1.5 text-center text-xs font-medium text-white opacity-0 shadow-lg transition-all duration-200 group-hover:scale-100 group-hover:opacity-100 z-50">
                 {subtitle || "Service provision coverage percentage overview."}
                 <span className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-900" />
@@ -64,7 +64,7 @@ const HorizontalServiceProvisionBarChart: React.FC<
         )}
 
         {/* Column headers */}
-        <div className="grid grid-cols-[140px_1fr] gap-4 border-b border-gray-200 pb-2.5 sm:grid-cols-[160px_1fr] bg-[#F8FAFC] rounded-t-2xl py-1">
+        <div className="grid grid-cols-[140px_1fr] gap-4 border-b border-emerald-950/10 pb-2.5 sm:grid-cols-[160px_1fr] bg-emerald-50/70 rounded-t-2xl px-2 py-2">
           <span className="text-sm font-semibold text-gray-800">
             {serviceLabel}
           </span>

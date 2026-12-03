@@ -10,7 +10,41 @@ import {
   lgaKeyFromName,
   stateSlugFromLGAProps,
 } from "./lga-geo";
+import { canonicalLgaKey, slugify } from "./slugs";
 import { cn } from "./cn";
+
+/** Indexes a map keyed by raw LGA name or slug using both slugified and canonical keys. */
+function buildNormalizedLookup<V>(record?: Record<string, V>) {
+  const byExact = new Map<string, V>();
+  const byCanon = new Map<string, V>();
+  if (!record) return { byExact, byCanon };
+  for (const [rawKey, value] of Object.entries(record)) {
+    byExact.set(slugify(rawKey), value);
+    const canon = canonicalLgaKey(rawKey);
+    if (canon && !byCanon.has(canon)) {
+      byCanon.set(canon, value);
+    }
+  }
+  return { byExact, byCanon };
+}
+
+function resolveLookup<V>(
+  lookup: { byExact: Map<string, V>; byCanon: Map<string, V> },
+  lgaName: string,
+  lgaKey: string,
+): V | undefined {
+  if (lookup.byExact.has(lgaKey)) return lookup.byExact.get(lgaKey);
+  const canon = canonicalLgaKey(lgaName);
+  if (canon && lookup.byCanon.has(canon)) return lookup.byCanon.get(canon);
+  if (canon.length >= 6) {
+    for (const [candidate, value] of lookup.byCanon.entries()) {
+      if (candidate.startsWith(canon) || canon.startsWith(candidate)) {
+        return value;
+      }
+    }
+  }
+  return undefined;
+}
 
 export interface StateLGAChoroplethProps {
   /**
@@ -117,12 +151,15 @@ export function StateLGAChoropleth({
     return geoPath(projection);
   }, [projection]);
 
+  const colorLookup = useMemo(() => buildNormalizedLookup(lgaColors), [lgaColors]);
+  const valueLookup = useMemo(() => buildNormalizedLookup(lgaValues), [lgaValues]);
+
   const fillFor = (f: NigeriaLGAFeature) => {
     const key = lgaKeyFromName(f.properties.NAME_2);
     const name = f.properties.NAME_2;
-    const fromColor = lgaColors?.[key];
+    const fromColor = resolveLookup(colorLookup, name, key);
     if (fromColor) return fromColor;
-    const v = lgaValues?.[key];
+    const v = resolveLookup(valueLookup, name, key);
     if (v !== undefined && Number.isFinite(v)) return scoreColor(v);
     const derived = valueForLGA?.(name, key);
     if (derived !== undefined && Number.isFinite(derived)) return scoreColor(derived);

@@ -196,13 +196,13 @@ const ZonalHealthFacility = () => {
                 title="Zonal Comparison"
                 data={sampleData}
                 selectedMetric={selectedChartType === "per_capita" ? "per_capita" : "total"}
-                className="bg-white rounded-2xl shadow p-4 h-125"
+                className="ngf-glass-panel rounded-3xl p-5 h-125"
               />
             </div>
           </div>
         )}
         {mode === "national" && (
-          <div className="bg-white rounded-2xl shadow p-4">
+          <div className="ngf-glass-panel rounded-3xl p-5">
             <NigeriaStatesChoropleth
               valueForState={nationalValueForState}
               valueLabel={selectedChartType === "per_capita" ? "Per Capita" : "Total Facilities"}
@@ -210,7 +210,7 @@ const ZonalHealthFacility = () => {
           </div>
         )}
         {mode === "trend" && (
-          <div className="bg-white rounded-2xl shadow p-4">
+          <div className="ngf-glass-panel rounded-3xl p-5">
             <TrendAreaChart
               data={trendData.map((point: TrendPoint) => ({
                 label: String(point.year),

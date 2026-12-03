@@ -29,22 +29,22 @@ const ConfirmPrompt: React.FC<ConfirmPromptProps> = ({
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#08240F]/45 backdrop-blur-xs px-4">
       <div
         ref={modalRef}
-        className="bg-white p-6 rounded-lg shadow-md w-full max-w-sm text-center space-y-4"
+        className="ngf-glass-panel p-6 rounded-2xl w-full max-w-sm text-center space-y-5"
       >
-        <p className="text-gray-800 font-medium">{message}</p>
-        <div className="flex justify-center gap-4">
+        <p className="text-[#0E2416] font-semibold">{message}</p>
+        <div className="flex justify-center gap-3">
           <button
             onClick={onConfirm}
-            className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
+            className="bg-red-600 text-white px-5 py-2 rounded-xl font-semibold shadow-sm hover:bg-red-700 transition cursor-pointer"
           >
             {yesText}
           </button>
           <button
             onClick={onClose}
-            className="bg-gray-200 text-gray-700 px-4 py-2 rounded hover:bg-gray-300"
+            className="bg-white/80 border border-emerald-950/12 text-[#1E3B28] px-5 py-2 rounded-xl font-medium hover:bg-white transition cursor-pointer"
           >
             {noText}
           </button>

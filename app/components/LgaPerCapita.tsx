@@ -248,26 +248,26 @@ const LgaPerCapitaBarChart: React.FC<LgaPerCapitaBarChartProps> = ({
 
   return (
     <div
-      className={`relative bg-white rounded-xl border border-gray-200 overflow-hidden ${className}`}
+      className={`ngf-glass-panel relative rounded-3xl overflow-hidden ${className}`}
     >
       {/* Header */}
       {title && (
-        <div className="flex items-center gap-2 px-4 py-4 border-b border-gray-100">
+        <div className="flex items-center gap-2 px-5 py-4 border-b border-emerald-950/10">
           {/* Icon */}
-          <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-50 to-emerald-100/80 border border-emerald-200/70 flex items-center justify-center shadow-xs">
             <svg
               width="16"
               height="16"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#16a34a"
+              stroke="#0B5D1E"
               strokeWidth="2"
             >
               <rect x="2" y="3" width="20" height="18" rx="2" />
               <path d="M8 10h8M8 14h5" />
             </svg>
           </div>
-          <span className="font-bold text-green-700 text-base">{title}</span>
+          <span className="font-bold text-[#0B3D17] text-base">{title}</span>
           {/* Info icon */}
           <div className="group relative flex items-center">
             <FiInfo className="cursor-pointer text-green-900" size={20} />

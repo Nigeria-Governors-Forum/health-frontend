@@ -126,27 +126,27 @@ const Topbar: React.FC<TopbarProps> = ({
             </button>
           )}
           {StateLogo && (
-            <div className="w-8 h-8 relative bg-gray-200 rounded-lg overflow-hidden shrink-0">
+            <div className="w-9 h-9 relative bg-gradient-to-br from-[#0B3D17] to-[#017F01] border border-emerald-950/15 rounded-xl overflow-hidden shrink-0 shadow-xs p-1">
               <Image
                 src={(StateLogo as any).src ?? StateLogo}
                 alt={selectedState}
                 fill
-                className="object-contain"
+                className="object-contain p-1 drop-shadow-xs"
               />
             </div>
           )}
-          <span className="font-bold text-sm text-gray-800">
+          <span className="font-bold text-sm text-[#0B3D17]">
             {selectedState || "NGF"}
           </span>
         </div>
 
-        <div className="flex items-center gap-2 bg-[#00A141] text-white text-xs px-2.5 py-1 rounded-full font-medium">
+        <div className="flex items-center gap-2 bg-gradient-to-r from-[#0B3D17] to-[#017F01] text-white text-xs px-3 py-1 rounded-full font-semibold shadow-xs">
           <Image
             src={"/svg/globe.svg"}
             alt={selectedState}
             width={14}
             height={14}
-            className="object-contain invert brightness-0"
+            className="object-contain brightness-0 invert"
           />
           {selectedState || "Gombe"}
         </div>
@@ -165,7 +165,7 @@ const Topbar: React.FC<TopbarProps> = ({
                 setSelectedState(value);
                 onStateChange?.(value);
               }}
-              className="flex-1 md:flex-initial bg-[#dadcde] text-black border border-[#dadcde] text-sm px-3 py-2 rounded-full cursor-pointer hover:bg-gray-300 transition-colors"
+              className="flex-1 md:flex-initial bg-white/85 backdrop-blur-sm text-[#0B3D17] font-semibold border border-emerald-950/15 text-sm px-3.5 py-2 rounded-full shadow-xs cursor-pointer hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#017F01]/25 transition-all"
             >
               <option value="">Filter By State</option>
               {state.map((item) => (
@@ -183,7 +183,7 @@ const Topbar: React.FC<TopbarProps> = ({
                 setSelectedYear(value);
                 onYearChange?.(value);
               }}
-              className="bg-[#dadcde] text-black border border-[#dadcde] text-sm px-3 py-2 rounded-full cursor-pointer hover:bg-gray-300 transition-colors"
+              className="bg-white/85 backdrop-blur-sm text-[#0B3D17] font-semibold border border-emerald-950/15 text-sm px-3.5 py-2 rounded-full shadow-xs cursor-pointer hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#017F01]/25 transition-all"
             >
               {years.map((year) => (
                 <option key={year} value={year}>
@@ -196,10 +196,10 @@ const Topbar: React.FC<TopbarProps> = ({
 
         {/* COLUMN 2 — CENTER INFO */}
         <div className="flex flex-col items-center justify-center text-center order-first md:order-none">
-          <h1 className="text-black font-bold text-base md:text-xl leading-snug">
+          <h1 className="text-[#0B3D17] font-extrabold text-base md:text-xl leading-snug tracking-tight">
             {topBarTitle}
           </h1>
-          <p className="text-xs md:text-lg text-gray-600 mt-0.5">
+          <p className="text-xs md:text-sm font-medium text-[#4D6354] mt-0.5">
             {currentDate}
           </p>
         </div>
@@ -207,24 +207,24 @@ const Topbar: React.FC<TopbarProps> = ({
         {/* COLUMN 3 — User + Logo (Desktop only) */}
         <div className="hidden md:flex flex-col items-end gap-2">
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 bg-green-600 text-white text-sm px-3 py-1 rounded-full">
+            <div className="flex items-center gap-2 bg-gradient-to-r from-[#0B3D17] to-[#017F01] text-white text-sm font-semibold px-3.5 py-1.5 rounded-full shadow-xs">
               <Image
                 src={"/svg/globe.svg"}
                 alt={selectedState}
                 width={20}
                 height={20}
-                className="object-contain invert brightness-0"
+                className="object-contain brightness-0 invert"
               />
               {selectedState || "Gombe"}
             </div>
 
             {StateLogo && (
-              <div className="w-12 h-12 relative bg-gray-300 rounded-2xl">
+              <div className="w-12 h-12 relative bg-gradient-to-br from-[#0B3D17] to-[#017F01] border border-emerald-950/15 rounded-2xl shadow-[0_6px_16px_-6px_rgba(11,61,23,0.4)] p-1.5">
                 <Image
                   src={(StateLogo as any).src ?? StateLogo}
                   alt={selectedState}
                   fill
-                  className="object-contain"
+                  className="object-contain p-1 drop-shadow-xs"
                 />
               </div>
             )}

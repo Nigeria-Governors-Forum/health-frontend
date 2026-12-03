@@ -19,7 +19,12 @@ import DemographyCard from "@/app/components/DemographyCard";
 import LgaSummaryTable, { LgaLookup } from "@/app/components/LgaSummaryTable";
 import { useTopbarFilters } from "@/app/context/TopbarFiltersContext";
 import ToggleSwitch from "@/app/components/ToggleSwitch";
-import { normalizeStateName, StateLGAChoropleth, slugify } from "@/app/components/ng-maps";
+import {
+  findMatchingLgaItem,
+  normalizeStateName,
+  StateLGAChoropleth,
+  slugify,
+} from "@/app/components/ng-maps";
 import Image from "next/image";
 
 const info = "/svg/info.svg";
@@ -246,9 +251,9 @@ const DemographyPage = () => {
               ? "fixed inset-0 z-50 bg-[#F8FAFC] p-6 flex flex-col space-y-4 overflow-y-auto"
               : "space-y-4"
             }>
-              <div className="bg-white rounded-3xl border border-gray-100 p-6 shadow-sm">
+              <div className="ngf-glass-panel rounded-3xl p-6">
                 <div className="flex justify-between items-center mb-4">
-                  <h2 className="text-lg font-bold text-green-700 flex items-center gap-2">
+                  <h2 className="text-lg font-bold text-[#0B3D17] flex items-center gap-2">
                     {titlecaption}
                     <Image
                       src={info}
@@ -280,7 +285,7 @@ const DemographyPage = () => {
                 )}
               </div>
 
-              <div className="relative border border-gray-100 bg-white rounded-3xl p-4 shadow-sm flex items-center justify-center min-h-[380px] w-full flex-1">
+              <div className="ngf-glass-panel relative rounded-3xl p-4 flex items-center justify-center min-h-[380px] w-full flex-1">
                 <button
                   onClick={() => setIsFullscreen(!isFullscreen)}
                   className="absolute top-4 right-4 z-20 p-2.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 hover:text-black transition-all shadow-sm cursor-pointer"
@@ -300,7 +305,7 @@ const DemographyPage = () => {
                   <div className="absolute top-2 left-2 bg-black/85 backdrop-blur-sm text-white px-3 py-2 rounded-xl shadow-lg pointer-events-none z-10 text-xs border border-white/10 min-w-44">
                     <p className="font-bold text-[#38bdf8] text-sm mb-1">{hoveredLGA.name}</p>
                     {(() => {
-                      const item = lgaList.find((x: any) => slugify(x.lga) === hoveredLGA.key);
+                      const item = findMatchingLgaItem(lgaList, (x: any) => x.lga, hoveredLGA);
                       if (!item) return <p className="text-gray-300 italic">No data available</p>;
                       return (
                         <div className="space-y-1">

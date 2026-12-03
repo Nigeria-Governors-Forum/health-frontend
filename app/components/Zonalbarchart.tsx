@@ -138,9 +138,9 @@ export default function ZonalBarChart({
     const displayLabels = showLabels ?? isStacked;
 
     return (
-        <div className={`w-full bg-white ${className} rounded`}>
+        <div className={`ngf-glass-panel w-full rounded-3xl p-5 ${className}`}>
             {title && (
-                <p className="mb-3 text-sm font-bold text-green-700 p-2">{title}</p>
+                <p className="mb-3 text-sm font-bold text-[#0B3D17] p-2">{title}</p>
             )}
 
             <ResponsiveContainer width="100%" height={height}>

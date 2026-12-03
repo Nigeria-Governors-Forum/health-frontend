@@ -235,8 +235,8 @@ const ZonalScoreCard = () => {
             </div>
           )}
 
-          <div className="flex h-[46px] items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 shadow-sm">
-            <span className="whitespace-nowrap text-sm font-medium text-gray-700">
+          <div className="ngf-glass-card flex h-[46px] items-center gap-3 rounded-xl px-4">
+            <span className="whitespace-nowrap text-sm font-medium text-[#0E2416]">
               {showNationalView ? "National View" : "Map View"}
             </span>
             <ToggleSwitch
@@ -246,14 +246,14 @@ const ZonalScoreCard = () => {
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-xl shadow">
+        <div className="overflow-hidden rounded-3xl shadow">
           {showNationalView ? (
             <NationalScorecardTable
               title="National View"
               data={nationalViewData}
             />
           ) : (
-            <div className="relative overflow-hidden rounded-xl border border-gray-100 bg-white p-3">
+            <div className="ngf-glass-panel relative overflow-hidden rounded-3xl p-4">
               {mapIndicator ? (
                 <>
                   <NigeriaStatesChoropleth

@@ -74,7 +74,7 @@ const ScorecardTable: React.FC<ScorecardTableProps> = ({
     finalColumns.find((col) => col.type === "value") || defaultSingleCols[1];
 
   return (
-    <div className="w-full bg-white rounded-3xl border border-gray-100 p-6 shadow-sm flex flex-col gap-6 text-black">
+    <div className="ngf-glass-panel w-full rounded-3xl p-6 flex flex-col gap-6 text-[#0E2416]">
       {title && (
         <h2 className="text-lg font-bold text-green-700 capitalize flex items-center gap-1.5 pb-3 border-b border-gray-200 w-full">
           {title}

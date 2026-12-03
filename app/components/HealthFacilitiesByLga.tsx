@@ -111,13 +111,13 @@ const HealthFacilitiesByLgaTable: React.FC<HealthFacilitiesByLgaTableProps> = ({
   const pages = getPageNumbers(currentPage, totalPages);
 
   return (
-    <div className="w-full max-w-4xl rounded-3xl border border-gray-100 bg-white p-6 shadow-sm md:p-7">
+    <div className="ngf-glass-panel w-full max-w-4xl rounded-3xl p-6 md:p-7">
       {/* Header */}
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-xl font-bold text-green-700">{title}</h2>
-            <span className="inline-flex items-center rounded-full bg-green-50 px-3 py-0.5 text-xs font-semibold text-green-700">
+            <h2 className="text-xl font-bold text-[#0B3D17]">{title}</h2>
+            <span className="inline-flex items-center rounded-full bg-emerald-100/80 border border-emerald-200 px-3 py-0.5 text-xs font-semibold text-[#0B5D1E]">
               {total} Total
             </span>
             <div className="group relative flex items-center">

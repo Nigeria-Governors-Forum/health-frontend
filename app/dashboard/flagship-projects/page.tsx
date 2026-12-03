@@ -84,16 +84,16 @@ const FlagshipProjects = () => {
     <div className="flex flex-col gap-6 w-full text-black p-4">
       {/* Title Header */}
       <div className="flex flex-col gap-1 mb-2">
-        <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">
+        <h1 className="text-3xl font-extrabold text-[#0B3D17] tracking-tight">
           Flagship Projects
         </h1>
-        <p className="text-sm text-gray-500 font-medium">
+        <p className="text-sm text-[#55615B] font-medium">
           Key health initiatives for {stateName} State ({yearName})
         </p>
       </div>
 
       {/* Card Wrapper with padding to prevent clipping of the stacked offsets */}
-      <div className="w-full bg-white rounded-3xl border border-gray-100 p-8 sm:p-12 shadow-sm">
+      <div className="ngf-glass-panel w-full rounded-3xl p-8 sm:p-12">
         {loading ? (
           <div className="flex justify-center items-center py-12">
             <span className="text-gray-500 font-medium animate-pulse">Loading flagship projects...</span>

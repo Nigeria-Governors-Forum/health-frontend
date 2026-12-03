@@ -116,13 +116,13 @@ const ComparisonBarChart: React.FC<ComparisonBarChartProps> = ({
   }));
 
   return (
-    <div className={`w-full rounded-2xl border border-gray-100 bg-white p-5 shadow-sm ${className}`}>
+    <div className={`ngf-glass-panel w-full rounded-3xl p-5 sm:p-6 ${className}`}>
 
       {/* ── Header ── */}
-      <div className="mb-4 flex items-start pb-3 border-b border-gray-300 w-full">
+      <div className="mb-4 flex items-start pb-3 border-b border-emerald-950/10 w-full">
         <div className="flex items-start gap-3">
           {/* green icon */}
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-50">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-50 to-emerald-100/80 border border-emerald-200/70 shadow-xs">
             <svg viewBox="0 0 24 24" width={20} height={20} fill="none">
               <rect x="3" y="10" width="18" height="11" rx="2" stroke="#16a34a" strokeWidth="1.8" />
               <path d="M9 21V13h6v8" stroke="#16a34a" strokeWidth="1.8" strokeLinecap="round" />
@@ -132,7 +132,7 @@ const ComparisonBarChart: React.FC<ComparisonBarChartProps> = ({
 
           <div>
             <div className="flex items-center gap-1.5">
-              <h2 className="text-base font-bold text-gray-800">{title}</h2>
+              <h2 className="text-base font-bold text-[#0B3D17]">{title}</h2>
               <div className="group relative flex items-center">
                 <FiInfo className="cursor-pointer text-green-900" size={20} />
                 <span className="pointer-events-none absolute bottom-full left-1/2 mb-2 w-max max-w-xs -translate-x-1/2 scale-95 rounded-lg bg-gray-900 px-3 py-1.5 text-center text-xs font-medium text-white opacity-0 shadow-lg transition-all duration-200 group-hover:scale-100 group-hover:opacity-100 z-50">

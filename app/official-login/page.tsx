@@ -82,7 +82,7 @@ export default function OfficialLoginPage() {
   return (
     <>
       <Toaster position="top-right" />
-      <section className="min-h-screen grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] ngf-ambient-bg text-[#1C2421]">
+      <main className="min-h-screen grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] ngf-ambient-bg text-[#1C2421]">
         {/* Left photo panel matching SHP 2027 reference */}
         <div className="relative min-h-[320px] lg:min-h-screen bg-[#0B3D17] overflow-hidden">
           <Image
@@ -230,7 +230,7 @@ export default function OfficialLoginPage() {
             </div>
           </div>
         </div>
-      </section>
+      </main>
 
       {showForgotModal && (
         <div

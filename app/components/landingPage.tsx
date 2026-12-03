@@ -45,10 +45,10 @@ const LandingPage: React.FC<LandingPageProps> = ({
 
   return (
     <>
-      <div className="min-h-screen flex bg-[#DCF5DA] items-center justify-center px-4 py-8">
-        <div className="w-full bg-white rounded-2xl overflow-hidden shadow-xl grid grid-cols-1 md:grid-cols-2">
+      <div className="ngf-ambient-bg min-h-screen flex items-center justify-center px-4 py-8">
+        <div className="ngf-glass-panel w-full max-w-5xl rounded-3xl overflow-hidden grid grid-cols-1 md:grid-cols-2">
           {/* Left: Logo */}
-          <div className="flex items-center justify-center p-6 md:p-10 bg-white">
+          <div className="flex items-center justify-center p-6 md:p-10 bg-white/40">
             <Image
               src={logoSrc}
               alt="NGF Logo"
@@ -60,10 +60,10 @@ const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           {/* Right: Form */}
-          <div className="flex items-center justify-center bg-green-50 p-6 md:p-10">
+          <div className="flex items-center justify-center bg-gradient-to-br from-emerald-50/70 to-white/40 p-6 md:p-10">
             <form
               onSubmit={onSubmit}
-              className="w-full max-w-sm bg-white p-6 md:p-8 rounded-xl shadow-md"
+              className="ngf-glass-card w-full max-w-sm p-6 md:p-8 rounded-2xl shadow-lg"
             >
               <h2 className="text-xl font-bold text-center text-green-800 mb-1">
                 Hello! Welcome to
