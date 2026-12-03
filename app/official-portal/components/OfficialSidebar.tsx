@@ -135,8 +135,10 @@ export default function OfficialSidebar() {
                   {appr.st === "approved" ? "Approved" : "Returned"}
                 </span>
               ) : mdaReturned ? (
-                <span className="inline-block text-[11px] font-bold rounded-full px-2 py-0.5 ml-9 mb-1 bg-[#FBE6E3] text-[#C62828]">
-                  With DHPRS
+                <span className="inline-block text-[11px] font-bold rounded-full px-2 py-0.5 ml-9 mb-1 bg-[#E4F3E5] text-[#155D27]">
+                  {portalState.status === "mda_review"
+                    ? "MDA Approved"
+                    : "With DHPRS"}
                 </span>
               ) : null}
 

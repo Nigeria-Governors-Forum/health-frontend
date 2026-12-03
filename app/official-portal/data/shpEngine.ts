@@ -171,13 +171,25 @@ export interface SectionApproval {
   note?: string;
 }
 
-export type SubmissionStatus = "draft" | "submitted" | "returned" | "approved";
+export type SubmissionStatus =
+  | "draft"
+  | "mda_review"
+  | "submitted"
+  | "returned"
+  | "approved"
+  | "published";
 
 export interface ShpCheckIssue {
   pid: string;
   fid: string;
   msg: string;
   rec?: boolean;
+}
+
+export interface PreviousPopulationBaseline {
+  year: number;
+  tpop: number | null;
+  lpop: Record<string, number>;
 }
 
 export interface ShpPortalState {
@@ -213,9 +225,9 @@ export const fmt = (v: unknown): string =>
 export const fmt1 = (v: unknown): string =>
   isNum(v)
     ? v.toLocaleString("en-GB", {
-        minimumFractionDigits: 1,
-        maximumFractionDigits: 1,
-      })
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    })
     : "";
 
 export const pct0 = (v: unknown): string =>
@@ -424,7 +436,7 @@ export function createInitialPortalState(
   });
   reg("fac_10k", {
     page: "p3",
-    label: "Health facilities per 10,000 population",
+    label: "Health facilities per Capital",
     src: "calc",
     tip: "Total facilities ÷ total population × 10,000, truncated to a whole number.",
   });
@@ -1041,6 +1053,7 @@ export function runShpChecks(
   portalState: ShpPortalState,
   fields: Record<string, ShpFieldDef>,
   sections: ShpSectionDef[],
+  previousBaseline?: PreviousPopulationBaseline | null,
 ): { E: ShpCheckIssue[]; W: ShpCheckIssue[]; C: ComputedShpValues } {
   const { values, rows } = portalState;
   const C = computeShpCalc(values, fields);
@@ -1071,6 +1084,46 @@ export function runShpChecks(
   );
 
   const tp = numv("tpop");
+  if (
+    previousBaseline &&
+    isNum(previousBaseline.tpop) &&
+    tp !== null &&
+    tp < previousBaseline.tpop
+  ) {
+    E.push({
+      pid: "p1",
+      fid: "tpop",
+      msg:
+        "Total population (" +
+        fmt(tp) +
+        ") cannot be less than " +
+        previousBaseline.year +
+        " (" +
+        fmt(previousBaseline.tpop) +
+        ")",
+    });
+  }
+
+  SHP_LGAS.forEach((l) => {
+    const prevPop = previousBaseline?.lpop?.[l.id];
+    const curPop = numv("lpop_" + l.id);
+    if (isNum(prevPop) && curPop !== null && curPop < prevPop) {
+      E.push({
+        pid: "p2",
+        fid: "lpop_" + l.id,
+        msg:
+          l.name +
+          " population (" +
+          fmt(curPop) +
+          ") cannot be less than " +
+          previousBaseline!.year +
+          " (" +
+          fmt(prevPop) +
+          ")",
+      });
+    }
+  });
+
   if (tp !== null && C.lpopAll && C.lpop !== tp) {
     E.push({
       pid: "p2",
@@ -1087,17 +1140,16 @@ export function runShpChecks(
     const w = numv("lwd_" + l.id);
     const h = numv("lhtr_" + l.id);
     if (w !== null && h !== null && h > w) {
-      W.push({
+      E.push({
         pid: "p2",
         fid: "lhtr_" + l.id,
         msg:
           l.name +
-          ": more hard-to-reach wards (" +
+          ": hard-to-reach wards (" +
           h +
-          ") than wards (" +
+          ") cannot be greater than wards in LGA (" +
           w +
           ")",
-        rec: true,
       });
     }
   });

@@ -45,11 +45,10 @@ export function CommentRecipientPicker({
         return (
           <label
             key={r}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-bold cursor-pointer select-none transition ${
-              checked
-                ? "border-[#017F01] bg-[#EEF6EC] text-[#0B3D17]"
-                : "border-[#D7DFD9] bg-white text-[#55615B] hover:bg-[#F3F8F2]"
-            }`}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-bold cursor-pointer select-none transition ${checked
+              ? "border-[#017F01] bg-[#EEF6EC] text-[#0B3D17]"
+              : "border-[#D7DFD9] bg-white text-[#55615B] hover:bg-[#F3F8F2]"
+              }`}
           >
             <input
               type="checkbox"
@@ -144,13 +143,12 @@ export function CommentButton({
           : "Comments"
       }
       onClick={() => setCommentsDrawer({ target, label: label || target })}
-      className={`inline-flex items-center gap-1 px-1.5 py-1.5 rounded-md min-w-[32px] min-h-[32px] text-xs font-bold transition cursor-pointer ${
-        openCount > 0
-          ? "text-[#7a5a06] bg-[#FFF3D1]"
-          : totalCount > 0
-            ? "text-[#017F01] bg-[#EEF6EC]"
-            : "text-[#8b968f] hover:text-[#017F01] hover:bg-[#EEF6EC]"
-      }`}
+      className={`inline-flex items-center gap-1 px-1.5 py-1.5 rounded-md min-w-[32px] min-h-[32px] text-xs font-bold transition cursor-pointer ${openCount > 0
+        ? "text-[#7a5a06] bg-[#FFF3D1]"
+        : totalCount > 0
+          ? "text-[#017F01] bg-[#EEF6EC]"
+          : "text-[#8b968f] hover:text-[#017F01] hover:bg-[#EEF6EC]"
+        }`}
     >
       <FiMessageSquare size={15} />
       {totalCount > 0 && <span>{openCount > 0 ? openCount : "✓"}</span>}
@@ -187,7 +185,9 @@ export function ShpInput({
 }) {
   const {
     portalState,
+    previousBaseline,
     fields,
+    checks,
     isEditable,
     isMissing,
     setFieldValue,
@@ -221,6 +221,8 @@ export function ShpInput({
 
   const editable = isEditable(id, preview);
   const missing = isMissing(id);
+  const hasCheckError = checks.E.some((e) => e.fid === id);
+  const isInvalid = missing || hasCheckError;
   const ringCls = highlighted
     ? "ring-4 ring-[#F6DE9C] transition-shadow"
     : "";
@@ -260,9 +262,8 @@ export function ShpInput({
     return (
       <div ref={elRef} id={`f-${id}`} className={ringCls}>
         <span
-          className={`inline-block font-bold tabular-nums ${cls} ${
-            textVal ? "" : "font-normal text-[#55615B] italic text-sm"
-          } ${missing ? "border border-[#C62828] bg-[#FFF7F6] px-2 py-0.5 rounded" : ""}`}
+          className={`inline-block font-bold tabular-nums ${cls} ${textVal ? "" : "font-normal text-[#55615B] italic text-sm"
+            } ${missing ? "border border-[#C62828] bg-[#FFF7F6] px-2 py-0.5 rounded" : ""}`}
         >
           {textVal || (f.src === "ngf" ? "Pending NGF pre-fill" : "Not entered")}
         </span>
@@ -270,32 +271,68 @@ export function ShpInput({
     );
   }
 
-  const baseInputCls = `w-full border-[1.5px] rounded-lg px-2.5 py-2 bg-white text-base min-h-[42px] transition focus:border-[#017F01] focus:outline-none focus:ring-3 focus:ring-[#017F01]/15 ${
-    missing
-      ? "border-[#C62828] bg-[#FFF7F6]"
-      : "border-[#D7DFD9]"
-  } ${ringCls}`;
+  const baseInputCls = `w-full border-[1.5px] rounded-lg px-2.5 py-2 bg-white text-base min-h-[42px] transition focus:border-[#017F01] focus:outline-none focus:ring-3 focus:ring-[#017F01]/15 ${isInvalid
+    ? "border-[#C62828] bg-[#FFF7F6]"
+    : "border-[#D7DFD9]"
+    } ${ringCls}`;
 
   if (f.type === "int") {
     const shownText =
       focusedInt !== null ? focusedInt : fmt(v);
+    const maxWardsForHtr = id.startsWith("lhtr_")
+      ? portalState.values["lwd_" + id.slice(5)]
+      : undefined;
+    const minPrevPop =
+      id === "tpop"
+        ? previousBaseline?.tpop
+        : id.startsWith("lpop_")
+          ? previousBaseline?.lpop?.[id.slice(5)]
+          : undefined;
     return (
-      <div ref={elRef} id={`f-${id}`}>
+      <div ref={elRef} id={`f-${id}`} className="min-w-0">
         <input
           type="text"
+          size={1}
           inputMode="numeric"
           aria-label={f.label}
           placeholder={f.src === "ngf" ? "NGF" : "Enter"}
           value={shownText}
           onFocus={() => setFocusedInt(isNum(v) ? String(v) : "")}
-          onBlur={() => setFocusedInt(null)}
+          onBlur={() => {
+            setFocusedInt(null);
+            if (isNum(minPrevPop) && isNum(v) && v < minPrevPop) {
+              toast.error(
+                `${f.label} (${fmt(v)}) cannot be less than previous year (${previousBaseline?.year}: ${fmt(minPrevPop)}).`,
+                { id: `min-prev-${id}` },
+              );
+            }
+          }}
           onChange={(e) => {
             const clean = e.target.value.replace(/[^\d,]/g, "");
-            setFocusedInt(clean);
             const raw = clean.replace(/,/g, "");
-            setFieldValue(id, raw === "" ? undefined : Number(raw));
+            if (raw === "") {
+              setFocusedInt("");
+              setFieldValue(id, undefined);
+              return;
+            }
+            const parsed = Number(raw);
+            if (
+              id.startsWith("lhtr_") &&
+              isNum(maxWardsForHtr) &&
+              parsed > maxWardsForHtr
+            ) {
+              toast.error(
+                `Hard-to-reach wards cannot exceed wards in LGA (${maxWardsForHtr}).`,
+                { id: `htr-cap-${id}` },
+              );
+              setFocusedInt(String(maxWardsForHtr));
+              setFieldValue(id, maxWardsForHtr);
+              return;
+            }
+            setFocusedInt(clean);
+            setFieldValue(id, parsed);
           }}
-          className={`${baseInputCls} text-right tabular-nums ${cls}`}
+          className={`${baseInputCls} min-w-0 text-right tabular-nums ${cls}`}
         />
       </div>
     );
@@ -352,9 +389,8 @@ export function ShpInput({
           className={`${baseInputCls} min-h-[92px] leading-relaxed resize-y`}
         />
         <span
-          className={`self-end text-xs font-semibold ${
-            len > CHAR_LIMIT ? "text-[#C62828]" : "text-[#55615B]"
-          }`}
+          className={`self-end text-xs font-semibold ${len > CHAR_LIMIT ? "text-[#C62828]" : "text-[#55615B]"
+            }`}
         >
           {len} / {CHAR_LIMIT}
         </span>
@@ -406,11 +442,10 @@ export function ShpInput({
     return (
       <div ref={elRef} id={`f-${id}`}>
         <label
-          className={`flex gap-2.5 items-start p-3 rounded-[10px] border-[1.5px] mt-4 cursor-pointer ${
-            missing
-              ? "border-[#C62828] bg-[#FFF7F6]"
-              : "border-[#D7DFD9] bg-white"
-          } ${ringCls}`}
+          className={`flex gap-2.5 items-start p-3 rounded-[10px] border-[1.5px] mt-4 cursor-pointer ${missing
+            ? "border-[#C62828] bg-[#FFF7F6]"
+            : "border-[#D7DFD9] bg-white"
+            } ${ringCls}`}
         >
           <input
             type="checkbox"
@@ -441,11 +476,10 @@ export function ShpInput({
           </button>
         )}
         <label
-          className={`inline-block border-[1.5px] border-dashed rounded-lg px-2.5 py-1.5 font-semibold text-sm cursor-pointer whitespace-nowrap ${
-            missing
-              ? "border-[#C62828] text-[#C62828] bg-[#FFF7F6]"
-              : "border-[#017F01] text-[#017F01] hover:bg-[#EEF6EC]"
-          }`}
+          className={`inline-block border-[1.5px] border-dashed rounded-lg px-2.5 py-1.5 font-semibold text-sm cursor-pointer whitespace-nowrap ${missing
+            ? "border-[#C62828] text-[#C62828] bg-[#FFF7F6]"
+            : "border-[#017F01] text-[#017F01] hover:bg-[#EEF6EC]"
+            }`}
         >
           {v ? "Replace" : "Upload document"}
           <input
@@ -526,26 +560,33 @@ export function StatTile({
 
   return (
     <div
-      className={`grid grid-cols-[auto_minmax(0,1fr)_auto] sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-2.5 gap-y-1.5 border-[1.5px] border-[#D7DFD9] rounded-xl p-2.5 pl-3 ${
-        f.src === "calc" ? "bg-[#F3F8F2]" : "bg-white"
-      }`}
+      className={`flex flex-col gap-2.5 border-[1.5px] border-[#D7DFD9] rounded-xl p-3 ${f.src === "calc" ? "bg-[#F3F8F2]" : "bg-white"
+        }`}
     >
-      <span className="w-9 h-9 rounded-[10px] bg-[#EEF6EC] text-[#017F01] grid place-items-center shrink-0">
-        {icon}
-      </span>
-      <span className="flex flex-col items-start min-w-0">
-        <FieldLabel id={id} />
-        <SourceTag src={f.src} />
-      </span>
-      <span className="col-span-full sm:col-span-1 text-left sm:text-right font-bold text-lg text-[#0B3D17] tabular-nums min-w-[120px]">
+      <div className="flex items-start justify-between gap-2.5">
+        <div className="flex items-start gap-2.5 min-w-0 flex-1">
+          <span className="w-9 h-9 rounded-[10px] bg-[#EEF6EC] text-[#017F01] grid place-items-center shrink-0">
+            {icon}
+          </span>
+          <div className="flex flex-col items-start min-w-0 capitalize">
+            <FieldLabel id={id} />
+            <SourceTag src={f.src} />
+          </div>
+        </div>
+        {!preview && <
+          div className="shrink-0">
+          <CommentButton target={`f:${id}`} label={f.label} preview={preview} />
+        </div>
+        }
+      </div>
+      <div className="pl-[46px] min-w-0 text-left font-bold text-lg text-[#0B3D17] tabular-nums">
         {f.src === "calc" ? (
           <CalcOutput text={calcTextMap[id]} />
         ) : (
           <ShpInput id={id} preview={preview} />
         )}
         {extra}
-      </span>
-      <CommentButton target={`f:${id}`} label={f.label} preview={preview} />
+      </div>
     </div>
   );
 }
@@ -581,11 +622,10 @@ export function PageFrame({
 
   return (
     <article
-      className={`bg-white rounded-md p-4 sm:p-9 mb-5 ${
-        preview
-          ? "border border-[#D7DFD9]"
-          : "shadow-[0_1px_2px_rgba(11,61,23,0.08),0_8px_28px_rgba(11,61,23,0.07)]"
-      }`}
+      className={`bg-white rounded-md p-4 sm:p-9 mb-5 ${preview
+        ? "border border-[#D7DFD9]"
+        : "shadow-[0_1px_2px_rgba(11,61,23,0.08),0_8px_28px_rgba(11,61,23,0.07)]"
+        }`}
     >
       <header className="flex items-center gap-2.5 text-xs text-[#55615B] border-b-2 border-[#017F01] pb-2 mb-4">
         <Image
@@ -609,11 +649,6 @@ export function PageFrame({
             {page.chip}
           </span>
         )}
-        <CommentButton
-          target={`p:${pid}`}
-          label={page?.title || pid}
-          preview={preview}
-        />
       </div>
 
       {!preview && guide && <GuidanceBar text={guide} />}
@@ -622,9 +657,7 @@ export function PageFrame({
 
       <footer className="flex items-center justify-between gap-3 mt-6 text-xs text-[#55615B]">
         <span>Data source: {page?.src || ""}</span>
-        <span className="bg-[#017F01] text-white rounded-full w-7 h-7 grid place-items-center font-bold flex-none">
-          {page?.num ?? ""}
-        </span>
+
       </footer>
     </article>
   );
@@ -726,23 +759,21 @@ export function PageFooterNav({ pid }: { pid: string }) {
               return (
                 <li
                   key={c.id ?? i}
-                  className={`rounded-lg px-3 py-2 text-[15px] ${
-                    isResolved
-                      ? "bg-[#F9FBF9] border border-[#D7DFD9]"
-                      : c.kind === "question"
-                        ? "bg-[#FFF3D1]"
-                        : "bg-[#F3F8F2]"
-                  }`}
+                  className={`rounded-lg px-3 py-2 text-[15px] ${isResolved
+                    ? "bg-[#F9FBF9] border border-[#D7DFD9]"
+                    : c.kind === "question"
+                      ? "bg-[#FFF3D1]"
+                      : "bg-[#F3F8F2]"
+                    }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="flex-1 min-w-0">
                       <b>{c.who}</b>
                       <span
-                        className={`inline-block text-[11px] font-bold rounded-full px-2 py-0.5 ml-1.5 ${
-                          isResolved
-                            ? "bg-[#E4F3E5] text-[#155D27]"
-                            : "bg-[#FBE6E3] text-[#C62828]"
-                        }`}
+                        className={`inline-block text-[11px] font-bold rounded-full px-2 py-0.5 ml-1.5 ${isResolved
+                          ? "bg-[#E4F3E5] text-[#155D27]"
+                          : "bg-[#FBE6E3] text-[#C62828]"
+                          }`}
                       >
                         {isResolved ? "✓ Resolved" : "Open"}
                       </span>
@@ -782,11 +813,10 @@ export function PageFooterNav({ pid }: { pid: string }) {
                             ? setReopenCommentTarget(c)
                             : setResolveCommentTarget(c)
                         }
-                        className={`rounded-md px-2.5 py-1 text-xs font-bold cursor-pointer shrink-0 ${
-                          isResolved
-                            ? "border border-[#D7DFD9] bg-white text-[#55615B] hover:bg-slate-50"
-                            : "bg-[#017F01] text-white hover:bg-[#016a01]"
-                        }`}
+                        className={`rounded-md px-2.5 py-1 text-xs font-bold cursor-pointer shrink-0 ${isResolved
+                          ? "border border-[#D7DFD9] bg-white text-[#55615B] hover:bg-slate-50"
+                          : "bg-[#017F01] text-white hover:bg-[#016a01]"
+                          }`}
                       >
                         {isResolved ? "Reopen" : "Mark Resolved"}
                       </button>

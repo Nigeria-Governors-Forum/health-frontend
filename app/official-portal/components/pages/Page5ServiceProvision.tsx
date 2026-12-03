@@ -75,12 +75,6 @@ export default function Page5ServiceProvision({
           </div>
         </div>
       ))}
-      {!preview && (
-        <RecNote>
-          Percentages show one decimal place, and a count above total facilities
-          shows a warning.
-        </RecNote>
-      )}
     </PageFrame>
   );
 }

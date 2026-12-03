@@ -23,10 +23,10 @@ export default function Page3FacilitiesDistribution({
     name: string;
     total: number;
   }> = [
-    { key: "pri", name: "Primary", total: calc.fac_pri },
-    { key: "sec", name: "Secondary", total: calc.fac_sec },
-    { key: "ter", name: "Tertiary", total: calc.fac_ter },
-  ];
+      { key: "pri", name: "Primary", total: calc.fac_pri },
+      { key: "sec", name: "Secondary", total: calc.fac_sec },
+      { key: "ter", name: "Tertiary", total: calc.fac_ter },
+    ];
 
   return (
     <PageFrame
@@ -36,7 +36,7 @@ export default function Page3FacilitiesDistribution({
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
         <StatTile id="fac_tot" icon={<FiHome size={19} />} preview={preview} />
-        <StatTile id="fac_10k" icon={<FiHome size={19} />} preview={preview} />
+        <StatTile id="fac_10k" icon={<FiHome size={19} />} preview={true} />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">

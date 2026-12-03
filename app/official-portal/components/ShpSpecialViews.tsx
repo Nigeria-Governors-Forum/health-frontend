@@ -65,6 +65,59 @@ function IssuesAccordion({
   );
 }
 
+function ApprovalPipelineBar({ status }: { status: string }) {
+  const rank =
+    status === "published"
+      ? 4
+      : status === "approved"
+        ? 3
+        : status === "submitted"
+          ? 2
+          : status === "mda_review"
+            ? 1
+            : 0;
+  const steps = [
+    { n: 1, label: "DHPRS Submitted" },
+    { n: 2, label: "MDA Officer Approved" },
+    { n: 3, label: "Commissioner Approved" },
+    { n: 4, label: "NGF Final Approved & Published" },
+  ];
+
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 mb-5">
+      {steps.map((step) => {
+        const done = rank >= step.n;
+        const active = rank === step.n - 1 && status !== "returned";
+        return (
+          <div
+            key={step.n}
+            className={`rounded-lg border px-3 py-2 text-xs font-bold flex items-center gap-2 ${
+              done
+                ? "border-[#017F01] bg-[#E4F3E5] text-[#155D27]"
+                : active
+                  ? "border-[#B8860B] bg-[#FFF3D1] text-[#7a5a06]"
+                  : "border-[#D7DFD9] bg-[#F8FAF8] text-[#55615B]"
+            }`}
+          >
+            <span
+              className={`w-5 h-5 rounded-full grid place-items-center text-[11px] shrink-0 ${
+                done
+                  ? "bg-[#017F01] text-white"
+                  : active
+                    ? "bg-[#B8860B] text-white"
+                    : "bg-[#D7DFD9] text-[#3d4641]"
+              }`}
+            >
+              {done ? "✓" : step.n}
+            </span>
+            <span>{step.label}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export function SubmitPreviewView() {
   const {
     user,
@@ -113,16 +166,27 @@ export function SubmitPreviewView() {
         {role === "dhprs" ? "Preview and submit" : "Preview the profile"}
       </h2>
 
-      {portalState.status === "approved" ? (
+      <ApprovalPipelineBar status={portalState.status} />
+
+      {portalState.status === "published" ? (
         <div className="bg-[#E4F3E5] border-l-[5px] border-[#017F01] rounded-lg px-4 py-3 mb-4 text-[15px]">
-          <b>Approved by the Honourable Commissioner for Health.</b> NGF has been
-          notified. The form is locked; NGF can reopen it on request.
+          <b>Final approval granted by NGF &amp; published.</b> Data is now live
+          on the Analytics Dashboard.
+        </div>
+      ) : portalState.status === "approved" ? (
+        <div className="bg-[#E4F3E5] border-l-[5px] border-[#017F01] rounded-lg px-4 py-3 mb-4 text-[15px]">
+          <b>Approved by the Honourable Commissioner for Health.</b> Now
+          awaiting NGF final approval before publishing to the dashboard.
         </div>
       ) : portalState.status === "submitted" ? (
         <div className="bg-white border-l-[5px] border-[#B8860B] border border-[#D7DFD9] rounded-lg px-4 py-3 mb-4 text-[15px]">
-          <b>Submitted.</b> The data you have submitted has been sent to the
-          Honourable Commissioner for Health for approval. The form is locked
-          while it is reviewed.
+          <b>MDA Officer approved.</b> Now awaiting review and approval by the
+          Honourable Commissioner for Health.
+        </div>
+      ) : portalState.status === "mda_review" ? (
+        <div className="bg-white border-l-[5px] border-[#B8860B] border border-[#D7DFD9] rounded-lg px-4 py-3 mb-4 text-[15px]">
+          <b>Submitted by DHPRS.</b> Currently awaiting MDA Officer approval
+          before moving to the Commissioner.
         </div>
       ) : E.length > 0 ? (
         <div className="bg-[#FFF8F7] border-l-[5px] border-[#C62828] rounded-lg px-4 py-3 mb-4 text-[15px]">
@@ -172,7 +236,7 @@ export function SubmitPreviewView() {
               ? "Submitting..."
               : E.length > 0
                 ? `Fix ${E.length} error(s) to submit`
-                : "Submit to the Commissioner"}
+                : "Submit for MDA Officer Approval"}
           </button>
         )}
         {canSubmit && E.length > 0 && (
@@ -220,12 +284,11 @@ export function SubmitPreviewView() {
           >
             <h3 className="text-lg font-bold text-[#0B3D17] mb-2">Submitted</h3>
             <p className="text-lg font-bold text-[#0B3D17] mb-2">
-              The data you have submitted has been sent to the Honourable
-              Commissioner for Health for approval.
+              Submitted for MDA Officer approval.
             </p>
             <p className="text-sm text-[#55615B]">
-              The form is now locked. You will be notified if the Commissioner
-              returns it with comments.
+              Once approved by the MDA Officer and the Honourable Commissioner for
+              Health, NGF will grant final approval and publish to the dashboard.
             </p>
             <div className="mt-5 flex justify-end">
               <button
@@ -264,11 +327,15 @@ export function CommissionerReviewView() {
   const msg =
     st === "draft"
       ? "Nothing to approve yet. The DHPRS has not submitted the form."
-      : st === "returned"
-        ? "You returned the form to the DHPRS. It comes back here when they resubmit."
-        : st === "approved"
-          ? "You have given final approval. NGF has been notified."
-          : "The DHPRS has submitted the form. Approve each section, or return it with comments, then give final approval.";
+      : st === "mda_review"
+        ? "DHPRS submitted the form — awaiting MDA Officer approval before Commissioner review."
+        : st === "returned"
+          ? "Returned to the DHPRS. It returns here after DHPRS resubmits and MDA Officer approves."
+          : st === "approved"
+            ? "You have given Commissioner approval. Forwarded to NGF for final approval and dashboard publication."
+            : st === "published"
+              ? "NGF has granted final approval and published this submission to the Analytics Dashboard."
+              : "MDA Officer approved the submission. Approve each section (or return with comments), then grant Commissioner approval.";
 
   return (
     <div className="bg-white rounded-md p-4 sm:p-8 shadow-[0_8px_28px_rgba(11,61,23,0.07)]">
@@ -276,9 +343,11 @@ export function CommissionerReviewView() {
         Commissioner review
       </h2>
 
+      <ApprovalPipelineBar status={st} />
+
       <div
         className={`border-l-[5px] rounded-lg px-4 py-3 mb-5 text-[15px] ${
-          st === "approved"
+          st === "approved" || st === "published"
             ? "bg-[#E4F3E5] border-[#017F01]"
             : "bg-[#F3F8F2] border-[#B8860B]"
         }`}
@@ -366,12 +435,12 @@ export function CommissionerReviewView() {
             onClick={giveFinalApproval}
             className="min-h-[44px] rounded-[9px] bg-[#017F01] text-white font-bold px-5 py-2 text-sm hover:bg-[#016a01] disabled:bg-[#B9C4BD] disabled:cursor-not-allowed cursor-pointer"
           >
-            Give final approval
+            Give Commissioner Approval
           </button>
           <span className="text-sm text-[#55615B]">
             {allApproved
-              ? "All sections approved."
-              : "Final approval opens once every section is approved."}
+              ? "All sections approved. Next step: NGF final approval & publication."
+              : "Commissioner approval opens once every section is approved."}
           </span>
         </div>
       )}
@@ -448,6 +517,10 @@ export function NgfProgressDashboardView() {
   } = useOfficialPortal();
 
   const activeStateName = activeState || "Abia";
+  const [expandedHistoryStates, setExpandedHistoryStates] = useState<
+    Record<string, boolean>
+  >(() => ({ [activeStateName]: true }));
+  const [historySearch, setHistorySearch] = useState("");
 
   const questions = portalState.comments.filter((c) => {
     if (c.kind !== "question") return false;
@@ -459,24 +532,74 @@ export function NgfProgressDashboardView() {
     return rec.length === 0 || rec.includes("ngf");
   });
   const stLabel: Record<string, string> = {
-    draft: "In progress",
+    draft: "In progress (DHPRS)",
+    mda_review: "Awaiting MDA Approval",
     submitted: "Awaiting Commissioner",
     returned: "Returned to DHPRS",
-    approved: "Approved",
+    approved: "Ready for NGF Final Approval",
+    published: "Approved & Published",
   };
   const chipCls: Record<string, string> = {
     draft: "bg-[#EEF6EC] text-[#017F01]",
+    mda_review: "bg-[#FFF3D1] text-[#7a5a06]",
     submitted: "bg-[#FFF3D1] text-[#7a5a06]",
     returned: "bg-[#FBE6E3] text-[#C62828]",
     approved: "bg-[#E4F3E5] text-[#155D27]",
+    published: "bg-[#017F01] text-white",
   };
   const lastHist = portalState.history[portalState.history.length - 1];
+
+  const stateHistoryList = SHP_STATES.map((stateName) => {
+    const isSelected = stateName.toLowerCase() === activeStateName.toLowerCase();
+    const savedSub = stateSubmissions.find(
+      (item) => (item.state || "").toLowerCase() === stateName.toLowerCase(),
+    );
+    const rawHistory = isSelected
+      ? portalState.history
+      : Array.isArray(savedSub?.history)
+        ? savedSub.history
+        : [];
+    const status = (isSelected ? portalState.status : savedSub?.status) || "draft";
+    return {
+      state: stateName,
+      isSelected,
+      status,
+      hasSubmission: Boolean(isSelected || savedSub),
+      items: Array.isArray(rawHistory) ? rawHistory : [],
+    };
+  }).filter((entry) => {
+    if (!entry.hasSubmission && entry.items.length === 0) return false;
+    const q = historySearch.trim().toLowerCase();
+    if (!q) return true;
+    return entry.state.toLowerCase().includes(q);
+  });
+
+  const toggleHistoryState = (stateName: string) => {
+    setExpandedHistoryStates((prev) => ({
+      ...prev,
+      [stateName]: !prev[stateName],
+    }));
+  };
+
+  const expandAllHistories = () => {
+    const next: Record<string, boolean> = {};
+    stateHistoryList.forEach((entry) => {
+      next[entry.state] = true;
+    });
+    setExpandedHistoryStates(next);
+  };
+
+  const collapseAllHistories = () => {
+    setExpandedHistoryStates({});
+  };
 
   return (
     <div className="bg-white rounded-md p-4 sm:p-8 shadow-[0_8px_28px_rgba(11,61,23,0.07)]">
       <h2 className="text-2xl sm:text-[34px] font-bold text-[#017F01] mb-4">
         Progress dashboard: 36 States and the FCT
       </h2>
+
+      <ApprovalPipelineBar status={portalState.status} />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
         <div className="bg-[#F3F8F2] rounded-xl p-3.5">
@@ -494,9 +617,16 @@ export function NgfProgressDashboardView() {
         </div>
         <div className="bg-[#F3F8F2] rounded-xl p-3.5">
           <b className="block text-[32px] font-bold text-[#017F01]">
-            {portalState.status === "approved" ? 1 : 0}
+            {portalState.status === "approved" ||
+            portalState.status === "published"
+              ? 1
+              : 0}
           </b>
-          <span className="text-sm text-[#55615B]">approved</span>
+          <span className="text-sm text-[#55615B]">
+            {portalState.status === "published"
+              ? "published by NGF"
+              : "ready for NGF"}
+          </span>
         </div>
         <div className="bg-[#F3F8F2] rounded-xl p-3.5">
           <b className="block text-[32px] font-bold text-[#017F01]">
@@ -535,7 +665,10 @@ export function NgfProgressDashboardView() {
                   : null;
               const isOpened = Boolean(isSelected || savedSub);
               const isRowLocked =
-                rowStatus === "submitted" || rowStatus === "approved";
+                rowStatus === "mda_review" ||
+                rowStatus === "submitted" ||
+                rowStatus === "approved" ||
+                rowStatus === "published";
 
               return isOpened ? (
                 <tr key={s} className={isSelected ? "bg-[#FFF3D1]" : ""}>
@@ -596,15 +729,30 @@ export function NgfProgressDashboardView() {
                         Reopen form
                       </button>
                     )}
-                    {savedSub && (
+                    {savedSub && rowStatus === "approved" ? (
+                      <button
+                        type="button"
+                        onClick={() => void publishToDashboard(s)}
+                        className="rounded-md bg-[#017F01] text-white font-bold px-2.5 py-1 text-xs hover:bg-[#016a01] cursor-pointer"
+                      >
+                        NGF Final Approve &amp; Publish
+                      </button>
+                    ) : savedSub && rowStatus === "published" ? (
                       <button
                         type="button"
                         onClick={() => void publishToDashboard(s)}
                         className="text-[#0B3D17] font-semibold underline cursor-pointer"
                       >
-                        Publish to dashboard
+                        Republish
                       </button>
-                    )}
+                    ) : savedSub ? (
+                      <span
+                        className="text-xs font-semibold text-[#55615B]"
+                        title="DHPRS -> MDA Officer -> Commissioner approvals are required before NGF final approval & publish"
+                      >
+                        Awaiting prior approvals
+                      </span>
+                    ) : null}
                   </td>
                 </tr>
               ) : (
@@ -713,25 +861,130 @@ export function NgfProgressDashboardView() {
         </div>
 
         <div>
-          <h3 className="text-lg font-bold text-[#0B3D17] mb-2">
-            Version history
-          </h3>
-          <ul className="space-y-2">
-            {portalState.history
-              .slice()
-              .reverse()
-              .map((h, i) => (
-                <li
-                  key={i}
-                  className="rounded-lg bg-[#F3F8F2] px-3 py-2 text-sm"
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <h3 className="text-lg font-bold text-[#0B3D17]">
+              Version history by state
+            </h3>
+            {stateHistoryList.length > 1 && (
+              <div className="flex items-center gap-2 text-xs font-bold">
+                <button
+                  type="button"
+                  onClick={expandAllHistories}
+                  className="text-[#017F01] underline cursor-pointer"
                 >
-                  <b>{h.who}</b>: {h.what}
-                  <small className="block text-[#55615B] text-xs mt-0.5">
-                    {h.at}
-                  </small>
-                </li>
-              ))}
-          </ul>
+                  Expand all
+                </button>
+                <span className="text-[#D7DFD9]">|</span>
+                <button
+                  type="button"
+                  onClick={collapseAllHistories}
+                  className="text-[#55615B] underline cursor-pointer"
+                >
+                  Collapse all
+                </button>
+              </div>
+            )}
+          </div>
+
+          {stateHistoryList.length > 1 && (
+            <input
+              type="text"
+              value={historySearch}
+              onChange={(e) => setHistorySearch(e.target.value)}
+              placeholder="Filter states in version history..."
+              className="w-full mb-2.5 border border-[#D7DFD9] rounded-lg px-3 py-1.5 text-sm bg-white focus:border-[#017F01] focus:outline-none"
+            />
+          )}
+
+          {stateHistoryList.length > 0 ? (
+            <div className="space-y-2">
+              {stateHistoryList.map((entry) => {
+                const isExpanded = Boolean(expandedHistoryStates[entry.state]);
+                const reversed = entry.items.slice().reverse();
+                return (
+                  <div
+                    key={entry.state}
+                    className="rounded-xl border border-[#D7DFD9] overflow-hidden bg-[#F3F8F2]"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => toggleHistoryState(entry.state)}
+                      aria-expanded={isExpanded}
+                      className="w-full flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-left hover:bg-[#EAF3E8] transition cursor-pointer"
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-bold text-[#0B3D17]">
+                          {isExpanded ? "▾" : "▸"}
+                        </span>
+                        <b className="text-sm text-[#0B3D17]">{entry.state}</b>
+                        {entry.isSelected && (
+                          <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-[#FFF3D1] text-[#7a5a06]">
+                            Selected
+                          </span>
+                        )}
+                        <span
+                          className={`inline-block text-[11px] font-bold rounded-full px-2 py-0.5 ${
+                            chipCls[entry.status] || chipCls.draft
+                          }`}
+                        >
+                          {stLabel[entry.status] || stLabel.draft}
+                        </span>
+                      </div>
+                      <span className="text-xs font-semibold text-[#55615B]">
+                        {entry.items.length}{" "}
+                        {entry.items.length === 1 ? "event" : "events"}
+                      </span>
+                    </button>
+
+                    {isExpanded && (
+                      <div className="border-t border-[#D7DFD9] bg-white p-3 space-y-2">
+                        <div className="flex items-center justify-between gap-2 text-xs text-[#55615B]">
+                          <span>
+                            Latest first ({entry.items.length} recorded)
+                          </span>
+                          {!entry.isSelected && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setActiveState(entry.state);
+                                goToPage("p1");
+                              }}
+                              className="font-bold text-[#017F01] underline cursor-pointer"
+                            >
+                              Open {entry.state} form
+                            </button>
+                          )}
+                        </div>
+                        {reversed.length > 0 ? (
+                          <ul className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                            {reversed.map((h: any, idx: number) => (
+                              <li
+                                key={idx}
+                                className="rounded-lg bg-[#F3F8F2] px-3 py-2 text-sm"
+                              >
+                                <b>{h.who}</b>: {h.what}
+                                <small className="block text-[#55615B] text-xs mt-0.5">
+                                  {h.at}
+                                </small>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="text-xs text-[#55615B] italic">
+                            No version events recorded yet for {entry.state}.
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="text-sm text-[#55615B]">
+              No state version history matches this filter.
+            </p>
+          )}
         </div>
       </div>
 
@@ -750,7 +1003,8 @@ export function NgfProgressDashboardView() {
 
 export function CtaDraftsView() {
   const { sections, portalState } = useOfficialPortal();
-  const approved = portalState.status === "approved";
+  const approved =
+    portalState.status === "approved" || portalState.status === "published";
 
   return (
     <div className="bg-white rounded-md p-4 sm:p-8 shadow-[0_8px_28px_rgba(11,61,23,0.07)]">

@@ -10,11 +10,21 @@ import {
   FiUsers,
   FiX,
 } from "react-icons/fi";
-import { useOfficialPortal } from "../context/OfficialPortalContext";
+import {
+  type SubmissionStatus,
+  useOfficialPortal,
+} from "../context/OfficialPortalContext";
 import { SHP_STATES } from "../data/shpData";
 
-const STATUS_CONFIG = {
-  draft: { label: "Draft", classes: "bg-[#EEF6EC] text-[#017F01]" },
+const STATUS_CONFIG: Record<
+  SubmissionStatus,
+  { label: string; classes: string }
+> = {
+  draft: { label: "Draft (DHPRS)", classes: "bg-[#EEF6EC] text-[#017F01]" },
+  mda_review: {
+    label: "Awaiting MDA approval",
+    classes: "bg-[#FFF3D1] text-[#7a5a06]",
+  },
   submitted: {
     label: "Awaiting Commissioner approval",
     classes: "bg-[#FFF3D1] text-[#7a5a06]",
@@ -23,7 +33,14 @@ const STATUS_CONFIG = {
     label: "Returned to DHPRS",
     classes: "bg-[#FBE6E3] text-[#C62828]",
   },
-  approved: { label: "Approved", classes: "bg-[#017F01] text-white" },
+  approved: {
+    label: "Commissioner approved · Awaiting NGF",
+    classes: "bg-[#E4F3E5] text-[#155D27]",
+  },
+  published: {
+    label: "Published by NGF",
+    classes: "bg-[#017F01] text-white",
+  },
 };
 
 export default function OfficialTopbar() {

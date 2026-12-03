@@ -122,12 +122,6 @@ export default function Page19PartnersMapping({
         </button>
       )}
 
-      {!preview && (
-        <RecNote>
-          LGAs are picked from the state&apos;s own list rather than typed as a
-          number, so the count is always right and maps can be drawn later.
-        </RecNote>
-      )}
     </PageFrame>
   );
 }

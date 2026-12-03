@@ -29,7 +29,7 @@ export default function Page6HumanResource({
       guide="Enter the number of health workers in each cadre. The total and the density per 10,000 population (truncated) are calculated."
     >
       <div className="mb-4 max-w-sm">
-        <StatTile id="hw_tot" icon={<FiUsers size={19} />} preview={preview} />
+        <StatTile id="hw_tot" icon={<FiUsers size={19} />} preview={true} />
       </div>
       <div className="overflow-x-auto">
         <table className="w-full border-separate border-spacing-0 text-[15px]">

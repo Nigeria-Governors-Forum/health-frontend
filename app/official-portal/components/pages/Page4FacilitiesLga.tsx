@@ -90,24 +90,17 @@ export default function Page4FacilitiesLga({
       </div>
       {calc.fac_tot !== null && calc.lfacAll && (
         <div
-          className={`text-sm mt-2.5 px-3 py-2 rounded-lg font-semibold ${
-            calc.lfac === calc.fac_tot
-              ? "text-[#155D27]"
-              : "text-[#7a5a06] bg-[#FFF3D1]"
-          }`}
+          className={`text-sm mt-2.5 px-3 py-2 rounded-lg font-semibold ${calc.lfac === calc.fac_tot
+            ? "text-[#155D27]"
+            : "text-[#7a5a06] bg-[#FFF3D1]"
+            }`}
         >
           {calc.lfac === calc.fac_tot
             ? `✓ Facilities by LGA add up to the total (${fmt(calc.fac_tot)}).`
             : `! Facilities by LGA add up to ${fmt(calc.lfac)}, not ${fmt(
-                calc.fac_tot,
-              )}. Warning only.`}
+              calc.fac_tot,
+            )}. Warning only.`}
         </div>
-      )}
-      {!preview && (
-        <RecNote>
-          Facilities by LGA should add up to the total on page 1/3, shown as a
-          warning.
-        </RecNote>
       )}
     </PageFrame>
   );

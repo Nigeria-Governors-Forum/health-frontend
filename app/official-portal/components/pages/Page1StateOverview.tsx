@@ -8,7 +8,7 @@ import {
   FiUser,
   FiUsers,
 } from "react-icons/fi";
-import { fmt } from "../../data/shpEngine";
+import { fmt, isNum } from "../../data/shpEngine";
 import { useOfficialPortal } from "../../context/OfficialPortalContext";
 import {
   CalcOutput,
@@ -18,15 +18,24 @@ import {
   ShpInput,
   StatTile,
 } from "../ShpFieldHelpers";
-import { RecNote } from "./ShpTableShared";
 
 export default function Page1StateOverview({
   preview = false,
 }: {
   preview?: boolean;
 }) {
-  const { calc } = useOfficialPortal();
+  const {
+    calc,
+    portalState,
+    previousBaseline,
+    locked,
+    applyPreviousPopulationBaseline,
+  } = useOfficialPortal();
   const circleDash = (2 * Math.PI * 44 * 0.506).toFixed(1);
+  const prevTpop = previousBaseline?.tpop;
+  const curTpop = portalState.values["tpop"];
+  const tpopBelowBaseline =
+    isNum(prevTpop) && isNum(curTpop) && curTpop < prevTpop;
 
   return (
     <PageFrame
@@ -43,8 +52,38 @@ export default function Page1StateOverview({
         </div>
 
         <div className="flex flex-col gap-3 md:col-span-2 xl:col-span-1">
-          <StatTile id="tpop" icon={<FiUsers size={19} />} preview={preview} />
-          <div className="flex items-center gap-4 p-3 rounded-xl bg-[#F3F8F2]">
+          <StatTile
+            id="tpop"
+            icon={<FiUsers size={19} />}
+            preview={preview}
+            extra={
+              isNum(prevTpop) && previousBaseline ? (
+                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs font-medium">
+                  <span
+                    className={
+                      tpopBelowBaseline
+                        ? "text-[#C62828] font-bold"
+                        : "text-[#55615B]"
+                    }
+                  >
+                    {tpopBelowBaseline
+                      ? `Cannot be less than ${previousBaseline.year} (${fmt(prevTpop)})`
+                      : `${previousBaseline.year} baseline: ${fmt(prevTpop)}`}
+                  </span>
+                  {tpopBelowBaseline && !preview && !locked && (
+                    <button
+                      type="button"
+                      onClick={applyPreviousPopulationBaseline}
+                      className="text-[#017F01] font-bold underline underline-offset-2 cursor-pointer"
+                    >
+                      Use {previousBaseline.year} value
+                    </button>
+                  )}
+                </div>
+              ) : undefined
+            }
+          />
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-4 p-3 rounded-xl bg-[#F3F8F2]">
             <svg
               viewBox="0 0 120 120"
               aria-hidden="true"
@@ -69,7 +108,7 @@ export default function Page1StateOverview({
                 transform="rotate(-90 60 60)"
               />
             </svg>
-            <div className="flex flex-col gap-2 text-[15px]">
+            <div className="flex flex-col gap-2 text-[15px] min-w-0 flex-1">
               <span className="flex items-center flex-wrap gap-1">
                 <i className="inline-block w-3 h-3 rounded-xs bg-[#017F01] mr-1" />
                 <FieldLabel id="male" text="Male, 50.6%" />{" "}
@@ -92,12 +131,6 @@ export default function Page1StateOverview({
               </span>
             </div>
           </div>
-          {!preview && (
-            <RecNote>
-              Female population is calculated as total minus male, so male and
-              female always add up to the total.
-            </RecNote>
-          )}
         </div>
 
         <div className="flex flex-col gap-3">

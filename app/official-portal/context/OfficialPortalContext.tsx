@@ -25,6 +25,8 @@ import {
   getAllowedCommentRecipients,
   isFieldFilled,
   isFieldRequired,
+  isNum,
+  PreviousPopulationBaseline,
   registerFlagshipFields,
   registerPartnerFields,
   resolveStakeholderGroup,
@@ -302,6 +304,8 @@ interface OfficialPortalContextType {
   status: SubmissionStatus;
   locked: boolean;
   portalState: ShpPortalState;
+  previousBaseline: PreviousPopulationBaseline | null;
+  applyPreviousPopulationBaseline: () => void;
   fields: Record<string, ShpFieldDef>;
   calc: ComputedShpValues;
   checks: { E: ShpCheckIssue[]; W: ShpCheckIssue[] };
@@ -347,6 +351,8 @@ interface OfficialPortalContextType {
   reopenForm: () => void;
   publishToDashboard: (targetState?: string) => Promise<void>;
   mdaReturnSection: (secId: string) => void;
+  mdaApproveSection: (secId?: string) => Promise<void>;
+  mdaReturnToDhprs: (secId: string, note: string) => Promise<void>;
   reopenMdaSections: () => void;
   addInvite: (
     name: string,
@@ -440,6 +446,8 @@ export function OfficialPortalProvider({
   const [contactModalOpen, setContactModalOpen] = useState(false);
   const [docPreviewName, setDocPreviewName] = useState<string | null>(null);
   const [commentsLoading, setCommentsLoading] = useState(false);
+  const [previousBaseline, setPreviousBaseline] =
+    useState<PreviousPopulationBaseline | null>(null);
 
   const currentYear = new Date().getFullYear();
   const userRole = user?.portalView || user?.role || "";
@@ -620,34 +628,61 @@ export function OfficialPortalProvider({
         }
       });
 
+      const incomingBaseline =
+        sub.previousBaseline && typeof sub.previousBaseline === "object"
+          ? (sub.previousBaseline as PreviousPopulationBaseline)
+          : null;
+      setPreviousBaseline(incomingBaseline);
+
       setFields(nextFields);
-      setPortalState((prev) => ({
-        ...prev,
-        status: (sub.status as SubmissionStatus) || prev.status,
-        values:
+      setPortalState((prev) => {
+        const mergedValues: Record<string, FieldValue> =
           sub.values && typeof sub.values === "object"
             ? { ...base.state.values, ...sub.values }
-            : prev.values,
-        saved:
-          sub.saved && typeof sub.saved === "object" ? sub.saved : prev.saved,
-        approvals:
-          sub.approvals && typeof sub.approvals === "object"
-            ? sub.approvals
-            : prev.approvals,
-        mdaDone:
-          sub.mdaDone && typeof sub.mdaDone === "object"
-            ? sub.mdaDone
-            : prev.mdaDone,
-        rows: savedRows,
-        seq:
-          typeof sub.seq === "number" && sub.seq > base.state.seq
-            ? sub.seq
-            : base.state.seq,
-        history:
-          Array.isArray(sub.history) && sub.history.length > 0
-            ? sub.history
-            : prev.history,
-      }));
+            : { ...prev.values };
+
+        if (incomingBaseline) {
+          if (
+            !isNum(mergedValues.tpop) &&
+            isNum(incomingBaseline.tpop)
+          ) {
+            mergedValues.tpop = incomingBaseline.tpop;
+          }
+          if (incomingBaseline.lpop && typeof incomingBaseline.lpop === "object") {
+            Object.entries(incomingBaseline.lpop).forEach(([lgaId, pop]) => {
+              const key = `lpop_${lgaId}`;
+              if (!isNum(mergedValues[key]) && isNum(pop)) {
+                mergedValues[key] = pop;
+              }
+            });
+          }
+        }
+
+        return {
+          ...prev,
+          status: (sub.status as SubmissionStatus) || prev.status,
+          values: mergedValues,
+          saved:
+            sub.saved && typeof sub.saved === "object" ? sub.saved : prev.saved,
+          approvals:
+            sub.approvals && typeof sub.approvals === "object"
+              ? sub.approvals
+              : prev.approvals,
+          mdaDone:
+            sub.mdaDone && typeof sub.mdaDone === "object"
+              ? sub.mdaDone
+              : prev.mdaDone,
+          rows: savedRows,
+          seq:
+            typeof sub.seq === "number" && sub.seq > base.state.seq
+              ? sub.seq
+              : base.state.seq,
+          history:
+            Array.isArray(sub.history) && sub.history.length > 0
+              ? sub.history
+              : prev.history,
+        };
+      });
       isDirtyRef.current = false;
     },
     [currentYear],
@@ -843,20 +878,31 @@ export function OfficialPortalProvider({
   }, [sections, user, mdaSectionsList]);
 
   const locked =
-    portalState.status === "submitted" || portalState.status === "approved";
+    portalState.status === "mda_review" ||
+    portalState.status === "submitted" ||
+    portalState.status === "approved" ||
+    portalState.status === "published";
 
   const role = user?.portalView || user?.role || "";
 
   const canEditSection = useCallback(
     (secId: string): boolean => {
-      if (locked) return false;
-      if (role === "dhprs") return true;
+      if (
+        portalState.status === "submitted" ||
+        portalState.status === "approved" ||
+        portalState.status === "published"
+      ) {
+        return false;
+      }
+      if (role === "dhprs") {
+        return portalState.status !== "mda_review";
+      }
       if (role === "mda") {
         return mdaSectionsList.includes(secId) && !portalState.mdaDone[secId];
       }
       return false;
     },
-    [locked, role, mdaSectionsList, portalState.mdaDone],
+    [portalState.status, role, mdaSectionsList, portalState.mdaDone],
   );
 
   const isEditable = useCallback(
@@ -882,8 +928,8 @@ export function OfficialPortalProvider({
   );
 
   const checksResult = useMemo(
-    () => runShpChecks(portalState, fields, sections),
-    [portalState, fields, sections],
+    () => runShpChecks(portalState, fields, sections, previousBaseline),
+    [portalState, fields, sections, previousBaseline],
   );
 
   const sectionProgress = useCallback(
@@ -919,12 +965,37 @@ export function OfficialPortalProvider({
     }));
   }, []);
 
+  const applyPreviousPopulationBaseline = useCallback(() => {
+    if (!previousBaseline) return;
+    isDirtyRef.current = true;
+    setPortalState((prev) => {
+      const nextValues = { ...prev.values };
+      if (isNum(previousBaseline.tpop)) {
+        nextValues.tpop = previousBaseline.tpop;
+      }
+      if (previousBaseline.lpop) {
+        Object.entries(previousBaseline.lpop).forEach(([lgaId, pop]) => {
+          if (isNum(pop)) {
+            nextValues[`lpop_${lgaId}`] = pop;
+          }
+        });
+      }
+      return { ...prev, values: nextValues };
+    });
+    toast.success(`Pre-filled population from ${previousBaseline.year} baseline.`);
+  }, [previousBaseline]);
+
   const persistDraft = useCallback(
     async (pageId?: string, pageTitle?: string) => {
       const roleVal = (user?.portalView || user?.role || "").toLowerCase();
       if (roleVal !== "dhprs" && roleVal !== "mda") return;
       const curState = portalStateRef.current;
-      if (curState.status === "submitted" || curState.status === "approved") {
+      if (
+        curState.status === "submitted" ||
+        curState.status === "approved" ||
+        curState.status === "published" ||
+        (curState.status === "mda_review" && roleVal !== "mda")
+      ) {
         return;
       }
       const st = activeStateRef.current;
@@ -1394,7 +1465,7 @@ export function OfficialPortalProvider({
       );
       applyBackendSubmission(updated, activeState);
       void refreshNotifications();
-      toast.success("Submitted to the Honourable Commissioner for Health.");
+      toast.success("Submitted for MDA Officer approval.");
       return true;
     } catch (err: any) {
       console.error("Failed to submit profile:", err);
@@ -1420,7 +1491,10 @@ export function OfficialPortalProvider({
         | "final_approve"
         | "reopen_form"
         | "mda_return"
-        | "reopen_mda",
+        | "mda_approve"
+        | "mda_return_to_dhprs"
+        | "reopen_mda"
+        | "ngf_approve",
       extra: { sectionId?: string; sectionName?: string; note?: string } = {},
     ) => {
       try {
@@ -1480,7 +1554,11 @@ export function OfficialPortalProvider({
 
   const giveFinalApproval = useCallback(() => {
     void runReviewAction("final_approve").then((ok) => {
-      if (ok) toast.success("Final approval given. NGF has been notified.");
+      if (ok) {
+        toast.success(
+          "Commissioner approval granted. Forwarded to NGF for final approval & publishing.",
+        );
+      }
     });
   }, [runReviewAction]);
 
@@ -1503,6 +1581,43 @@ export function OfficialPortalProvider({
       });
     },
     [sections, persistDraft, runReviewAction],
+  );
+
+  const mdaApproveSection = useCallback(
+    async (secId?: string) => {
+      const secName = secId
+        ? sections.find((s) => s.id === secId)?.name || secId
+        : undefined;
+      await persistDraft();
+      const ok = await runReviewAction("mda_approve", {
+        sectionId: secId,
+        sectionName: secName,
+      });
+      if (ok) {
+        toast.success(
+          "MDA approval recorded. Once all assigned MDA sections approve, it moves to the Commissioner.",
+        );
+      }
+    },
+    [sections, persistDraft, runReviewAction],
+  );
+
+  const mdaReturnToDhprs = useCallback(
+    async (secId: string, note: string) => {
+      const trimmed = note.trim();
+      if (!trimmed) return;
+      const secName = sections.find((s) => s.id === secId)?.name || secId;
+      await addComment("s:" + secId, secName, trimmed, "comment", ["officer"]);
+      const ok = await runReviewAction("mda_return_to_dhprs", {
+        sectionId: secId,
+        sectionName: secName,
+        note: trimmed,
+      });
+      if (ok) {
+        toast.success(`Returned ${secName} to the DHPRS for revision.`);
+      }
+    },
+    [sections, addComment, runReviewAction],
   );
 
   const reopenMdaSections = useCallback(() => {
@@ -1662,6 +1777,8 @@ export function OfficialPortalProvider({
         status: portalState.status,
         locked,
         portalState,
+        previousBaseline,
+        applyPreviousPopulationBaseline,
         fields,
         calc: checksResult.C,
         checks: { E: checksResult.E, W: checksResult.W },
@@ -1697,6 +1814,8 @@ export function OfficialPortalProvider({
         reopenForm,
         publishToDashboard,
         mdaReturnSection,
+        mdaApproveSection,
+        mdaReturnToDhprs,
         reopenMdaSections,
         addInvite,
         unreadNotificationsCount,
