@@ -41,26 +41,26 @@ export default function Page9SpendingProgrammes({
           <circle
             cx="60"
             cy="60"
-            r="46"
+            r="48"
             fill="none"
             stroke="#F6DE9C"
-            strokeWidth="22"
+            strokeWidth="16"
           />
           <circle
             cx="60"
             cy="60"
-            r="46"
+            r="48"
             fill="none"
             stroke="#017F01"
-            strokeWidth="22"
-            strokeDasharray={`${(c * f).toFixed(1)} ${c.toFixed(1)}`}
+            strokeWidth="16"
+            strokeDasharray={`${(2 * Math.PI * 48 * f).toFixed(1)} ${(2 * Math.PI * 48).toFixed(1)}`}
             transform="rotate(-90 60 60)"
           />
           <text
             x="60"
             y="64"
             textAnchor="middle"
-            className="text-[12px] font-bold fill-[#0B3D17]"
+            className="text-[10px] font-bold fill-[#0B3D17]"
           >
             {centre}
           </text>
@@ -153,33 +153,48 @@ export default function Page9SpendingProgrammes({
         </span>
       </h3>
 
-      <div className="space-y-2">
-        {progs.map((p) => (
-          <div
-            key={p.name}
-            className="grid grid-cols-1 sm:grid-cols-[200px_1fr_110px_34px] items-center gap-2 text-sm"
-          >
-            <span>{p.name}</span>
-            <span className="grid gap-1">
-              <i
-                className="block h-2.5 rounded-r bg-[#017F01] min-w-[2px]"
-                style={{ width: `${((p.b || 0) / maxVal) * 100}%` }}
+      <div className="space-y-1.5">
+        {progs.map((p) => {
+          const execPct =
+            isNum(p.b) && p.b > 0 && isNum(p.a)
+              ? Math.round((p.a / p.b) * 100)
+              : null;
+          return (
+            <div
+              key={p.name}
+              className="group relative grid grid-cols-1 sm:grid-cols-[190px_minmax(100px,1fr)_auto_34px] items-center gap-2 text-sm rounded-lg px-2.5 py-1.5 -mx-2.5 transition-colors hover:bg-[#F3F8F2] hover:ring-1 hover:ring-[#CBE1C9]"
+            >
+              <span className="transition-colors group-hover:text-[#0B3D17] group-hover:font-semibold">
+                {p.name}
+              </span>
+              <span className="grid gap-1">
+                <i
+                  className="block h-2.5 rounded-r bg-[#017F01] min-w-[2px] transition-opacity group-hover:opacity-90"
+                  style={{ width: `${((p.b || 0) / maxVal) * 100}%` }}
+                />
+                <i
+                  className="block h-2.5 rounded-r bg-[#F6DE9C] min-w-[2px] transition-opacity group-hover:opacity-90"
+                  style={{ width: `${((p.a || 0) / maxVal) * 100}%` }}
+                />
+              </span>
+              <span className="text-left sm:text-right tabular-nums text-[#55615B] whitespace-nowrap transition-colors group-hover:text-[#0B3D17] group-hover:font-semibold">
+                {p.b === null
+                  ? "Not reported"
+                  : `${naira(p.b)} / ${naira(p.a)}`}
+              </span>
+              <CommentButton
+                target={`f:pg${p.idx}_b`}
+                label={p.name}
+                preview={preview}
               />
-              <i
-                className="block h-2.5 rounded-r bg-[#F6DE9C] min-w-[2px]"
-                style={{ width: `${((p.a || 0) / maxVal) * 100}%` }}
-              />
-            </span>
-            <span className="text-right tabular-nums text-[#55615B]">
-              {p.b === null ? "Not reported" : `${p.b} / ${p.a}`}
-            </span>
-            <CommentButton
-              target={`f:pg${p.idx}_b`}
-              label={p.name}
-              preview={preview}
-            />
-          </div>
-        ))}
+              <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 hidden sm:block absolute left-[200px] -top-8 z-20 rounded-md bg-[#0B3D17] px-2.5 py-1 text-xs font-medium text-white shadow-lg whitespace-nowrap">
+                {p.b === null
+                  ? `${p.name}: Not reported`
+                  : `${p.name} — Budget: ${naira(p.b)} · Actual: ${naira(p.a)}${execPct !== null ? ` (${execPct}% execution)` : ""}`}
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       <p className="text-sm text-[#55615B] mt-3">

@@ -1183,18 +1183,32 @@ export function runShpChecks(
   SHP_SERVICES.forEach((s) => {
     const n = numv("svc_" + s.id);
     if (n !== null && C.fac_tot !== null && n > C.fac_tot) {
-      W.push({
-        pid: "p5",
-        fid: "svc_" + s.id,
-        msg:
-          s.label +
-          " (" +
-          fmt(n) +
-          ") is more than total facilities (" +
-          fmt(C.fac_tot) +
-          ")",
-        rec: true,
-      });
+      if (s.group === "Essential services") {
+        E.push({
+          pid: "p5",
+          fid: "svc_" + s.id,
+          msg:
+            s.label +
+            " (" +
+            fmt(n) +
+            ") cannot exceed Total health facilities (" +
+            fmt(C.fac_tot) +
+            ")",
+        });
+      } else {
+        W.push({
+          pid: "p5",
+          fid: "svc_" + s.id,
+          msg:
+            s.label +
+            " (" +
+            fmt(n) +
+            ") is more than total facilities (" +
+            fmt(C.fac_tot) +
+            ")",
+          rec: true,
+        });
+      }
     }
   });
 

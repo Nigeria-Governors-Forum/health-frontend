@@ -30,11 +30,10 @@ export default function Page8HealthBudget({
     const ok = isNum(p) && p >= th;
     return (
       <span
-        className={`rounded-full w-[50px] h-[50px] grid place-items-center font-bold text-[15px] border-2 ${
-          ok
-            ? "text-[#155D27] border-[#7cbf7c] bg-[#E4F3E5]"
-            : "text-[#C62828] border-[#e79a95] bg-[#FBE6E3]"
-        }`}
+        className={`rounded-full w-[50px] h-[50px] grid place-items-center font-bold text-[15px] border-2 ${ok
+          ? "text-[#155D27] border-[#7cbf7c] bg-[#E4F3E5]"
+          : "text-[#C62828] border-[#e79a95] bg-[#FBE6E3]"
+          }`}
       >
         {pct0(p)}
       </span>
@@ -49,19 +48,21 @@ export default function Page8HealthBudget({
     badgeNode?: React.ReactNode,
     note?: string,
   ) => (
-    <div className="border-[1.5px] border-[#D7DFD9] rounded-[14px] p-4 bg-white">
-      <div className="flex items-center gap-2 font-bold">
+    <div className="border-[1.5px] border-[#D7DFD9] rounded-[14px] p-4 bg-white flex flex-col h-full">
+      <div className="flex items-center gap-2 font-bold min-h-[50px]">
         <span className="flex-1">
           <FieldLabel id={id} text={title} />
         </span>
         {badgeNode}
         <CommentButton target={`f:${id}`} label={title} preview={preview} />
       </div>
-      <div className="text-[28px] sm:text-[30px] font-bold text-[#0B3D17] my-1">
+      <div className="text-[24px] sm:text-[26px] font-bold text-[#0B3D17] my-1 whitespace-nowrap">
         {naira(numv(id))}
       </div>
-      {note && <p className="text-[13px] text-[#55615B] mb-2">{note}</p>}
-      <div className="bg-[#F3F8F2] rounded-[10px] px-3 py-1 text-[15px]">
+      <p className="text-[13px] text-[#55615B] mb-3 min-h-[20px]">
+        {note || ""}
+      </p>
+      <div className="bg-[#F3F8F2] rounded-[10px] px-3 py-1 text-[15px] mt-auto">
         <div className="flex justify-between py-2 border-b border-[#D7DFD9]">
           <span>Capital</span>
           <b>
@@ -90,8 +91,15 @@ export default function Page8HealthBudget({
         Sample figures: {SHP_FIN.source}.
       </p>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {renderFinCard("Total State Budget", "fin_sb", "fin_sbc", "fin_sbr")}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+        {renderFinCard(
+          "Total State Budget",
+          "fin_sb",
+          "fin_sbc",
+          "fin_sbr",
+          undefined,
+          "Approved total state budget",
+        )}
         {renderFinCard(
           "Total Health Budget",
           "fin_hb",
@@ -102,7 +110,7 @@ export default function Page8HealthBudget({
         )}
       </div>
 
-      <p className="text-sm text-[#55615B] mt-3 flex items-center gap-3 flex-wrap">
+      <p className="text-sm text-[#55615B] mt-3 flex items-center gap-3 flex-wrap justify-end">
         <span>
           <i className="inline-block w-3 h-3 rounded-xs bg-[#017F01] mr-1" /> ≥15%
         </span>
@@ -112,7 +120,7 @@ export default function Page8HealthBudget({
         </span>
       </p>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_0.75fr] gap-4 mt-5">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-5 items-stretch">
         {renderFinCard(
           "State Budget Performance",
           "fin_sp",
@@ -129,8 +137,8 @@ export default function Page8HealthBudget({
           badge(hp, 67),
           "% of health budget",
         )}
-        <div className="border-[1.5px] border-[#D7DFD9] rounded-[14px] p-4 bg-[#F3F8F2]">
-          <div className="flex items-center gap-2 font-bold">
+        <div className="border-[1.5px] border-[#D7DFD9] rounded-[14px] p-4 bg-[#F3F8F2] flex flex-col h-full">
+          <div className="flex items-center gap-2 font-bold min-h-[50px]">
             <span className="flex-1">
               <FieldLabel id="fin_pc" text="Health Budget per capita" />
             </span>
@@ -140,7 +148,7 @@ export default function Page8HealthBudget({
               preview={preview}
             />
           </div>
-          <div className="text-[28px] sm:text-[30px] font-bold text-[#0B3D17] my-2">
+          <div className="text-[24px] sm:text-[26px] font-bold text-[#0B3D17] my-2 whitespace-nowrap">
             ₦
             {isNum(pcVal)
               ? pcVal.toLocaleString("en-GB", { minimumFractionDigits: 2 })
@@ -152,7 +160,7 @@ export default function Page8HealthBudget({
         </div>
       </div>
 
-      <p className="text-sm text-[#55615B] mt-3 flex items-center gap-3 flex-wrap">
+      <p className="text-sm text-[#55615B] mt-3 flex items-center gap-3 flex-wrap justify-center">
         <span>
           <i className="inline-block w-3 h-3 rounded-xs bg-[#017F01] mr-1" /> ≥67%
         </span>

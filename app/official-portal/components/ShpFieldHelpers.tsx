@@ -4,7 +4,12 @@ import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import toast from "react-hot-toast";
 import { FiInfo, FiMessageSquare } from "react-icons/fi";
-import { CHAR_LIMIT, SHP_INTERVENTIONS, SHP_LGAS } from "../data/shpData";
+import {
+  CHAR_LIMIT,
+  SHP_INTERVENTIONS,
+  SHP_LGAS,
+  SHP_SERVICES,
+} from "../data/shpData";
 import {
   COMMENT_RECIPIENT_LABELS,
   CommentRecipientRole,
@@ -184,6 +189,7 @@ export function ShpInput({
     portalState,
     previousBaseline,
     fields,
+    calc,
     checks,
     isEditable,
     isMissing,
@@ -279,6 +285,13 @@ export function ShpInput({
     const maxWardsForHtr = id.startsWith("lhtr_")
       ? portalState.values["lwd_" + id.slice(5)]
       : undefined;
+    const isEssentialServiceField =
+      id.startsWith("svc_") &&
+      SHP_SERVICES.some(
+        (s) => s.id === id.slice(4) && s.group === "Essential services",
+      );
+    const maxFacForEssentialSvc =
+      isEssentialServiceField && isNum(calc.fac_tot) ? calc.fac_tot : undefined;
     const minPrevPop =
       id === "tpop"
         ? previousBaseline?.tpop
@@ -324,6 +337,19 @@ export function ShpInput({
               );
               setFocusedInt(String(maxWardsForHtr));
               setFieldValue(id, maxWardsForHtr);
+              return;
+            }
+            if (
+              isEssentialServiceField &&
+              isNum(maxFacForEssentialSvc) &&
+              parsed > maxFacForEssentialSvc
+            ) {
+              toast.error(
+                `${f.label} cannot exceed Total health facilities (${fmt(maxFacForEssentialSvc)}).`,
+                { id: `svc-cap-${id}` },
+              );
+              setFocusedInt(String(maxFacForEssentialSvc));
+              setFieldValue(id, maxFacForEssentialSvc);
               return;
             }
             setFocusedInt(clean);
