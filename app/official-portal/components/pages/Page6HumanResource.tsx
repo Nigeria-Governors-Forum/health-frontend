@@ -49,14 +49,14 @@ export default function Page6HumanResource({
                   <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9]">
                     <FieldLabel id={`hw_${c.id}`} text={c.name} />
                   </td>
-                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-right">
+                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-left">
                     <ShpInput
                       id={`hw_${c.id}`}
-                      cls="w-[130px] ml-auto"
+                      cls="w-[130px]"
                       preview={preview}
                     />
                   </td>
-                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-right tabular-nums">
+                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-left tabular-nums">
                     <CalcOutput text={isNum(dVal) ? String(dVal) : ""} />
                   </td>
                   <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9]">

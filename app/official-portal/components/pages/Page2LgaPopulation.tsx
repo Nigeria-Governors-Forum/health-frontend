@@ -102,10 +102,10 @@ export default function Page2LgaPopulation({
                       {l.name}
                     </span>
                   </td>
-                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-right">
+                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-left">
                     <ShpInput
                       id={`lpop_${l.id}`}
-                      cls="w-[130px] ml-auto"
+                      cls="w-[130px]"
                       preview={preview}
                     />
                     {isNum(previousBaseline?.lpop?.[l.id]) && (
@@ -125,17 +125,17 @@ export default function Page2LgaPopulation({
                       </div>
                     )}
                   </td>
-                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-right">
+                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-left">
                     <ShpInput
                       id={`lwd_${l.id}`}
-                      cls="w-[100px] ml-auto"
+                      cls="w-[100px]"
                       preview={preview}
                     />
                   </td>
-                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-right">
+                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-left">
                     <ShpInput
                       id={`lhtr_${l.id}`}
-                      cls="w-[100px] ml-auto"
+                      cls="w-[100px]"
                       preview={preview}
                     />
                     {isNum(portalState.values[`lwd_${l.id}`]) &&
@@ -147,7 +147,7 @@ export default function Page2LgaPopulation({
                         </div>
                       )}
                   </td>
-                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-right tabular-nums">
+                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-left tabular-nums">
                     <CalcOutput
                       text={isNum(share) ? Math.round(share) + "%" : ""}
                     />
@@ -167,13 +167,13 @@ export default function Page2LgaPopulation({
             <tr className="font-bold bg-[#F3F8F2]">
               <td className="py-2.5 px-3" />
               <td className="py-2.5 px-3">Total</td>
-              <td className="py-2.5 px-3 text-right">
+              <td className="py-2.5 px-3 text-left">
                 <CalcOutput text={fmt(calc.lpop)} />
               </td>
-              <td className="py-2.5 px-3 text-right">
+              <td className="py-2.5 px-3 text-left">
                 <CalcOutput text={fmt(calc.wards)} />
               </td>
-              <td className="py-2.5 px-3 text-right">
+              <td className="py-2.5 px-3 text-left">
                 <CalcOutput text={fmt(calc.htr)} />
               </td>
               <td className="py-2.5 px-3" />

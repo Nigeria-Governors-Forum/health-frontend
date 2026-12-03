@@ -49,13 +49,13 @@ export default function Page7TrainingInstitutions({
                   <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9]">
                     {t[0]}
                   </td>
-                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-right">
+                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-left">
                     <ShpInput id={`tr${i}_pub`} preview={preview} />
                   </td>
-                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-right">
+                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-left">
                     <ShpInput id={`tr${i}_pvt`} preview={preview} />
                   </td>
-                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-right font-bold tabular-nums">
+                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-left font-bold tabular-nums">
                     {fmt(numv(`tr${i}_pub`) + numv(`tr${i}_pvt`))}
                   </td>
                 </tr>
@@ -64,13 +64,13 @@ export default function Page7TrainingInstitutions({
             <tfoot>
               <tr className="font-bold bg-[#F3F8F2]">
                 <td className="py-2.5 px-3">Total</td>
-                <td className="py-2.5 px-3 text-right">
+                <td className="py-2.5 px-3 text-left">
                   <CalcOutput text={fmt(calc.tr_pub)} />
                 </td>
-                <td className="py-2.5 px-3 text-right">
+                <td className="py-2.5 px-3 text-left">
                   <CalcOutput text={fmt(calc.tr_pvt)} />
                 </td>
-                <td className="py-2.5 px-3 text-right">
+                <td className="py-2.5 px-3 text-left">
                   <CalcOutput text={fmt(calc.tr_pub + calc.tr_pvt)} />
                 </td>
               </tr>
@@ -98,7 +98,7 @@ export default function Page7TrainingInstitutions({
                     <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9]">
                       {q[1]}
                     </td>
-                    <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-right">
+                    <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-left">
                       <ShpInput id={`q${i}`} preview={preview} />
                     </td>
                     <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9]">
@@ -115,7 +115,7 @@ export default function Page7TrainingInstitutions({
                 <tr className="font-bold bg-[#F3F8F2]">
                   <td className="py-2.5 px-3" />
                   <td className="py-2.5 px-3">Total</td>
-                  <td className="py-2.5 px-3 text-right">
+                  <td className="py-2.5 px-3 text-left">
                     <CalcOutput text={fmt(calc.q_tot)} />
                   </td>
                   <td className="py-2.5 px-3" />

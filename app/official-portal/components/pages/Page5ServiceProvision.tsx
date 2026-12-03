@@ -48,14 +48,14 @@ export default function Page5ServiceProvision({
                       <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9]">
                         <FieldLabel id={`svc_${s.id}`} text={s.label} />
                       </td>
-                      <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-right">
+                      <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-left">
                         <ShpInput
                           id={`svc_${s.id}`}
-                          cls="w-[130px] ml-auto"
+                          cls="w-[130px]"
                           preview={preview}
                         />
                       </td>
-                      <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-right tabular-nums">
+                      <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-left tabular-nums">
                         <CalcOutput
                           text={isNum(pctVal) ? fmt1(pctVal) : ""}
                         />

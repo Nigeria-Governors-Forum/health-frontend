@@ -57,12 +57,12 @@ export default function ScorecardPageView({
           <thead>
             <tr>
               <ThHeader text="Indicator" />
-              <th className="bg-[#0B3D17] text-white text-center font-bold py-2.5 px-3 text-sm">
+              <th className="bg-[#0B3D17] text-white text-left font-bold py-2.5 px-3 text-sm">
                 {currentYear - 1}
               </th>
               <ThHeader text={`${currentYear} status`} />
               <ThHeader text="Validation evidence" />
-              <th className="bg-[#0B3D17] text-white text-center font-bold py-2.5 px-3 text-sm">
+              <th className="bg-[#0B3D17] text-white text-left font-bold py-2.5 px-3 text-sm">
                 Status
               </th>
               <th className="bg-[#0B3D17] rounded-tr-[10px]" />
@@ -81,7 +81,7 @@ export default function ScorecardPageView({
                   <td className="py-2.5 px-3 border-b border-dashed border-[#D7DFD9]">
                     <FieldLabel id={statusId} text={it[0]} />
                   </td>
-                  <td className="py-2.5 px-3 border-b border-dashed border-[#D7DFD9] text-center">
+                  <td className="py-2.5 px-3 border-b border-dashed border-[#D7DFD9] text-left">
                     <StatusDot color={it[1] === "G" ? "green" : "red"} />
                   </td>
                   <td className="py-2.5 px-3 border-b border-dashed border-[#D7DFD9]">
@@ -90,7 +90,7 @@ export default function ScorecardPageView({
                   <td className="py-2.5 px-3 border-b border-dashed border-[#D7DFD9]">
                     <ShpInput id={evId} preview={preview} />
                   </td>
-                  <td className="py-2.5 px-3 border-b border-dashed border-[#D7DFD9] text-center">
+                  <td className="py-2.5 px-3 border-b border-dashed border-[#D7DFD9] text-left">
                     <StatusDot color={dotColor} />
                   </td>
                   <td className="py-2.5 px-3 border-b border-dashed border-[#D7DFD9]">
@@ -140,10 +140,10 @@ export default function ScorecardPageView({
                       <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9]">
                         <FieldLabel id={`ins${i}`} text={r[0]} />
                       </td>
-                      <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-right">
+                      <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-left">
                         <ShpInput
                           id={`ins${i}`}
-                          cls="w-[120px] ml-auto"
+                          cls="w-[120px]"
                           preview={preview}
                         />
                       </td>
@@ -160,7 +160,7 @@ export default function ScorecardPageView({
                 <tfoot>
                   <tr className="font-bold bg-[#F3F8F2]">
                     <td className="py-2.5 px-3">Grand total</td>
-                    <td className="py-2.5 px-3 text-right">
+                    <td className="py-2.5 px-3 text-left">
                       <CalcOutput
                         text={calc.ins_tot === null ? "" : fmt(calc.ins_tot)}
                       />

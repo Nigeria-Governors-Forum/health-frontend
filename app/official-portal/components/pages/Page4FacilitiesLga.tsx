@@ -50,17 +50,17 @@ export default function Page4FacilitiesLga({
                   <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9]">
                     {l.name}
                   </td>
-                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-right">
+                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-left">
                     <ShpInput
                       id={`lfac_${l.id}`}
-                      cls="w-[120px] ml-auto"
+                      cls="w-[120px]"
                       preview={preview}
                     />
                   </td>
-                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-right text-[#55615B] tabular-nums">
+                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-left text-[#55615B] tabular-nums">
                     {lpop !== null ? fmt(lpop) : "From page 2"}
                   </td>
-                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-right tabular-nums">
+                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-left tabular-nums">
                     <CalcOutput text={isNum(lden) ? String(lden) : ""} />
                   </td>
                   <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9]">
@@ -78,7 +78,7 @@ export default function Page4FacilitiesLga({
             <tr className="font-bold bg-[#F3F8F2]">
               <td className="py-2.5 px-3" />
               <td className="py-2.5 px-3">Total</td>
-              <td className="py-2.5 px-3 text-right">
+              <td className="py-2.5 px-3 text-left">
                 <CalcOutput text={fmt(calc.lfac)} />
               </td>
               <td className="py-2.5 px-3" />

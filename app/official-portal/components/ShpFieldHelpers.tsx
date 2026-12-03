@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import toast from "react-hot-toast";
 import { FiInfo, FiMessageSquare } from "react-icons/fi";
@@ -10,10 +10,7 @@ import {
   CommentRecipientRole,
   FieldSource,
   fmt,
-  formatRecipientLabels,
   formatShownValue,
-  getAllowedCommentRecipients,
-  getCommentRecipients,
   isNum,
   TAG_LABELS,
 } from "../data/shpEngine";
@@ -332,7 +329,7 @@ export function ShpInput({
             setFocusedInt(clean);
             setFieldValue(id, parsed);
           }}
-          className={`${baseInputCls} min-w-0 text-right tabular-nums ${cls}`}
+          className={`${baseInputCls} min-w-0 text-left tabular-nums ${cls}`}
         />
       </div>
     );
@@ -352,7 +349,7 @@ export function ShpInput({
             const clean = e.target.value.replace(/\D/g, "");
             setFieldValue(id, clean === "" ? undefined : Number(clean));
           }}
-          className={`${baseInputCls} text-right tabular-nums max-w-[100px]`}
+          className={`${baseInputCls} text-left tabular-nums max-w-[100px]`}
         />
       </div>
     );
@@ -668,244 +665,21 @@ export function PageFooterNav({ pid }: { pid: string }) {
     user,
     visibleSections,
     allPagesMap,
-    portalState,
     canEditSection,
     savePage,
     goToPage,
-    addComment,
-    setResolveCommentTarget,
-    setReopenCommentTarget,
-    setCommentsDrawer,
-    setDictionaryModalOpen,
-    setContactModalOpen,
   } = useOfficialPortal();
 
-  const [commentText, setCommentText] = useState("");
-  const [commentKind, setCommentKind] = useState<"comment" | "question">(
-    "comment",
-  );
   const role = user?.portalView || user?.role;
-  const allowedRecipients = useMemo(
-    () => getAllowedCommentRecipients(role),
-    [role],
-  );
-  const [selectedRecipients, setSelectedRecipients] = useState<
-    CommentRecipientRole[]
-  >(allowedRecipients[0] ? [allowedRecipients[0]] : []);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => {
-    const valid = selectedRecipients.filter((r) =>
-      allowedRecipients.includes(r),
-    );
-    if (valid.length !== selectedRecipients.length) {
-      setSelectedRecipients(
-        valid.length > 0
-          ? valid
-          : allowedRecipients[0]
-            ? [allowedRecipients[0]]
-            : [],
-      );
-    } else if (valid.length === 0 && allowedRecipients[0]) {
-      setSelectedRecipients([allowedRecipients[0]]);
-    }
-  }, [allowedRecipients, selectedRecipients]);
-
   const page = allPagesMap[pid];
   if (!page) return null;
 
   const list = visibleSections.flatMap((s) => s.pages);
   const idx = list.findIndex((p) => p.id === pid);
-  const pageComments = portalState.comments.filter(
-    (c) => c.target === "p:" + pid,
-  );
   const ed = canEditSection(page.sec);
-  const secName =
-    visibleSections.find((s) => s.id === page.sec)?.name || page.sec;
-
-  const handleCommentSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!commentText.trim()) return;
-    addComment(
-      "p:" + pid,
-      page.title,
-      commentText,
-      commentKind,
-      selectedRecipients,
-    );
-    setCommentText("");
-  };
 
   return (
-    <div className="space-y-4">
-      <section className="bg-white rounded-md p-4 sm:p-5 border border-[#D7DFD9]">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <h3 className="text-base font-bold text-[#0B3D17]">
-            Comments on this page
-          </h3>
-          <button
-            type="button"
-            onClick={() => goToPage("comments")}
-            className="text-xs font-bold text-[#017F01] underline underline-offset-2 cursor-pointer"
-          >
-            View all comments ({portalState.comments.length})
-          </button>
-        </div>
-
-        {pageComments.length > 0 ? (
-          <ul className="space-y-2 mb-3">
-            {pageComments.map((c, i) => {
-              const isResolved = c.status === "resolved";
-              return (
-                <li
-                  key={c.id ?? i}
-                  className={`rounded-lg px-3 py-2 text-[15px] ${isResolved
-                    ? "bg-[#F9FBF9] border border-[#D7DFD9]"
-                    : c.kind === "question"
-                      ? "bg-[#FFF3D1]"
-                      : "bg-[#F3F8F2]"
-                    }`}
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="flex-1 min-w-0">
-                      <b>{c.who}</b>
-                      <span
-                        className={`inline-block text-[11px] font-bold rounded-full px-2 py-0.5 ml-1.5 ${isResolved
-                          ? "bg-[#E4F3E5] text-[#155D27]"
-                          : "bg-[#FBE6E3] text-[#C62828]"
-                          }`}
-                      >
-                        {isResolved ? "✓ Resolved" : "Open"}
-                      </span>
-                      {getCommentRecipients(c).map((r) => (
-                        <span
-                          key={r}
-                          className="inline-block text-[11px] font-bold rounded-full px-2 py-0.5 bg-[#EEF6EC] text-[#0B3D17] ml-1.5"
-                        >
-                          To: {COMMENT_RECIPIENT_LABELS[r]}
-                        </span>
-                      ))}
-                      {c.kind === "question" && (
-                        <span className="inline-block text-[11px] font-bold rounded-full px-2 py-0.5 bg-[#FFF3D1] text-[#7a5a06] border border-[#B8860B]/30 ml-1.5">
-                          {formatRecipientLabels(c)
-                            ? `Question to ${formatRecipientLabels(c)}`
-                            : "Question to NGF"}
-                        </span>
-                      )}
-                      : {c.text}
-                      {isResolved && c.resolutionNote && (
-                        <p className="mt-1 text-xs text-[#155D27] bg-[#E4F3E5]/60 rounded px-2 py-1">
-                          <b>Resolution note:</b> {c.resolutionNote}
-                        </p>
-                      )}
-                      <small className="block text-[#55615B] text-xs mt-0.5">
-                        {c.at}
-                        {isResolved && c.resolvedBy
-                          ? ` · Resolved by ${c.resolvedBy}`
-                          : ""}
-                      </small>
-                    </div>
-                    {c.id && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          isResolved
-                            ? setReopenCommentTarget(c)
-                            : setResolveCommentTarget(c)
-                        }
-                        className={`rounded-md px-2.5 py-1 text-xs font-bold cursor-pointer shrink-0 ${isResolved
-                          ? "border border-[#D7DFD9] bg-white text-[#55615B] hover:bg-slate-50"
-                          : "bg-[#017F01] text-white hover:bg-[#016a01]"
-                          }`}
-                      >
-                        {isResolved ? "Reopen" : "Mark Resolved"}
-                      </button>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className="text-sm text-[#55615B] mb-2">No comments yet.</p>
-        )}
-
-        <form onSubmit={handleCommentSubmit}>
-          <textarea
-            ref={textareaRef}
-            rows={2}
-            value={commentText}
-            onChange={(e) => setCommentText(e.target.value)}
-            placeholder={`Add a ${commentKind} to ${selectedRecipients.map((r) => COMMENT_RECIPIENT_LABELS[r]).join(" & ") || "recipient"} on this page`}
-            aria-label="Comment on this page"
-            className="w-full border-[1.5px] border-[#D7DFD9] rounded-lg px-2.5 py-2 text-[15px] resize-y focus:border-[#017F01] focus:outline-none"
-          />
-          <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
-            <CommentRecipientPicker
-              allowedRecipients={allowedRecipients}
-              selectedRecipients={selectedRecipients}
-              onChange={setSelectedRecipients}
-            />
-            <div className="flex items-center gap-2">
-              <select
-                value={commentKind}
-                onChange={(e) =>
-                  setCommentKind(e.target.value as "comment" | "question")
-                }
-                aria-label="Comment type"
-                className="border-[1.5px] border-[#D7DFD9] rounded-lg px-2.5 py-1.5 text-sm bg-white"
-              >
-                <option value="comment">Comment</option>
-                <option value="question">Question</option>
-              </select>
-              <button
-                type="submit"
-                disabled={selectedRecipients.length === 0}
-                className="rounded-[9px] bg-[#017F01] text-white font-bold px-3 py-1.5 text-sm hover:bg-[#016a01] cursor-pointer disabled:opacity-50"
-              >
-                Post
-              </button>
-            </div>
-          </div>
-        </form>
-
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm mt-3 pt-3 border-t border-[#D7DFD9]">
-          <span className="text-[#55615B]">Help:</span>
-          <button
-            type="button"
-            onClick={() => setDictionaryModalOpen(true)}
-            className="text-[#017F01] font-semibold underline underline-offset-3 cursor-pointer"
-          >
-            Data dictionary
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              toast("Walkthrough video will be available in the launch guide.")
-            }
-            className="text-[#017F01] font-semibold underline underline-offset-3 cursor-pointer"
-          >
-            Walkthrough video
-          </button>
-          <button
-            type="button"
-            onClick={() => setContactModalOpen(true)}
-            className="text-[#017F01] font-semibold underline underline-offset-3 cursor-pointer"
-          >
-            Contact NGF
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              setCommentsDrawer({ target: `s:${page.sec}`, label: secName })
-            }
-            className="text-[#017F01] font-semibold underline underline-offset-3 cursor-pointer"
-          >
-            Section comments
-          </button>
-        </div>
-      </section>
-
+    <div className="pt-2">
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         {idx > 0 ? (
           <button

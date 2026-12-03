@@ -2,13 +2,24 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
+import {
+  FiBookOpen,
+  FiHelpCircle,
+  FiMessageSquare,
+  FiPhoneCall,
+  FiSearch,
+  FiVideo,
+  FiX,
+} from "react-icons/fi";
 import { SHP_LGAS, SHP_PARTNERS } from "../data/shpData";
 import {
   COMMENT_RECIPIENT_LABELS,
   CommentRecipientRole,
+  CommentStatus,
   formatRecipientLabels,
   getAllowedCommentRecipients,
   getCommentRecipients,
+  resolveStakeholderGroup,
   TAG_LABELS,
 } from "../data/shpEngine";
 import { useOfficialPortal } from "../context/OfficialPortalContext";
@@ -17,10 +28,13 @@ import { CommentRecipientPicker } from "./ShpFieldHelpers";
 export default function ShpOverlays() {
   const {
     user,
+    activePage,
     sections,
+    visibleSections,
     allPagesMap,
     fields,
     portalState,
+    openCommentsCount,
     setFieldValue,
     addComment,
     toggleCommentStatus,
@@ -54,6 +68,17 @@ export default function ShpOverlays() {
   const [drawerKind, setDrawerKind] = useState<"comment" | "question">(
     "comment",
   );
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [drawerStatusFilter, setDrawerStatusFilter] = useState<
+    "all" | CommentStatus
+  >("all");
+  const [drawerKindFilter, setDrawerKindFilter] = useState<
+    "all" | "comment" | "question"
+  >("all");
+  const [drawerRecipientFilter, setDrawerRecipientFilter] = useState<
+    "all" | "mine" | CommentRecipientRole
+  >("all");
+  const [drawerSearch, setDrawerSearch] = useState("");
   const activeRole = user?.portalView || user?.role;
   const allowedRecipients = useMemo(
     () => getAllowedCommentRecipients(activeRole),
@@ -114,6 +139,7 @@ export default function ShpOverlays() {
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        setHelpOpen(false);
         setCommentsDrawer(null);
         setResolveCommentTarget(null);
         setReopenCommentTarget(null);
@@ -137,16 +163,104 @@ export default function ShpOverlays() {
     setDocPreviewName,
   ]);
 
-  const drawerComments = commentsDrawer
-    ? portalState.comments.filter((c) => c.target === commentsDrawer.target)
-    : [];
+  const activePageMeta = allPagesMap[activePage];
+  const activeSectionName =
+    visibleSections.find((s) => s.id === activePageMeta?.sec)?.name ||
+    activePageMeta?.sec ||
+    "Section";
+
+  const pageOpenCommentsCount = activePageMeta
+    ? portalState.comments.filter(
+        (c) => c.target === `p:${activePage}` && c.status !== "resolved",
+      ).length
+    : 0;
+
+  const myGroup = useMemo(
+    () => resolveStakeholderGroup(activeRole),
+    [activeRole],
+  );
+
+  const isAllDrawerMode = commentsDrawer?.target === "__all__";
+  const drawerComments = useMemo(() => {
+    if (!commentsDrawer) return [];
+    return isAllDrawerMode
+      ? portalState.comments
+      : portalState.comments.filter((c) => c.target === commentsDrawer.target);
+  }, [commentsDrawer, isAllDrawerMode, portalState.comments]);
+
+  const filteredDrawerComments = useMemo(() => {
+    const q = drawerSearch.trim().toLowerCase();
+    return drawerComments.filter((c) => {
+      if (drawerStatusFilter !== "all" && c.status !== drawerStatusFilter) {
+        return false;
+      }
+      if (drawerKindFilter !== "all" && c.kind !== drawerKindFilter) {
+        return false;
+      }
+      const recipients = getCommentRecipients(c);
+      if (drawerRecipientFilter === "mine") {
+        if (!myGroup || !recipients.includes(myGroup)) return false;
+      } else if (drawerRecipientFilter !== "all") {
+        if (!recipients.includes(drawerRecipientFilter)) return false;
+      }
+      if (!q) return true;
+      return (
+        c.text.toLowerCase().includes(q) ||
+        c.label.toLowerCase().includes(q) ||
+        c.who.toLowerCase().includes(q) ||
+        (c.resolutionNote || "").toLowerCase().includes(q) ||
+        formatRecipientLabels(c).toLowerCase().includes(q)
+      );
+    });
+  }, [
+    drawerComments,
+    drawerStatusFilter,
+    drawerKindFilter,
+    drawerRecipientFilter,
+    drawerSearch,
+    myGroup,
+  ]);
+
+  const hasDrawerFilters =
+    drawerStatusFilter !== "all" ||
+    drawerKindFilter !== "all" ||
+    drawerRecipientFilter !== "all" ||
+    drawerSearch.trim() !== "";
+
+  const resetDrawerFilters = () => {
+    setDrawerStatusFilter("all");
+    setDrawerKindFilter("all");
+    setDrawerRecipientFilter("all");
+    setDrawerSearch("");
+  };
   const drawerKindLabel = commentsDrawer
-    ? commentsDrawer.target[0] === "f"
-      ? "Field"
-      : commentsDrawer.target[0] === "p"
-        ? "Page"
-        : "Section"
+    ? isAllDrawerMode
+      ? "All"
+      : commentsDrawer.target[0] === "f"
+        ? "Field"
+        : commentsDrawer.target[0] === "p"
+          ? "Page"
+          : "Section"
     : "";
+
+  const toggleOfficeCommentsPane = () => {
+    if (commentsDrawer) {
+      setCommentsDrawer(null);
+      return;
+    }
+    setHelpOpen(false);
+    if (activePageMeta) {
+      setCommentsDrawer({
+        target: `p:${activePage}`,
+        label: activePageMeta.title,
+      });
+    } else {
+      setCommentsDrawer({
+        target: "__all__",
+        label: "All comments & questions",
+      });
+    }
+  };
 
   const handleCopyDictCsv = () => {
     const rows = Object.values(fields);
@@ -182,6 +296,169 @@ export default function ShpOverlays() {
         ))}
       </datalist>
 
+      {/* Microsoft Office-style Right-Side Comments Edge Icon */}
+      <button
+        type="button"
+        onClick={toggleOfficeCommentsPane}
+        aria-label={commentsDrawer ? "Close comments panel" : "Open comments panel"}
+        aria-expanded={Boolean(commentsDrawer)}
+        title={commentsDrawer ? "Close comments" : "Comments"}
+        className={`fixed top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-1 rounded-l-xl border border-r-0 px-2.5 py-3 shadow-lg transition-all cursor-pointer ${
+          commentsDrawer
+            ? "right-[min(100vw,420px)] bg-[#0B3D17] text-white border-[#0B3D17]"
+            : "right-0 bg-white text-[#0B3D17] border-[#D7DFD9] hover:bg-[#EEF6EC]"
+        }`}
+      >
+        <div className="relative">
+          <FiMessageSquare size={18} />
+          {(pageOpenCommentsCount > 0 || openCommentsCount > 0) && (
+            <span className="absolute -top-2 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#C62828] text-white text-[10px] font-bold grid place-items-center">
+              {activePageMeta ? pageOpenCommentsCount || openCommentsCount : openCommentsCount}
+            </span>
+          )}
+        </div>
+        <span className="text-[11px] font-bold tracking-tight">
+          {commentsDrawer ? "Close" : "Comments"}
+        </span>
+      </button>
+
+      {/* Floating Help Popover Menu & Floating Help Icon */}
+      {helpOpen && (
+        <div
+          role="dialog"
+          aria-label="Help & Guides"
+          className="fixed bottom-20 right-5 z-30 w-80 max-w-[calc(100vw-2.5rem)] rounded-2xl border border-[#D7DFD9] bg-white p-4 shadow-2xl"
+        >
+          <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[#D7DFD9]">
+            <div className="flex items-center gap-2">
+              <FiHelpCircle className="text-[#017F01]" size={18} />
+              <h3 className="text-sm font-bold text-[#0B3D17]">
+                Help &amp; Guides
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => setHelpOpen(false)}
+              aria-label="Close help"
+              className="w-7 h-7 rounded-full bg-[#EEF6EC] text-[#0B3D17] grid place-items-center hover:bg-[#dcecd9] cursor-pointer"
+            >
+              <FiX size={15} />
+            </button>
+          </div>
+
+          <ul className="space-y-1.5 text-sm">
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  setHelpOpen(false);
+                  setDictionaryModalOpen(true);
+                }}
+                className="w-full flex items-start gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-[#F3F8F2] transition cursor-pointer"
+              >
+                <FiBookOpen className="text-[#017F01] mt-0.5 shrink-0" size={16} />
+                <div>
+                  <div className="font-bold text-[#0B3D17]">Data dictionary</div>
+                  <div className="text-xs text-[#55615B]">
+                    Definitions, formulas &amp; validation rules
+                  </div>
+                </div>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  setHelpOpen(false);
+                  toast("Walkthrough video will be available in the launch guide.");
+                }}
+                className="w-full flex items-start gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-[#F3F8F2] transition cursor-pointer"
+              >
+                <FiVideo className="text-[#017F01] mt-0.5 shrink-0" size={16} />
+                <div>
+                  <div className="font-bold text-[#0B3D17]">Walkthrough video</div>
+                  <div className="text-xs text-[#55615B]">
+                    Step-by-step portal guide
+                  </div>
+                </div>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  setHelpOpen(false);
+                  setContactModalOpen(true);
+                }}
+                className="w-full flex items-start gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-[#F3F8F2] transition cursor-pointer"
+              >
+                <FiPhoneCall className="text-[#017F01] mt-0.5 shrink-0" size={16} />
+                <div>
+                  <div className="font-bold text-[#0B3D17]">Contact NGF</div>
+                  <div className="text-xs text-[#55615B]">
+                    Reach the NGF Health Team support desk
+                  </div>
+                </div>
+              </button>
+            </li>
+            {activePageMeta && (
+              <li>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHelpOpen(false);
+                    setCommentsDrawer({
+                      target: `s:${activePageMeta.sec}`,
+                      label: activeSectionName,
+                    });
+                  }}
+                  className="w-full flex items-start gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-[#F3F8F2] transition cursor-pointer"
+                >
+                  <FiMessageSquare className="text-[#017F01] mt-0.5 shrink-0" size={16} />
+                  <div>
+                    <div className="font-bold text-[#0B3D17]">Section comments</div>
+                    <div className="text-xs text-[#55615B]">
+                      Open comments for {activeSectionName}
+                    </div>
+                  </div>
+                </button>
+              </li>
+            )}
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  setHelpOpen(false);
+                  goToPage("comments");
+                }}
+                className="w-full flex items-start gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-[#F3F8F2] transition cursor-pointer"
+              >
+                <FiMessageSquare className="text-[#B8860B] mt-0.5 shrink-0" size={16} />
+                <div>
+                  <div className="font-bold text-[#0B3D17]">
+                    All comments &amp; resolutions ({openCommentsCount} open)
+                  </div>
+                  <div className="text-xs text-[#55615B]">
+                    View and resolve state-wide threads
+                  </div>
+                </div>
+              </button>
+            </li>
+          </ul>
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={() => setHelpOpen((prev) => !prev)}
+        aria-expanded={helpOpen}
+        aria-label={helpOpen ? "Close help" : "Help"}
+        className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 rounded-full bg-[#0B3D17] hover:bg-[#017F01] text-white font-bold px-4 py-2.5 text-sm shadow-xl transition cursor-pointer"
+      >
+        {helpOpen ? <FiX size={17} /> : <FiHelpCircle size={17} />}
+        <span>{helpOpen ? "Close" : "Help"}</span>
+      </button>
+
       {/* Slide-over Comments Drawer */}
       <aside
         aria-label="Comments"
@@ -210,7 +487,60 @@ export default function ShpOverlays() {
               </button>
             </div>
 
-            <div className="flex items-center justify-between mb-3">
+            {activePageMeta && commentsDrawer.target[0] !== "f" && (
+              <div className="flex flex-wrap items-center gap-1.5 mb-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCommentsDrawer({
+                      target: `p:${activePage}`,
+                      label: activePageMeta.title,
+                    })
+                  }
+                  className={`rounded-full px-2.5 py-1 text-xs font-bold cursor-pointer ${
+                    commentsDrawer.target === `p:${activePage}`
+                      ? "bg-[#017F01] text-white"
+                      : "bg-[#EEF6EC] text-[#0B3D17]"
+                  }`}
+                >
+                  This page
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCommentsDrawer({
+                      target: `s:${activePageMeta.sec}`,
+                      label: activeSectionName,
+                    })
+                  }
+                  className={`rounded-full px-2.5 py-1 text-xs font-bold cursor-pointer ${
+                    commentsDrawer.target === `s:${activePageMeta.sec}`
+                      ? "bg-[#017F01] text-white"
+                      : "bg-[#EEF6EC] text-[#0B3D17]"
+                  }`}
+                >
+                  Section
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCommentsDrawer({
+                      target: "__all__",
+                      label: "All comments & questions",
+                    })
+                  }
+                  className={`rounded-full px-2.5 py-1 text-xs font-bold cursor-pointer ${
+                    isAllDrawerMode
+                      ? "bg-[#017F01] text-white"
+                      : "bg-[#EEF6EC] text-[#0B3D17]"
+                  }`}
+                >
+                  All ({portalState.comments.length})
+                </button>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between mb-2.5">
               <button
                 type="button"
                 onClick={() => {
@@ -221,11 +551,98 @@ export default function ShpOverlays() {
               >
                 View all comments ({portalState.comments.length}) →
               </button>
+              {hasDrawerFilters && (
+                <button
+                  type="button"
+                  onClick={resetDrawerFilters}
+                  className="text-xs font-bold text-[#C62828] underline cursor-pointer"
+                >
+                  Clear filters
+                </button>
+              )}
+            </div>
+
+            {/* Filters inside Slide-over Comments Panel */}
+            <div className="rounded-xl bg-[#F3F8F2] border border-[#D7DFD9] p-2.5 mb-3 space-y-2">
+              <div className="relative">
+                <FiSearch
+                  size={14}
+                  className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#55615B]"
+                />
+                <input
+                  type="text"
+                  value={drawerSearch}
+                  onChange={(e) => setDrawerSearch(e.target.value)}
+                  placeholder="Search text, author, field..."
+                  aria-label="Search comments"
+                  className="w-full pl-8 pr-2.5 py-1.5 text-xs border border-[#D7DFD9] rounded-lg bg-white focus:border-[#017F01] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(["all", "open", "resolved"] as const).map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setDrawerStatusFilter(st)}
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize cursor-pointer ${
+                      drawerStatusFilter === st
+                        ? "bg-[#0B3D17] text-white"
+                        : "bg-white text-[#55615B] border border-[#D7DFD9]"
+                    }`}
+                  >
+                    {st === "all"
+                      ? `All (${drawerComments.length})`
+                      : st === "open"
+                        ? `Open (${drawerComments.filter((c) => c.status !== "resolved").length})`
+                        : `Resolved (${drawerComments.filter((c) => c.status === "resolved").length})`}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-2 gap-1.5">
+                <select
+                  value={drawerKindFilter}
+                  onChange={(e) =>
+                    setDrawerKindFilter(
+                      e.target.value as "all" | "comment" | "question",
+                    )
+                  }
+                  aria-label="Filter by type"
+                  className="border border-[#D7DFD9] rounded-lg px-2 py-1 text-xs bg-white focus:border-[#017F01] focus:outline-none"
+                >
+                  <option value="all">All types</option>
+                  <option value="comment">Comments only</option>
+                  <option value="question">Questions only</option>
+                </select>
+                <select
+                  value={drawerRecipientFilter}
+                  onChange={(e) =>
+                    setDrawerRecipientFilter(
+                      e.target.value as "all" | "mine" | CommentRecipientRole,
+                    )
+                  }
+                  aria-label="Filter by recipient"
+                  className="border border-[#D7DFD9] rounded-lg px-2 py-1 text-xs bg-white focus:border-[#017F01] focus:outline-none"
+                >
+                  <option value="all">All recipients</option>
+                  {myGroup && <option value="mine">Sent to me</option>}
+                  {(
+                    Object.keys(
+                      COMMENT_RECIPIENT_LABELS,
+                    ) as CommentRecipientRole[]
+                  ).map((r) => (
+                    <option key={r} value={r}>
+                      To: {COMMENT_RECIPIENT_LABELS[r]}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             <ul className="space-y-2 mb-4">
-              {drawerComments.length > 0 ? (
-                drawerComments.map((c, i) => {
+              {filteredDrawerComments.length > 0 ? (
+                filteredDrawerComments.map((c, i) => {
                   const isResolved = c.status === "resolved";
                   return (
                     <li
@@ -303,62 +720,65 @@ export default function ShpOverlays() {
                 })
               ) : (
                 <li className="rounded-lg bg-[#F3F8F2] px-3 py-2 text-sm text-[#55615B]">
-                  No comments yet. Anyone on the form can comment, including on
-                  pre-filled figures.
+                  {hasDrawerFilters
+                    ? "No comments match the current filter."
+                    : "No comments yet. Anyone on the form can comment, including on pre-filled figures."}
                 </li>
               )}
             </ul>
 
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!drawerText.trim() || drawerRecipients.length === 0) return;
-                addComment(
-                  commentsDrawer.target,
-                  commentsDrawer.label,
-                  drawerText,
-                  drawerKind,
-                  drawerRecipients,
-                );
-                setDrawerText("");
-              }}
-            >
-              <textarea
-                rows={3}
-                value={drawerText}
-                onChange={(e) => setDrawerText(e.target.value)}
-                placeholder={`Write a ${drawerKind} to ${drawerRecipients.map((r) => COMMENT_RECIPIENT_LABELS[r]).join(" & ") || "recipient"}`}
-                aria-label="Comment"
-                className="w-full border-[1.5px] border-[#D7DFD9] rounded-lg px-2.5 py-2 text-base resize-y focus:border-[#017F01] focus:outline-none"
-              />
-              <div className="mt-2 space-y-2">
-                <CommentRecipientPicker
-                  allowedRecipients={allowedRecipients}
-                  selectedRecipients={drawerRecipients}
-                  onChange={setDrawerRecipients}
+            {!isAllDrawerMode && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!drawerText.trim() || drawerRecipients.length === 0) return;
+                  addComment(
+                    commentsDrawer.target,
+                    commentsDrawer.label,
+                    drawerText,
+                    drawerKind,
+                    drawerRecipients,
+                  );
+                  setDrawerText("");
+                }}
+              >
+                <textarea
+                  rows={3}
+                  value={drawerText}
+                  onChange={(e) => setDrawerText(e.target.value)}
+                  placeholder={`Write a ${drawerKind} to ${drawerRecipients.map((r) => COMMENT_RECIPIENT_LABELS[r]).join(" & ") || "recipient"}`}
+                  aria-label="Comment"
+                  className="w-full border-[1.5px] border-[#D7DFD9] rounded-lg px-2.5 py-2 text-base resize-y focus:border-[#017F01] focus:outline-none"
                 />
-                <div className="flex items-center justify-end gap-2">
-                  <select
-                    value={drawerKind}
-                    onChange={(e) =>
-                      setDrawerKind(e.target.value as "comment" | "question")
-                    }
-                    aria-label="Comment type"
-                    className="border-[1.5px] border-[#D7DFD9] rounded-lg px-2 py-1.5 text-sm bg-white"
-                  >
-                    <option value="comment">Comment</option>
-                    <option value="question">Question</option>
-                  </select>
-                  <button
-                    type="submit"
-                    disabled={drawerRecipients.length === 0}
-                    className="rounded-[9px] bg-[#017F01] text-white font-bold px-3 py-1.5 text-sm hover:bg-[#016a01] cursor-pointer disabled:opacity-50"
-                  >
-                    Post
-                  </button>
+                <div className="mt-2 space-y-2">
+                  <CommentRecipientPicker
+                    allowedRecipients={allowedRecipients}
+                    selectedRecipients={drawerRecipients}
+                    onChange={setDrawerRecipients}
+                  />
+                  <div className="flex items-center justify-end gap-2">
+                    <select
+                      value={drawerKind}
+                      onChange={(e) =>
+                        setDrawerKind(e.target.value as "comment" | "question")
+                      }
+                      aria-label="Comment type"
+                      className="border-[1.5px] border-[#D7DFD9] rounded-lg px-2 py-1.5 text-sm bg-white"
+                    >
+                      <option value="comment">Comment</option>
+                      <option value="question">Question</option>
+                    </select>
+                    <button
+                      type="submit"
+                      disabled={drawerRecipients.length === 0}
+                      className="rounded-[9px] bg-[#017F01] text-white font-bold px-3 py-1.5 text-sm hover:bg-[#016a01] cursor-pointer disabled:opacity-50"
+                    >
+                      Post
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </form>
+              </form>
+            )}
           </>
         )}
       </aside>

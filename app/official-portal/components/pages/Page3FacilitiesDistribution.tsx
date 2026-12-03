@@ -35,7 +35,7 @@ export default function Page3FacilitiesDistribution({
       guide="Enter facilities by level of care and ownership. Row and column totals and facilities per 10,000 population (truncated to a whole number) are calculated."
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
-        <StatTile id="fac_tot" icon={<FiHome size={19} />} preview={preview} />
+        <StatTile id="fac_tot" icon={<FiHome size={19} />} preview={true} />
         <StatTile id="fac_10k" icon={<FiHome size={19} />} preview={true} />
       </div>
 
