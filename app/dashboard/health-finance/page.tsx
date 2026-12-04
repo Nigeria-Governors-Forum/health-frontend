@@ -123,17 +123,15 @@ const HealthFinance = () => {
             className="p-4"
           />
 
-          <div className="ngf-glass-panel p-4 rounded-3xl">
-            <LgaPerCapitaBarChart
-              title="Health Expenditure Per Capita Breakdown"
-              data={data}
-              currencySymbol="₦"
-              showValueSuffix=""
-              className="w-full"
-              autoScale={true}
-              totalCount={data?.length}
-            />
-          </div>
+          <LgaPerCapitaBarChart
+            title="Health Expenditure Per Capita Breakdown"
+            data={data}
+            currencySymbol="₦"
+            showValueSuffix=""
+            className="w-full"
+            autoScale={true}
+            totalCount={data?.length}
+          />
         </div>
         <div className="flex justify-center pt-4">
           <button

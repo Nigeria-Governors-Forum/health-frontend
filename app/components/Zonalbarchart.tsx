@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import {
     BarChart,
     Bar,
     XAxis,
     YAxis,
+    CartesianGrid,
     Tooltip,
     ResponsiveContainer,
     Cell,
@@ -56,20 +57,30 @@ export interface ZonalBarChartProps {
 
 function CustomTooltip({ active, payload, label }: any) {
     if (!active || !payload?.length) return null;
+    const total = payload.reduce((acc: number, item: any) => acc + (Number(item?.value) || 0), 0);
     return (
-        <div className="rounded-lg border border-gray-100 bg-white px-3 py-2 shadow-md text-xs">
-            <p className="mb-1 font-semibold text-gray-700">{label}</p>
-            {[...payload].reverse().map((p: any) => (
-                <div key={p.dataKey} className="flex items-center gap-1.5">
-                    <span
-                        className="h-2 w-2 rounded-full shrink-0"
-                        style={{ backgroundColor: p.fill }}
-                    />
-                    <span className="text-gray-600">
-                        {p.name}: <strong>{p.value}</strong>
-                    </span>
-                </div>
-            ))}
+        <div className="rounded-2xl border border-white/15 bg-[#0B3D17]/95 backdrop-blur-md px-3.5 py-2.5 shadow-xl text-xs text-white min-w-[160px]">
+            <p className="mb-1.5 font-bold text-[#F6DE9C] border-b border-white/10 pb-1">{label}</p>
+            <div className="space-y-1">
+                {[...payload].reverse().map((p: any) => (
+                    <div key={p.dataKey} className="flex items-center justify-between gap-3">
+                        <span className="flex items-center gap-1.5 text-emerald-100">
+                            <span
+                                className="h-2 w-2 rounded-full shrink-0"
+                                style={{ backgroundColor: p.fill?.startsWith("url") ? "#34D399" : p.fill }}
+                            />
+                            {p.name}:
+                        </span>
+                        <strong className="tabular-nums text-white">{p.value}</strong>
+                    </div>
+                ))}
+                {payload.length > 1 && (
+                    <div className="flex items-center justify-between gap-3 pt-1 mt-1 border-t border-white/10 text-emerald-200">
+                        <span>Total:</span>
+                        <strong className="tabular-nums text-white">{total}</strong>
+                    </div>
+                )}
+            </div>
         </div>
     );
 }
@@ -124,49 +135,68 @@ export default function ZonalBarChart({
     title,
     data,
     variant = "simple",
-    simpleColor = "#2563EB",
+    simpleColor = "#0B5D1E",
     series = [],
     showLegend = true,
     showLabels,
-    height = 320,
+    height = 340,
     className = "",
-    radius = [6, 6, 0, 0],
+    radius = [10, 10, 0, 0],
 }: ZonalBarChartProps) {
     const [hoveredLabel, setHoveredLabel] = useState<string | null>(null);
+    const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+    const simpleGradId = `zbc-grad-${uid}`;
 
     const isStacked = variant === "stacked";
     const displayLabels = showLabels ?? isStacked;
 
     return (
-        <div className={`ngf-glass-panel w-full rounded-3xl p-5 ${className}`}>
+        <div className={`ngf-glass-panel w-full rounded-3xl p-5 sm:p-6 ${className}`}>
             {title && (
-                <p className="mb-3 text-sm font-bold text-[#0B3D17] p-2">{title}</p>
+                <p className="mb-4 pb-3 border-b border-emerald-950/10 text-base sm:text-lg font-bold text-[#0B3D17]">
+                    {title}
+                </p>
             )}
 
             <ResponsiveContainer width="100%" height={height}>
                 <BarChart
                     data={data}
-                    margin={{ top: 20, right: 8, left: -24, bottom: 0 }}
-                    barCategoryGap="30%"
+                    margin={{ top: 28, right: 16, left: 8, bottom: 12 }}
+                    barCategoryGap="24%"
                     onMouseLeave={() => setHoveredLabel(null)}
                 >
+                    <defs>
+                        <linearGradient id={simpleGradId} x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor={simpleColor} stopOpacity={1} />
+                            <stop offset="100%" stopColor={simpleColor} stopOpacity={0.72} />
+                        </linearGradient>
+                    </defs>
+                    <CartesianGrid vertical={false} strokeDasharray="4 4" stroke="rgba(11, 61, 23, 0.08)" />
                     <XAxis
                         dataKey="label"
-                        axisLine={false}
+                        interval={0}
+                        angle={-16}
+                        textAnchor="end"
+                        height={50}
+                        axisLine={{ stroke: "rgba(11, 61, 23, 0.12)" }}
                         tickLine={false}
-                        tick={{ fontSize: 11, fill: "#6B7280" }}
+                        tick={{ fontSize: 11, fontWeight: 600, fill: "#354E3C" }}
                         dy={6}
                     />
-                    <YAxis hide />
+                    <YAxis
+                        hide
+                        domain={[0, (max: number) => Math.ceil((max || 10) * 1.15)]}
+                    />
                     <Tooltip
                         content={<CustomTooltip />}
-                        cursor={{ fill: "transparent" }}
+                        cursor={{ fill: "rgba(16, 185, 129, 0.08)", radius: 8 }}
                     />
 
                     {/* ── Simple mode ── */}
                     {!isStacked && (
                         <Bar
                             dataKey="value"
+                            name={title || "Value"}
                             radius={radius}
                             maxBarSize={48}
                             onMouseEnter={(_: any, __: number, e: any) => {
@@ -177,7 +207,7 @@ export default function ZonalBarChart({
                             {data.map((d) => (
                                 <Cell
                                     key={d.label}
-                                    fill={simpleColor}
+                                    fill={`url(#${simpleGradId})`}
                                     opacity={
                                         hoveredLabel && hoveredLabel !== d.label ? 0.45 : 1
                                     }
@@ -193,7 +223,7 @@ export default function ZonalBarChart({
                                     const num = Number(val);
                                     return isNaN(num) ? String(val || "") : num.toLocaleString();
                                 }}
-                                style={{ fill: "#374151", fontWeight: 600, fontSize: 11 }}
+                                style={{ fill: "#0B3D17", fontWeight: 700, fontSize: 11 }}
                             />
                         </Bar>
                     )}

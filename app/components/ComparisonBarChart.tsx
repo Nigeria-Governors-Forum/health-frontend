@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useId } from "react";
 import {
   BarChart,
   Bar,
@@ -70,16 +70,32 @@ const CustomTooltip: React.FC<any> = ({
 
   return (
     <div
-      className="rounded-lg bg-white px-4 py-3 text-xs shadow-md"
-      style={{ border: "1.5px dashed #16a34a", minWidth: 200 }}
+      className="rounded-2xl bg-[#0B3D17]/95 backdrop-blur-md px-4 py-3 text-xs text-white shadow-xl border border-white/15"
+      style={{ minWidth: 210 }}
     >
-      <p className="mb-1.5 text-sm font-bold text-gray-800">{label}</p>
-      <p style={{ color: budgetColor }} className="font-medium">
-        Budgeted: {formatFull(budgeted, currencySymbol)}
+      <p className="mb-2 text-sm font-bold text-[#F6DE9C] border-b border-white/10 pb-1">
+        {label}
       </p>
-      <p style={{ color: actualColor }} className="font-medium">
-        Actual: {formatFull(actual, currencySymbol)}
-      </p>
+      <div className="space-y-1">
+        <p className="flex items-center justify-between gap-4 font-medium text-emerald-100">
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: budgetColor }} />
+            Budgeted:
+          </span>
+          <span className="font-bold text-white tabular-nums">
+            {formatFull(budgeted, currencySymbol)}
+          </span>
+        </p>
+        <p className="flex items-center justify-between gap-4 font-medium text-emerald-100">
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: actualColor }} />
+            Actual:
+          </span>
+          <span className="font-bold text-white tabular-nums">
+            {formatFull(actual, currencySymbol)}
+          </span>
+        </p>
+      </div>
     </div>
   );
 };
@@ -92,9 +108,8 @@ const CustomCursor: React.FC<any> = ({ x, y, width, height }) => (
     y={y}
     width={width + 16}
     height={height}
-    rx={8}
-    fill="#EEF2FF"
-    opacity={0.6}
+    rx={10}
+    fill="rgba(16, 185, 129, 0.08)"
   />
 );
 
@@ -109,6 +124,10 @@ const ComparisonBarChart: React.FC<ComparisonBarChartProps> = ({
   actualColor = "#9011CA",   // purple — matches screenshot
   budgetColor = "#20E62E",   // blue   — matches screenshot
 }) => {
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const budgetGradId = `budget-grad-${uid}`;
+  const actualGradId = `actual-grad-${uid}`;
+
   const safeData = data.map((d) => ({
     ...d,
     actual: Number(d.actual ?? 0),
@@ -147,25 +166,36 @@ const ComparisonBarChart: React.FC<ComparisonBarChartProps> = ({
       </div>
 
       {/* ── Chart ── */}
-      <div className="w-full" style={{ height: 280 }}>
+      <div className="w-full" style={{ height: 300 }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={safeData}
-            margin={{ top: 20, right: 8, left: 0, bottom: 4 }}
-            barGap={4}
-            barCategoryGap="35%"
+            margin={{ top: 28, right: 12, left: 0, bottom: 8 }}
+            barGap={6}
+            barCategoryGap="30%"
           >
+            <defs>
+              <linearGradient id={budgetGradId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={budgetColor} stopOpacity={1} />
+                <stop offset="100%" stopColor={budgetColor} stopOpacity={0.72} />
+              </linearGradient>
+              <linearGradient id={actualGradId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={actualColor} stopOpacity={1} />
+                <stop offset="100%" stopColor={actualColor} stopOpacity={0.72} />
+              </linearGradient>
+            </defs>
+
             <CartesianGrid
               vertical={false}
-              stroke="#E5E7EB"
+              stroke="rgba(11, 61, 23, 0.08)"
               strokeDasharray="4 4"
             />
 
             <XAxis
               dataKey="name"
-              axisLine={false}
+              axisLine={{ stroke: "rgba(11, 61, 23, 0.12)" }}
               tickLine={false}
-              tick={{ fontSize: 12, fill: "#6B7280", fontWeight: 500 }}
+              tick={{ fontSize: 12, fill: "#354E3C", fontWeight: 600 }}
               dy={8}
             />
 
@@ -173,8 +203,8 @@ const ComparisonBarChart: React.FC<ComparisonBarChartProps> = ({
               tickFormatter={(v) => formatShort(Number(v))}
               axisLine={false}
               tickLine={false}
-              tick={{ fontSize: 12, fill: "#6B7280" }}
-              width={48}
+              tick={{ fontSize: 11, fill: "#55615B", fontWeight: 500 }}
+              width={50}
             />
 
             <Tooltip
@@ -189,13 +219,16 @@ const ComparisonBarChart: React.FC<ComparisonBarChartProps> = ({
               cursor={<CustomCursor />}
             />
 
-            {/* Budgeted — blue */}
-            <Bar dataKey="budgeted"
+            {/* Budgeted */}
+            <Bar
+              dataKey="budgeted"
               name="Budgeted"
-
-              fill={budgetColor} radius={[10, 10, 10, 10]} maxBarSize={28}>
+              fill={`url(#${budgetGradId})`}
+              radius={[8, 8, 0, 0]}
+              maxBarSize={32}
+            >
               {safeData.map((_, i) => (
-                <Cell key={i} fill={budgetColor} />
+                <Cell key={i} fill={`url(#${budgetGradId})`} />
               ))}
               <LabelList
                 dataKey="budgeted"
@@ -205,14 +238,20 @@ const ComparisonBarChart: React.FC<ComparisonBarChartProps> = ({
                   if (num === 0) return "";
                   return `${currencySymbol}${formatShort(num)}`;
                 }}
-                style={{ fill: "#374151", fontWeight: 600, fontSize: 11 }}
+                style={{ fill: "#0B3D17", fontWeight: 700, fontSize: 11 }}
               />
             </Bar>
 
-            {/* Actual — purple */}
-            <Bar dataKey="actual" name="Actual" fill={actualColor} radius={[10, 10, 10, 10]} maxBarSize={28}>
+            {/* Actual */}
+            <Bar
+              dataKey="actual"
+              name="Actual"
+              fill={`url(#${actualGradId})`}
+              radius={[8, 8, 0, 0]}
+              maxBarSize={32}
+            >
               {safeData.map((_, i) => (
-                <Cell key={i} fill={actualColor} />
+                <Cell key={i} fill={`url(#${actualGradId})`} />
               ))}
               <LabelList
                 dataKey="actual"
@@ -222,7 +261,7 @@ const ComparisonBarChart: React.FC<ComparisonBarChartProps> = ({
                   if (num === 0) return "";
                   return `${currencySymbol}${formatShort(num)}`;
                 }}
-                style={{ fill: "#374151", fontWeight: 600, fontSize: 11 }}
+                style={{ fill: "#0B3D17", fontWeight: 700, fontSize: 11 }}
               />
             </Bar>
           </BarChart>

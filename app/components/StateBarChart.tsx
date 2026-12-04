@@ -104,10 +104,14 @@ const StateBarChart: React.FC<StateBarChartProps> = ({
     });
   }, [data]);
 
+  const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const totalGradId = `sbc-total-${uid}`;
+  const capitaGradId = `sbc-capita-${uid}`;
+
   return (
     <div className={`flex flex-col ${className || ""}`}>
       {title && (
-        <div className="mb-2 text-base font-bold text-green-800 text-center">
+        <div className="mb-3 pb-2 border-b border-emerald-950/10 text-lg font-bold text-[#0B3D17] text-center">
           {title}
         </div>
       )}
@@ -115,40 +119,61 @@ const StateBarChart: React.FC<StateBarChartProps> = ({
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={processedData}
-            margin={{ top: 20, right: 20, left: 20, bottom: 40 }}
+            margin={{ top: 28, right: 20, left: 20, bottom: 20 }}
+            barCategoryGap="24%"
           >
+            <defs>
+              <linearGradient id={totalGradId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#0B5D1E" stopOpacity={1} />
+                <stop offset="100%" stopColor="#34D399" stopOpacity={0.85} />
+              </linearGradient>
+              <linearGradient id={capitaGradId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#7C3AED" stopOpacity={1} />
+                <stop offset="100%" stopColor="#C084FC" stopOpacity={0.85} />
+              </linearGradient>
+            </defs>
+
             <XAxis
               dataKey="state"
-              tick={{ fontSize: 13, fontWeight: 600 }}
+              tick={{ fontSize: 11, fontWeight: 600, fill: "#354E3C" }}
               interval={0}
+              angle={-18}
+              textAnchor="end"
+              height={54}
+              axisLine={{ stroke: "rgba(11, 61, 23, 0.12)" }}
+              tickLine={false}
             />
             <YAxis
               yAxisId="left"
               orientation="left"
               hide
+              domain={[0, (max: number) => Math.ceil((max || 10) * 1.15)]}
             />
             <YAxis
               yAxisId="right"
               orientation="right"
               hide
+              domain={[0, (max: number) => Math.ceil((max || 10) * 1.15)]}
             />
             <Tooltip
               content={(props) => <TooltipContent {...props} />}
+              cursor={{ fill: "rgba(16, 185, 129, 0.08)", radius: 8 }}
             />
             <Legend
               verticalAlign="bottom"
-              height={36}
+              height={32}
               iconType="circle"
               iconSize={8}
-              wrapperStyle={{ fontSize: "12px", fontWeight: 600 }}
+              wrapperStyle={{ fontSize: "12px", fontWeight: 600, color: "#0B3D17" }}
             />
             {selectedMetric === "total" ? (
               <Bar
                 yAxisId="left"
                 dataKey="totalValue"
                 name="Total Facilities"
-                fill="#155DFC"
-                radius={[30, 30, 30, 30]}
+                fill={`url(#${totalGradId})`}
+                radius={[10, 10, 0, 0]}
+                maxBarSize={48}
               >
                 <LabelList
                   dataKey="totalValue"
@@ -157,7 +182,7 @@ const StateBarChart: React.FC<StateBarChartProps> = ({
                     const num = Number(val ?? 0);
                     return Number.isNaN(num) ? String(val ?? "") : num.toLocaleString();
                   }}
-                  style={{ fill: "#374151", fontWeight: 600, fontSize: 11 }}
+                  style={{ fill: "#0B3D17", fontWeight: 700, fontSize: 11 }}
                 />
               </Bar>
             ) : (
@@ -165,8 +190,9 @@ const StateBarChart: React.FC<StateBarChartProps> = ({
                 yAxisId="right"
                 dataKey="perCapitaValue"
                 name="Per Capita (per 10k Pop)"
-                fill="#9011CA"
-                radius={[30, 30, 30, 30]}
+                fill={`url(#${capitaGradId})`}
+                radius={[10, 10, 0, 0]}
+                maxBarSize={48}
               >
                 <LabelList
                   dataKey="perCapitaValue"
@@ -175,7 +201,7 @@ const StateBarChart: React.FC<StateBarChartProps> = ({
                     const num = Number(val ?? 0);
                     return Number.isNaN(num) ? String(val ?? "") : num.toFixed(2);
                   }}
-                  style={{ fill: "#374151", fontWeight: 600, fontSize: 11 }}
+                  style={{ fill: "#4C1D95", fontWeight: 700, fontSize: 11 }}
                 />
               </Bar>
             )}

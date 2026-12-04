@@ -1,11 +1,12 @@
 "use client";
 
-import React from "react";
+import React, { useId } from "react";
 import {
   BarChart,
   Bar,
   XAxis,
   YAxis,
+  CartesianGrid,
   Tooltip,
   ResponsiveContainer,
   LabelList,
@@ -29,18 +30,18 @@ interface StateBarChartProps {
 }
 
 const blueShades = [
-  "#bfdbfe", // blue-200
-  "#93c5fd", // blue-300
-  "#60a5fa", // blue-400
-  "#3b82f6", // blue-500
-  "#2563eb", // blue-600
-  "#1d4ed8", // blue-700
+  "#93C5FD",
+  "#60A5FA",
+  "#3B82F6",
+  "#2563EB",
+  "#1D4ED8",
+  "#0B5D1E",
 ];
 
 const formatCurrency = (value: number, symbol = "") =>
   symbol
     ? symbol + value.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ",")
-    : value.toFixed(1); // fallback for percentages etc.
+    : value.toFixed(1);
 
 const TooltipContent: React.FC<any> = ({
   active,
@@ -49,72 +50,110 @@ const TooltipContent: React.FC<any> = ({
   currencySymbol,
 }) => {
   if (!active || !payload || payload.length === 0) return null;
-  const val = payload[0]?.value ?? 0;
+  const val = Number(payload[0]?.value ?? 0);
 
   return (
-    <div className="bg-blue-600 shadow rounded p-2 text-sm border border-gray-200">
-      <div className="font-semibold mb-1">{label}</div>
-      <div>{formatCurrency(val, currencySymbol)}</div>
+    <div className="rounded-2xl bg-[#0B3D17]/95 backdrop-blur-md px-3.5 py-2.5 text-xs text-white shadow-xl border border-white/15 min-w-[160px]">
+      <div className="font-bold text-[#F6DE9C] mb-1">{label}</div>
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-emerald-100">Per Capita:</span>
+        <span className="font-bold tabular-nums text-white">
+          {formatCurrency(val, currencySymbol)}
+        </span>
+      </div>
     </div>
   );
 };
 
 const ZonalPerBarChart: React.FC<StateBarChartProps> = ({
   data,
-  barColor = "#2563EB",
   title,
   currencySymbol = "₦",
   className,
 }) => {
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const maxVal =
     Array.isArray(data) && data.length > 0
       ? Math.max(
           ...data
-            .map((d) => d.per_capita ?? 0) // fallback to 0 if undefined
+            .map((d) => d.per_capita ?? 0)
             .filter((v): v is number => typeof v === "number"),
           0
         )
       : 0;
 
-  const getColorForValue = (value: number) => {
-    if (maxVal === 0) return blueShades[0];
-    const index = Math.floor((value / maxVal) * (blueShades.length - 1));
-    return blueShades[index];
+  const getShadeIndex = (value: number) => {
+    if (maxVal === 0) return 0;
+    return Math.min(
+      blueShades.length - 1,
+      Math.max(0, Math.floor((value / maxVal) * (blueShades.length - 1)))
+    );
   };
 
   return (
     <div className={className}>
       {title && (
-        <div className="py-4 mb-2 text-base font-semibold text-green-800 text-center">
+        <div className="mb-4 pb-3 border-b border-emerald-950/10 text-lg font-bold text-[#0B3D17]">
           {title}
         </div>
       )}
-      <ResponsiveContainer width="100%" height={400}>
+      <ResponsiveContainer width="100%" height={360}>
         <BarChart
           data={data}
-          margin={{ top: 20, right: 20, left: 20, bottom: 40 }}
+          margin={{ top: 28, right: 20, left: 6, bottom: 20 }}
+          barCategoryGap="24%"
         >
+          <defs>
+            {blueShades.map((hex, i) => (
+              <linearGradient
+                key={i}
+                id={`zpc-${uid}-${i}`}
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="1"
+              >
+                <stop offset="0%" stopColor={hex} stopOpacity={1} />
+                <stop offset="100%" stopColor={hex} stopOpacity={0.72} />
+              </linearGradient>
+            ))}
+          </defs>
+
+          <CartesianGrid vertical={false} strokeDasharray="4 4" stroke="rgba(11, 61, 23, 0.08)" />
           <XAxis
             dataKey="state"
-            tick={{ fontSize: 14, fontWeight: 600 }}
+            tick={{ fontSize: 11, fontWeight: 600, fill: "#354E3C" }}
             interval={0}
+            angle={-18}
+            textAnchor="end"
+            height={52}
+            axisLine={{ stroke: "rgba(11, 61, 23, 0.12)" }}
+            tickLine={false}
           />
           <YAxis
-            domain={[0, Math.ceil(maxVal * 1.1)]}
+            axisLine={false}
+            tickLine={false}
+            tick={{ fontSize: 11, fill: "#55615B", fontWeight: 500 }}
+            domain={[0, Math.ceil((maxVal || 100) * 1.18)]}
             tickFormatter={(val) =>
-              val >= 1e6 ? (val / 1e6).toFixed(1) + "M" : val.toFixed(0)
+              val >= 1e6
+                ? `${currencySymbol}${(val / 1e6).toFixed(1)}M`
+                : val >= 1e3
+                  ? `${currencySymbol}${(val / 1e3).toFixed(0)}K`
+                  : `${currencySymbol}${val.toFixed(0)}`
             }
           />
           <Tooltip
             content={(props) => (
-              <TooltipContent {...props} currencySymbol="₦" />
+              <TooltipContent {...props} currencySymbol={currencySymbol} />
             )}
+            cursor={{ fill: "rgba(16, 185, 129, 0.08)", radius: 8 }}
           />
-          <Bar dataKey="per_capita" radius={[4, 4, 0, 0]}>
+          <Bar dataKey="per_capita" radius={[10, 10, 0, 0]} maxBarSize={46}>
             {data.map((entry, idx) => (
               <Cell
                 key={`cell-${idx}`}
-                fill={getColorForValue(Number(entry.per_capita) || 0)}
+                fill={`url(#zpc-${uid}-${getShadeIndex(Number(entry.per_capita) || 0)})`}
               />
             ))}
             <LabelList
@@ -122,15 +161,15 @@ const ZonalPerBarChart: React.FC<StateBarChartProps> = ({
               position="top"
               formatter={(label) => {
                 if (typeof label === "number") {
-                  return "₦" + formatNumber(Number(label.toFixed(0)));
+                  return currencySymbol + formatNumber(Number(label.toFixed(0)));
                 }
                 if (typeof label === "string") {
                   const num = Number(label);
-                  return !isNaN(num) ? num.toFixed(0) : label;
+                  return !isNaN(num) ? currencySymbol + formatNumber(Number(num.toFixed(0))) : label;
                 }
                 return label;
               }}
-              style={{ fill: "#111827", fontWeight: 600, fontSize: 12 }}
+              style={{ fill: "#0B3D17", fontWeight: 700, fontSize: 11 }}
             />
           </Bar>
         </BarChart>

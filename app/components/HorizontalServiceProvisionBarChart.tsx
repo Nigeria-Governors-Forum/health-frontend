@@ -86,21 +86,27 @@ const HorizontalServiceProvisionBarChart: React.FC<
             return (
               <div
                 key={row.id ?? row.service_provision ?? i}
-                className={`grid grid-cols-[140px_1fr] items-center gap-4 px-2 py-3 sm:grid-cols-[160px_1fr] transition-all duration-200 rounded-lg cursor-pointer ${isHighlighted ? "bg-green-50 hover:bg-green-100" : "hover:bg-gray-50"
-                  } ${!isLastRow && !isHighlighted ? "border-b border-gray-100" : ""} hover:shadow-md hover:bg-green-100`}
+                className={`grid grid-cols-[140px_1fr] items-center gap-4 px-2.5 py-3 sm:grid-cols-[160px_1fr] transition-all duration-200 rounded-xl cursor-pointer ${
+                  isHighlighted
+                    ? "bg-emerald-50/90 hover:bg-emerald-100/80 ring-1 ring-emerald-200/70"
+                    : "hover:bg-emerald-50/60"
+                } ${!isLastRow && !isHighlighted ? "border-b border-emerald-950/6" : ""}`}
               >
-                <span className="text-sm font-medium text-gray-700">
+                <span className="text-sm font-semibold text-[#1E3B28]">
                   {row.service_provision}
                 </span>
 
                 <div className="flex items-center gap-3">
-                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-gray-100">
+                  <div className="h-3 flex-1 overflow-hidden rounded-full bg-emerald-950/8 shadow-inner">
                     <div
-                      className="h-full rounded-full"
-                      style={{ width: `${widthPct}%`, backgroundColor: color }}
+                      className="h-full rounded-full transition-all duration-500 ease-out"
+                      style={{
+                        width: `${widthPct}%`,
+                        background: `linear-gradient(90deg, ${color}, ${color}cc)`,
+                      }}
                     />
                   </div>
-                  <span className="w-10 shrink-0 text-right text-xs font-medium text-gray-500">
+                  <span className="w-11 shrink-0 text-right text-xs font-bold tabular-nums text-[#0B3D17]">
                     {Math.round(value)}
                     {showValueSuffix}
                   </span>
