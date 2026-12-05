@@ -1,6 +1,14 @@
-import { Endpoints } from "./endpoints"; 
+import { Endpoints } from "./endpoints";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL!;
+export function getApiUrl(): string {
+  const raw = process.env.NEXT_PUBLIC_API_URL?.trim();
+  if (!raw) {
+    throw new Error(
+      "NEXT_PUBLIC_API_URL is not configured in environment variables."
+    );
+  }
+  return raw.replace(/\/+$/, "");
+}
 
 async function request<T>(
   method: string,
@@ -8,19 +16,24 @@ async function request<T>(
   body?: unknown,
   headers: Record<string, string> = {}
 ): Promise<T> {
+  const apiUrl = getApiUrl();
   let finalHeaders: Record<string, string> = {
     "Content-Type": "application/json",
     ...headers,
   };
 
-  if (path !== Endpoints.auth.login || path !== Endpoints.auth.register) {
-    const token = sessionStorage.getItem("token");
+  const isPublicAuthPath =
+    path === Endpoints.auth.login || path === Endpoints.auth.officialLogin;
+
+  if (!isPublicAuthPath && typeof window !== "undefined") {
+    const token =
+      sessionStorage.getItem("token") || localStorage.getItem("token");
     if (token) {
       finalHeaders.Authorization = `Bearer ${token}`;
     }
   }
 
-  const res = await fetch(`${API_URL}${path}`, {
+  const res = await fetch(`${apiUrl}${path}`, {
     method,
     headers: finalHeaders,
     body: body ? JSON.stringify(body) : undefined,

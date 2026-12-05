@@ -19,7 +19,7 @@ import {
 } from "react-icons/fi";
 import { FaShieldAlt } from "react-icons/fa";
 import toast from "react-hot-toast";
-import { Endpoints, httpClient } from "@/app/api-client/src";
+import { Endpoints, getApiUrl, httpClient } from "@/app/api-client/src";
 import LoadingScreen from "@/app/components/LoadingScreen";
 
 export interface SecurityRecord {
@@ -317,8 +317,10 @@ const SecurityUploadPage = () => {
       return;
     }
 
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-    if (!apiUrl) {
+    let apiUrl = "";
+    try {
+      apiUrl = getApiUrl();
+    } catch {
       setUploadResult({
         type: "error",
         message: "The backend API URL is not configured.",

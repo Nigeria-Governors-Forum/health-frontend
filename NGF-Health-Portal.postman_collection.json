@@ -1,0 +1,627 @@
+{
+  "info": {
+    "name": "NGF Health Portal & SHP Data Collection API",
+    "_postman_id": "a7f8c2e1-49d0-4d3b-9b5f-1e2a3c4d5e6f",
+    "description": "Complete Postman v2.1 collection for the NGF Health Backend API (SHP Data Collection, Official Portal Auth, Multi-Recipient Comments & Notifications, Submissions Workflow, and Health Analytics Endpoints).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:7200/api/v1", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "state", "value": "Abia", "type": "string" },
+    { "key": "year", "value": "2026", "type": "string" },
+    { "key": "refYear", "value": "2025", "type": "string" },
+    { "key": "zone", "value": "South-East", "type": "string" },
+    { "key": "commentId", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1. Official Auth & Users",
+      "item": [
+        {
+          "name": "Official Login (Auto-saves token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.access_token) {",
+                  "  pm.collectionVariables.set('token', res.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"dhprs@abia.example\",\n  \"password\": \"demo1234\"\n}"
+            },
+            "url": "{{baseUrl}}/user/official-login"
+          }
+        },
+        {
+          "name": "Dashboard Login (Auto-saves token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.access_token) {",
+                  "  pm.collectionVariables.set('token', res.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"health@ngf.example\",\n  \"password\": \"demo1234\"\n}"
+            },
+            "url": "{{baseUrl}}/user/login"
+          }
+        },
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"new.officer@abia.example\",\n  \"username\": \"New State Officer\",\n  \"password\": \"demo1234\",\n  \"role\": \"mda\",\n  \"state\": \"Abia\"\n}"
+            },
+            "url": "{{baseUrl}}/user/register"
+          }
+        },
+        {
+          "name": "Get Current User Profile (/user/me)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/user/me" }
+        },
+        {
+          "name": "Get Official State Team",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/user/official-team?state={{state}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["user", "official-team"],
+              "query": [{ "key": "state", "value": "{{state}}" }]
+            }
+          }
+        },
+        {
+          "name": "Invite MDA Officer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Ada Obi\",\n  \"email\": \"ada.obi@sphcb.example\",\n  \"organization\": \"Abia State Primary Health Care Development Agency\",\n  \"sections\": [\"cap\", \"sc\"],\n  \"state\": \"{{state}}\"\n}"
+            },
+            "url": "{{baseUrl}}/user/official-invite"
+          }
+        },
+        { "name": "List All Users", "request": { "method": "GET", "url": "{{baseUrl}}/user" } },
+        { "name": "Get User by Email", "request": { "method": "GET", "url": "{{baseUrl}}/user/dhprs@abia.example" } },
+        {
+          "name": "Update User by ID",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"Updated Name\"\n}" },
+            "url": "{{baseUrl}}/user/1"
+          }
+        },
+        { "name": "Delete User by ID", "request": { "method": "DELETE", "url": "{{baseUrl}}/user/999" } },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"dhprs@abia.example\",\n  \"newPassword\": \"demo1234\"\n}"
+            },
+            "url": "{{baseUrl}}/user/reset-password"
+          }
+        },
+        {
+          "name": "Upload Excel Data for Year",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "file", "type": "file", "src": "" }]
+            },
+            "url": "{{baseUrl}}/user/data/{{year}}"
+          }
+        },
+        { "name": "Excel Upload Progress Stream (SSE)", "request": { "method": "GET", "url": "{{baseUrl}}/user/progress/details" } }
+      ]
+    },
+    {
+      "name": "2. SHP Submissions & Workflow",
+      "item": [
+        {
+          "name": "Get Submission for State & Year",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/shp-submissions?state={{state}}&year={{year}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["shp-submissions"],
+              "query": [
+                { "key": "state", "value": "{{state}}" },
+                { "key": "year", "value": "{{year}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List All State Submissions (National)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/shp-submissions/all?year={{year}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["shp-submissions", "all"],
+              "query": [{ "key": "year", "value": "{{year}}" }]
+            }
+          }
+        },
+        {
+          "name": "Save Page Draft",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"state\": \"{{state}}\",\n  \"year\": 2026,\n  \"pageId\": \"p1\",\n  \"pageTitle\": \"Get to Know Abia State\",\n  \"values\": {\n    \"tpop\": 4701518,\n    \"rev_p1\": true\n  }\n}"
+            },
+            "url": "{{baseUrl}}/shp-submissions/draft"
+          }
+        },
+        {
+          "name": "Final Submit to Commissioner (Validates zero errors)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"state\": \"{{state}}\",\n  \"year\": 2026,\n  \"values\": {\n    \"tpop\": 4701518,\n    \"rev_p1\": true,\n    \"rev_p7\": true,\n    \"rev_p8\": true,\n    \"rev_p9\": true,\n    \"rev_p16\": true,\n    \"rev_p17\": true\n  },\n  \"validationErrors\": []\n}"
+            },
+            "url": "{{baseUrl}}/shp-submissions/submit"
+          }
+        },
+        {
+          "name": "Publish 2026+ Submission to Analytics Dashboard",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"state\": \"{{state}}\",\n  \"year\": 2026\n}"
+            },
+            "url": "{{baseUrl}}/shp-submissions/publish"
+          }
+        },
+        {
+          "name": "Workflow Review Action (Approve/Return/Final Approve/Reopen)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"state\": \"{{state}}\",\n  \"year\": 2026,\n  \"action\": \"approve_section\",\n  \"sectionId\": \"dem\",\n  \"sectionName\": \"State demographics\",\n  \"note\": \"Reviewed and confirmed.\"\n}"
+            },
+            "url": "{{baseUrl}}/shp-submissions/review"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. SHP Comments & Notifications",
+      "item": [
+        {
+          "name": "List Comments (Scoped by Role & State)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/shp-comments?year={{year}}&status=all&kind=all&recipientRole=all",
+              "host": ["{{baseUrl}}"],
+              "path": ["shp-comments"],
+              "query": [
+                { "key": "year", "value": "{{year}}" },
+                { "key": "status", "value": "all" },
+                { "key": "kind", "value": "all" },
+                { "key": "recipientRole", "value": "all" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Comment (Multi-Recipient, Self-Send Blocked)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"state\": \"{{state}}\",\n  \"year\": 2026,\n  \"target\": \"f:tpop\",\n  \"pageId\": \"p1\",\n  \"sectionId\": \"dem\",\n  \"label\": \"Total population\",\n  \"text\": \"Please verify the projected 2026 population figure.\",\n  \"kind\": \"comment\",\n  \"recipientRoles\": [\"mda\", \"commissioner\"]\n}"
+            },
+            "url": "{{baseUrl}}/shp-comments"
+          }
+        },
+        {
+          "name": "Resolve / Reopen Comment (with Backing Resolution Note)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"resolved\",\n  \"resolutionNote\": \"Cross-checked and verified against State Bureau of Statistics projection.\"\n}"
+            },
+            "url": "{{baseUrl}}/shp-comments/{{commentId}}/status"
+          }
+        },
+        {
+          "name": "Get My Notifications",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/shp-comments/notifications?year={{year}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["shp-comments", "notifications"],
+              "query": [{ "key": "year", "value": "{{year}}" }]
+            }
+          }
+        },
+        {
+          "name": "Mark My Notifications as Read",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/shp-comments/notifications/read?year={{year}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["shp-comments", "notifications", "read"],
+              "query": [{ "key": "year", "value": "{{year}}" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Dashboard",
+      "item": [
+        { "name": "List Dashboard Records", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard" } },
+        { "name": "Get Dashboard Record by ID", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/1" } },
+        {
+          "name": "Create Dashboard Record",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/dashboard"
+          }
+        },
+        {
+          "name": "Update Dashboard Record",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/dashboard/1"
+          }
+        },
+        { "name": "Delete Dashboard Record", "request": { "method": "DELETE", "url": "{{baseUrl}}/dashboard/1" } },
+        { "name": "Get Dashboard Data by State & Year", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/{{state}}/{{refYear}}" } },
+        { "name": "Get Flagship Projects by State & Year", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/flagship/{{state}}/{{refYear}}" } }
+      ]
+    },
+    {
+      "name": "5. Demography",
+      "item": [
+        { "name": "List Demography", "request": { "method": "GET", "url": "{{baseUrl}}/demography" } },
+        { "name": "Get Demography by ID", "request": { "method": "GET", "url": "{{baseUrl}}/demography/1" } },
+        {
+          "name": "Create Demography",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/demography"
+          }
+        },
+        {
+          "name": "Update Demography",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/demography/1"
+          }
+        },
+        { "name": "Delete Demography", "request": { "method": "DELETE", "url": "{{baseUrl}}/demography/1" } },
+        { "name": "Get Demography by State & Year", "request": { "method": "GET", "url": "{{baseUrl}}/demography/{{state}}/{{refYear}}" } }
+      ]
+    },
+    {
+      "name": "6. Health Facilities & Zonal",
+      "item": [
+        { "name": "List Health Facilities", "request": { "method": "GET", "url": "{{baseUrl}}/health-facilities" } },
+        { "name": "Get Health Facility by ID", "request": { "method": "GET", "url": "{{baseUrl}}/health-facilities/1" } },
+        {
+          "name": "Create Health Facility",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/health-facilities"
+          }
+        },
+        {
+          "name": "Update Health Facility",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/health-facilities/1"
+          }
+        },
+        { "name": "Delete Health Facility", "request": { "method": "DELETE", "url": "{{baseUrl}}/health-facilities/1" } },
+        { "name": "Get Health Facilities by State & Year", "request": { "method": "GET", "url": "{{baseUrl}}/health-facilities/{{state}}/{{refYear}}" } },
+        { "name": "Get Zonal Facilities by Zone, State, Year", "request": { "method": "GET", "url": "{{baseUrl}}/health-facilities/zonal/{{zone}}/{{state}}/{{refYear}}" } },
+        { "name": "Get Zonal Facilities by Zone & State", "request": { "method": "GET", "url": "{{baseUrl}}/health-facilities/zonal/{{zone}}/{{state}}" } },
+        { "name": "List Zonal Health Facilities", "request": { "method": "GET", "url": "{{baseUrl}}/zonal-health-facilities" } },
+        { "name": "Get Zonal Health Facility by ID", "request": { "method": "GET", "url": "{{baseUrl}}/zonal-health-facilities/1" } },
+        {
+          "name": "Create Zonal Health Facility",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/zonal-health-facilities"
+          }
+        },
+        {
+          "name": "Update Zonal Health Facility",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/zonal-health-facilities/1"
+          }
+        },
+        { "name": "Delete Zonal Health Facility", "request": { "method": "DELETE", "url": "{{baseUrl}}/zonal-health-facilities/1" } }
+      ]
+    },
+    {
+      "name": "7. Health Finance & Zonal",
+      "item": [
+        { "name": "List Health Finance", "request": { "method": "GET", "url": "{{baseUrl}}/health-finance" } },
+        { "name": "Get Health Finance by ID", "request": { "method": "GET", "url": "{{baseUrl}}/health-finance/1" } },
+        {
+          "name": "Create Health Finance",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/health-finance"
+          }
+        },
+        {
+          "name": "Update Health Finance",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/health-finance/1"
+          }
+        },
+        { "name": "Delete Health Finance", "request": { "method": "DELETE", "url": "{{baseUrl}}/health-finance/1" } },
+        { "name": "Get Health Finance by State & Year", "request": { "method": "GET", "url": "{{baseUrl}}/health-finance/{{state}}/{{refYear}}" } },
+        { "name": "Get Zonal Health Finance by Zone, State, Year", "request": { "method": "GET", "url": "{{baseUrl}}/health-finance/zonal/{{zone}}/{{state}}/{{refYear}}" } },
+        { "name": "List Zonal Health Finance", "request": { "method": "GET", "url": "{{baseUrl}}/zonal-health-finance" } },
+        { "name": "Get Zonal Health Finance by ID", "request": { "method": "GET", "url": "{{baseUrl}}/zonal-health-finance/1" } },
+        {
+          "name": "Create Zonal Health Finance",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/zonal-health-finance"
+          }
+        },
+        {
+          "name": "Update Zonal Health Finance",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/zonal-health-finance/1"
+          }
+        },
+        { "name": "Delete Zonal Health Finance", "request": { "method": "DELETE", "url": "{{baseUrl}}/zonal-health-finance/1" } }
+      ]
+    },
+    {
+      "name": "8. Health Insurance",
+      "item": [
+        { "name": "Get Health Insurance by State & Year", "request": { "method": "GET", "url": "{{baseUrl}}/health-insurance/{{state}}/{{refYear}}" } },
+        { "name": "Get Zonal Health Insurance by Zone, State, Year", "request": { "method": "GET", "url": "{{baseUrl}}/health-insurance/zonal/{{zone}}/{{state}}/{{refYear}}" } },
+        { "name": "Get Zonal Health Insurance by Zone & State", "request": { "method": "GET", "url": "{{baseUrl}}/health-insurance/zonal/{{zone}}/{{state}}" } }
+      ]
+    },
+    {
+      "name": "9. Human Resource",
+      "item": [
+        { "name": "List Human Resource", "request": { "method": "GET", "url": "{{baseUrl}}/human-resource" } },
+        { "name": "Get Zonal Human Resource", "request": { "method": "GET", "url": "{{baseUrl}}/human-resource/zonal" } },
+        { "name": "Get Human Resource by ID", "request": { "method": "GET", "url": "{{baseUrl}}/human-resource/1" } },
+        {
+          "name": "Create Human Resource",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/human-resource"
+          }
+        },
+        {
+          "name": "Update Human Resource",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/human-resource/1"
+          }
+        },
+        { "name": "Delete Human Resource", "request": { "method": "DELETE", "url": "{{baseUrl}}/human-resource/1" } },
+        { "name": "Get Human Resource by State & Year", "request": { "method": "GET", "url": "{{baseUrl}}/human-resource/{{state}}/{{refYear}}" } },
+        { "name": "Get Zonal Human Resource by Zone, State, Year", "request": { "method": "GET", "url": "{{baseUrl}}/human-resource/zonal/{{zone}}/{{state}}/{{refYear}}" } }
+      ]
+    },
+    {
+      "name": "10. Scorecard",
+      "item": [
+        { "name": "List Scorecards", "request": { "method": "GET", "url": "{{baseUrl}}/scorecard" } },
+        { "name": "Get Scorecard by ID", "request": { "method": "GET", "url": "{{baseUrl}}/scorecard/1" } },
+        {
+          "name": "Create Scorecard",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/scorecard"
+          }
+        },
+        {
+          "name": "Update Scorecard",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/scorecard/1"
+          }
+        },
+        { "name": "Delete Scorecard", "request": { "method": "DELETE", "url": "{{baseUrl}}/scorecard/1" } },
+        { "name": "Get Scorecard by State, Year & Category", "request": { "method": "GET", "url": "{{baseUrl}}/scorecard/{{state}}/{{refYear}}/Nutrition" } },
+        { "name": "Get Scorecard by State, Year, Category & Round", "request": { "method": "GET", "url": "{{baseUrl}}/scorecard/{{state}}/{{refYear}}/Nutrition/1" } }
+      ]
+    },
+    {
+      "name": "11. Service Coverage & Health Outcomes",
+      "item": [
+        { "name": "Get Service Coverage by State & Year", "request": { "method": "GET", "url": "{{baseUrl}}/service-coverage/{{state}}/{{refYear}}" } },
+        { "name": "Get Zonal Service Coverage by Zone, State, Year", "request": { "method": "GET", "url": "{{baseUrl}}/service-coverage/zonal/{{zone}}/{{state}}/{{refYear}}" } },
+        { "name": "Get Health Outcomes by State & Year", "request": { "method": "GET", "url": "{{baseUrl}}/health-outcomes/{{state}}/{{refYear}}" } },
+        { "name": "Get Zonal Health Outcomes by Zone, State, Year", "request": { "method": "GET", "url": "{{baseUrl}}/health-outcomes/zonal/{{zone}}/{{state}}/{{refYear}}" } },
+        { "name": "Get Zonal Health Outcomes by Zone & State", "request": { "method": "GET", "url": "{{baseUrl}}/health-outcomes/zonal/{{zone}}/{{state}}" } }
+      ]
+    },
+    {
+      "name": "12. Partners Mapping",
+      "item": [
+        { "name": "Get Partners Mapping by State & Year", "request": { "method": "GET", "url": "{{baseUrl}}/partners-mapping/{{state}}/{{refYear}}" } },
+        { "name": "Get Zonal Partners Mapping by Zone, State, Year", "request": { "method": "GET", "url": "{{baseUrl}}/partners-mapping/zonal/{{zone}}/{{state}}/{{refYear}}" } },
+        { "name": "Get Zonal Partners Mapping by Zone & State", "request": { "method": "GET", "url": "{{baseUrl}}/partners-mapping/zonal/{{zone}}/{{state}}" } }
+      ]
+    },
+    {
+      "name": "13. Threat Assessment",
+      "item": [
+        { "name": "List Threat Assessments", "request": { "method": "GET", "url": "{{baseUrl}}/threat-assessment" } },
+        { "name": "Get Threat Assessment Summary", "request": { "method": "GET", "url": "{{baseUrl}}/threat-assessment/summary" } },
+        { "name": "Get Threat Assessment Years", "request": { "method": "GET", "url": "{{baseUrl}}/threat-assessment/years" } },
+        { "name": "Get Threat Assessment LGAs", "request": { "method": "GET", "url": "{{baseUrl}}/threat-assessment/lgas" } },
+        { "name": "Get by LGA", "request": { "method": "GET", "url": "{{baseUrl}}/threat-assessment/lga/Aba North" } },
+        { "name": "Get by Zone", "request": { "method": "GET", "url": "{{baseUrl}}/threat-assessment/zone/{{zone}}" } },
+        { "name": "Get by Risk", "request": { "method": "GET", "url": "{{baseUrl}}/threat-assessment/risk/HIGH" } },
+        { "name": "Get by State", "request": { "method": "GET", "url": "{{baseUrl}}/threat-assessment/state/{{state}}" } },
+        { "name": "Get by State & Year", "request": { "method": "GET", "url": "{{baseUrl}}/threat-assessment/{{state}}/{{refYear}}" } },
+        { "name": "Get Direct State", "request": { "method": "GET", "url": "{{baseUrl}}/threat-assessment/{{state}}" } },
+        { "name": "Get by ID", "request": { "method": "GET", "url": "{{baseUrl}}/threat-assessment/id/1" } },
+        {
+          "name": "Create Threat Assessment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/threat-assessment"
+          }
+        },
+        {
+          "name": "Seed Threat Assessments",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/threat-assessment/seed?year={{refYear}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["threat-assessment", "seed"],
+              "query": [{ "key": "year", "value": "{{refYear}}" }]
+            }
+          }
+        },
+        {
+          "name": "Bulk Create Threat Assessments",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "[]" },
+            "url": "{{baseUrl}}/threat-assessment/bulk"
+          }
+        },
+        {
+          "name": "Upload Threat Assessment File",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "file", "type": "file", "src": "" }]
+            },
+            "url": "{{baseUrl}}/threat-assessment/upload/{{refYear}}"
+          }
+        },
+        {
+          "name": "Update Threat Assessment",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/threat-assessment/1"
+          }
+        },
+        { "name": "Delete Threat Assessment", "request": { "method": "DELETE", "url": "{{baseUrl}}/threat-assessment/1" } }
+      ]
+    },
+    {
+      "name": "14. Health / Root",
+      "item": [
+        {
+          "name": "API Root Ping",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}" }
+        }
+      ]
+    }
+  ]
+}
