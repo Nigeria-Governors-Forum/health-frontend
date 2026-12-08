@@ -107,13 +107,8 @@ export default function OfficialLoginPage() {
             <span className="block w-[72px] h-1 rounded-full bg-gradient-to-r from-[#F6DE9C] to-[#B8860B] mb-[18px]" />
             <h1 className="text-[clamp(34px,4.5vw,56px)] font-extrabold leading-[1.03] tracking-[-0.02em] drop-shadow-sm">
               State Health Profile{" "}
-              <span className="text-[#F6DE9C]">{currentYear}</span>
+              <span className="text-[#F6DE9C]">{currentYear + 1}</span>
             </h1>
-            <p className="mt-3.5 text-base sm:text-[18px] max-w-[34em] text-[#E8F1EA] leading-relaxed">
-              Data collection portal ({currentYear - 1} data). Confirm what NGF
-              has pre-filled, complete what has changed, and send it through
-              state &amp; NGF approvals.
-            </p>
           </div>
         </div>
 
@@ -140,10 +135,6 @@ export default function OfficialLoginPage() {
             <h2 className="text-[28px] font-extrabold text-[#0B3D17] leading-tight tracking-tight">
               Sign in
             </h2>
-            <p className="text-[#55615B] mt-1.5 mb-6 text-[15px]">
-              Enter your official credentials. Your role and state workspace are
-              assigned automatically by the backend.
-            </p>
 
             {errorMsg && (
               <div
@@ -214,10 +205,7 @@ export default function OfficialLoginPage() {
             </form>
 
             <div className="mt-6 border-t border-[#D7DFD9] pt-4 text-[13px] text-[#55615B] space-y-2">
-              <p>
-                Authorized roles: DHPRS, MDA Officer, Honourable Commissioner
-                for Health, NGF Health Team.
-              </p>
+
               <p>
                 Looking for the analytics dashboard?{" "}
                 <Link

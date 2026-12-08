@@ -7,6 +7,7 @@ import {
   FiBell,
   FiMenu,
   FiMessageSquare,
+  FiUser,
   FiUsers,
   FiX,
 } from "react-icons/fi";
@@ -59,7 +60,6 @@ export default function OfficialTopbar() {
     setNotificationsModalOpen,
     mobileMenuOpen,
     setMobileMenuOpen,
-    signOut,
   } = useOfficialPortal();
 
   if (!user) return null;
@@ -135,13 +135,13 @@ export default function OfficialTopbar() {
         </label>
       )}
 
-      <span
+      {/* <span
         className={`inline-block rounded-full px-3 py-1 text-[12px] font-bold whitespace-nowrap shadow-xs ring-1 ring-inset ring-black/5 ${pill.classes}`}
       >
         {pill.label}
-      </span>
+      </span> */}
 
-      {role === "dhprs" && (
+      {/* {role === "dhprs" && (
         <button
           type="button"
           onClick={() => setMdaModalOpen(true)}
@@ -159,7 +159,7 @@ export default function OfficialTopbar() {
         >
           Analytics Dashboard
         </Link>
-      )}
+      )} */}
 
       <button
         type="button"
@@ -189,20 +189,25 @@ export default function OfficialTopbar() {
         )}
       </button>
 
-      <div className="hidden sm:flex flex-col text-right leading-[1.2] pl-1">
-        <b className="text-[13px] font-bold text-[#0B3D17]">{user.username}</b>
-        <span className="text-[11px] text-[#55615B]">
-          {user.roleLabel} · {orgDisplay}
-        </span>
-      </div>
+      <div className="flex items-center gap-2.5 pl-1">
+        <div className="hidden sm:flex flex-col text-right leading-[1.2]">
+          <b className="text-[13px] font-bold text-[#0B3D17]">
+            {user.username}
+          </b>
+          <span className="text-[11px] text-[#55615B]">
+            {/* {user.roleLabel} · */}
+            {orgDisplay}
+          </span>
+        </div>
 
-      <button
-        type="button"
-        onClick={signOut}
-        className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#017F01] hover:bg-[#EEF6EC] hover:text-[#0B3D17] transition cursor-pointer"
-      >
-        Sign out
-      </button>
+        <div
+          title={`${user.username} · ${user.roleLabel} (${orgDisplay})`}
+          aria-label={`${user.username} (${user.roleLabel})`}
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-emerald-950/15 bg-gradient-to-br from-[#0B3D17] to-[#017F01] text-white shadow-xs"
+        >
+          <FiUser size={18} />
+        </div>
+      </div>
     </header>
   );
 }

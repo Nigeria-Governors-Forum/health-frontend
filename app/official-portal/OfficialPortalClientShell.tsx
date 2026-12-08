@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { Toaster } from "react-hot-toast";
 import {
   OfficialPortalProvider,
@@ -12,6 +12,7 @@ import ShpOverlays from "./components/ShpOverlays";
 
 function OfficialPortalShell({ children }: { children: React.ReactNode }) {
   const { user, loading } = useOfficialPortal();
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   if (loading || !user) {
     return (
@@ -38,9 +39,12 @@ function OfficialPortalShell({ children }: { children: React.ReactNode }) {
       </div>
 
       <OfficialTopbar />
-      <div className="grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] min-h-[calc(100vh-64px)]">
-        <OfficialSidebar />
-        <main className="p-3.5 pr-14 sm:p-6 sm:pr-16 lg:p-8 lg:pr-20 pb-24 max-w-[1260px] w-full">
+      <div className="flex flex-col lg:flex-row min-h-[calc(100vh-64px)]">
+        <OfficialSidebar
+          collapsed={sidebarCollapsed}
+          onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
+        />
+        <main className="flex-1 min-w-0 p-3.5 pr-14 sm:p-6 sm:pr-16 lg:p-8 lg:pr-20 pb-24 max-w-[1260px] w-full">
           {children}
         </main>
       </div>

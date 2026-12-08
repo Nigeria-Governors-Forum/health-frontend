@@ -121,157 +121,157 @@ export function buildShpSections(stateName: string): ShpSectionDef[] {
     name: string;
     pages: Array<{ id: string; title: string; chip?: string; src: string }>;
   }> = [
-    {
-      id: "dem",
-      n: 1,
-      name: "State demographics",
-      pages: [
-        {
-          id: "p1",
-          title: `Get to Know ${st} State`,
-          chip: "1/2",
-          src: "NGF (fixed values) and State Ministry of Health",
-        },
-        {
-          id: "p2",
-          title: "Population by Local Government Area",
-          chip: "2/2",
-          src: "State Ministry of Health; ward counts pre-filled by NGF",
-        },
-      ],
-    },
-    {
-      id: "cap",
-      n: 2,
-      name: "Health system capacity",
-      pages: [
-        {
-          id: "p3",
-          title: "Health Facilities Distribution",
-          chip: "1/3",
-          src: "State Ministry of Health",
-        },
-        {
-          id: "p4",
-          title: "Health Facilities by Local Government Area",
-          chip: "2/3",
-          src: "State Ministry of Health",
-        },
-        {
-          id: "p5",
-          title: "Health Facilities by Service Provision",
-          chip: "3/3",
-          src: "State Ministry of Health",
-        },
-        {
-          id: "p6",
-          title: "Human Resource for Health",
-          src: "State Ministry of Health",
-        },
-        {
-          id: "p7",
-          title: "Health Training Institutions",
-          src: "Pre-filled by NGF; confirmed by the state",
-        },
-      ],
-    },
-    {
-      id: "fin",
-      n: 3,
-      name: "Health financing",
-      pages: [
-        {
-          id: "p8",
-          title: "Health Finance",
-          chip: "1/2",
-          src: "State Budget Documents and Budget Implementation Report (BIR)",
-        },
-        {
-          id: "p9",
-          title: "Health Spending by Level of Care and Programme",
-          chip: "2/2",
-          src: "State Budget Documents and Budget Implementation Report (BIR)",
-        },
-      ],
-    },
-    {
-      id: "sc",
-      n: 4,
-      name: "Scorecards",
-      pages: [
-        {
-          id: "sc_hi",
-          title: "Health Insurance",
-          chip: "1/6",
-          src: "State Ministry of Health",
-        },
-        {
-          id: "sc_nu",
-          title: "Nutrition",
-          chip: "2/6",
-          src: "State Committee on Food and Nutrition (SCFN)",
-        },
-        {
-          id: "sc_ds",
-          title: "Sustainable Drug Supply Scheme",
-          chip: "3/6",
-          src: "State Ministry of Health",
-        },
-        {
-          id: "sc_ph",
-          title: "Primary Health Care Leadership Challenge",
-          chip: "4/6",
-          src: "State Ministry of Health",
-        },
-        {
-          id: "sc_hm",
-          title: "Health Management Information System",
-          chip: "5/6",
-          src: "State Ministry of Health",
-        },
-        {
-          id: "sc_hs",
-          title: "Health Security",
-          chip: "6/6",
-          src: "To be confirmed",
-        },
-      ],
-    },
-    {
-      id: "cov",
-      n: 5,
-      name: "Service coverage and health outcomes",
-      pages: [
-        {
-          id: "p16",
-          title: "Access and Service Utilisation",
-          src: "Pre-filled by NGF from DHIS2; survey indicators under consideration",
-        },
-        {
-          id: "p17",
-          title: "Health Outcomes",
-          src: "Pre-filled by NGF; survey indicators under consideration",
-        },
-      ],
-    },
-    {
-      id: "inn",
-      n: 6,
-      name: "State innovations and partnership",
-      pages: [
-        {
-          id: "p18",
-          title: "Flagship Projects",
-          src: "State Ministry of Health",
-        },
-        {
-          id: "p19",
-          title: "Partners Mapping",
-          src: "State Ministry of Health; partner and intervention lists from NGF",
-        },
-      ],
-    },
-  ];
+      {
+        id: "dem",
+        n: 1,
+        name: "State demographics",
+        pages: [
+          {
+            id: "p1",
+            title: `Get to Know ${st} State`,
+            chip: "1/2",
+            src: "NGF (fixed values) and State Ministry of Health",
+          },
+          {
+            id: "p2",
+            title: "Population by Local Government Area",
+            chip: "2/2",
+            src: "State Ministry of Health; ward counts pre-filled by NGF",
+          },
+        ],
+      },
+      {
+        id: "cap",
+        n: 2,
+        name: "Health system capacity",
+        pages: [
+          {
+            id: "p3",
+            title: "Health Facilities Distribution",
+            chip: "1/3",
+            src: "State Ministry of Health",
+          },
+          {
+            id: "p4",
+            title: "Health Facilities by Local Government Area",
+            chip: "2/3",
+            src: "State Ministry of Health",
+          },
+          {
+            id: "p5",
+            title: "Health Facilities by Service Provision",
+            chip: "3/3",
+            src: "State Ministry of Health",
+          },
+          {
+            id: "p6",
+            title: "Human Resource for Health",
+            src: "State Ministry of Health",
+          },
+          {
+            id: "p7",
+            title: "Health Training Institutions",
+            src: "Pre-filled by NGF; confirmed by the state",
+          },
+        ],
+      },
+      {
+        id: "fin",
+        n: 3,
+        name: "Health financing",
+        pages: [
+          {
+            id: "p8",
+            title: "Health Finance",
+            chip: "1/2",
+            src: "State Budget Documents and Budget Implementation Report (BIR)",
+          },
+          {
+            id: "p9",
+            title: "Health Spending by Level of Care and Programme",
+            chip: "2/2",
+            src: "State Budget Documents and Budget Implementation Report (BIR)",
+          },
+        ],
+      },
+      {
+        id: "sc",
+        n: 4,
+        name: "Scorecards",
+        pages: [
+          {
+            id: "sc_hi",
+            title: "Health Insurance",
+            chip: "1/6",
+            src: "State Ministry of Health",
+          },
+          {
+            id: "sc_nu",
+            title: "Nutrition",
+            chip: "2/6",
+            src: "State Committee on Food and Nutrition (SCFN)",
+          },
+          {
+            id: "sc_ds",
+            title: "Sustainable Drug Supply Scheme",
+            chip: "3/6",
+            src: "State Ministry of Health",
+          },
+          {
+            id: "sc_ph",
+            title: "Primary Health Care Leadership Challenge",
+            chip: "4/6",
+            src: "State Ministry of Health",
+          },
+          {
+            id: "sc_hm",
+            title: "Health Management Information System",
+            chip: "5/6",
+            src: "State Ministry of Health",
+          },
+          {
+            id: "sc_hs",
+            title: "Health Security",
+            chip: "6/6",
+            src: "To be confirmed",
+          },
+        ],
+      },
+      {
+        id: "cov",
+        n: 5,
+        name: "Service coverage and health outcomes",
+        pages: [
+          {
+            id: "p16",
+            title: "Access and Service Utilisation",
+            src: "Pre-filled by NGF from DHIS2; survey indicators under consideration",
+          },
+          {
+            id: "p17",
+            title: "Health Outcomes",
+            src: "Pre-filled by NGF; survey indicators under consideration",
+          },
+        ],
+      },
+      {
+        id: "inn",
+        n: 6,
+        name: "State innovations and partnership",
+        pages: [
+          {
+            id: "p18",
+            title: "Flagship Projects",
+            src: "State Ministry of Health",
+          },
+          {
+            id: "p19",
+            title: "Partners Mapping",
+            src: "State Ministry of Health; partner and intervention lists from NGF",
+          },
+        ],
+      },
+    ];
 
   let pageNo = 5;
   return raw.map((sec) => ({
@@ -449,7 +449,7 @@ export function OfficialPortalProvider({
   const [previousBaseline, setPreviousBaseline] =
     useState<PreviousPopulationBaseline | null>(null);
 
-  const currentYear = new Date().getFullYear();
+  const currentYear = new Date().getFullYear() + 1;
   const userRole = user?.portalView || user?.role || "";
   const isNational = useMemo(
     () =>
@@ -503,8 +503,8 @@ export function OfficialPortalProvider({
       row.recipientRoles,
     )
       ? row.recipientRoles.filter((r: string): r is CommentRecipientRole =>
-          validRoles.includes(r),
-        )
+        validRoles.includes(r),
+      )
       : [];
     const fallbackRole: CommentRecipientRole | null = validRoles.includes(
       row.recipientRole,
@@ -536,21 +536,21 @@ export function OfficialPortalProvider({
       who: row.authorName || "User",
       at: row.createdAt
         ? new Date(row.createdAt).toLocaleString("en-GB", {
-            day: "numeric",
-            month: "short",
-            hour: "2-digit",
-            minute: "2-digit",
-          })
+          day: "numeric",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+        })
         : stamp(),
       role: row.authorRole || "",
       resolvedBy: row.resolvedBy ?? null,
       resolvedAt: row.resolvedAt
         ? new Date(row.resolvedAt).toLocaleString("en-GB", {
-            day: "numeric",
-            month: "short",
-            hour: "2-digit",
-            minute: "2-digit",
-          })
+          day: "numeric",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+        })
         : null,
       resolutionNote: row.resolutionNote ?? null,
     };
@@ -569,11 +569,11 @@ export function OfficialPortalProvider({
             commentId: n.commentId ?? null,
             at: n.createdAt
               ? new Date(n.createdAt).toLocaleString("en-GB", {
-                  day: "numeric",
-                  month: "short",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })
+                day: "numeric",
+                month: "short",
+                hour: "2-digit",
+                minute: "2-digit",
+              })
               : stamp(),
             text: n.text || "",
             read: Boolean(n.read),
@@ -612,9 +612,9 @@ export function OfficialPortalProvider({
       const savedRows =
         sub.rows && (Array.isArray(sub.rows.fl) || Array.isArray(sub.rows.pr))
           ? {
-              fl: Array.isArray(sub.rows.fl) ? sub.rows.fl : base.state.rows.fl,
-              pr: Array.isArray(sub.rows.pr) ? sub.rows.pr : base.state.rows.pr,
-            }
+            fl: Array.isArray(sub.rows.fl) ? sub.rows.fl : base.state.rows.fl,
+            pr: Array.isArray(sub.rows.pr) ? sub.rows.pr : base.state.rows.pr,
+          }
           : base.state.rows;
 
       savedRows.fl.forEach((r: any) => {
@@ -794,11 +794,11 @@ export function OfficialPortalProvider({
         const vis =
           role === "mda"
             ? allSecs.filter((s) =>
-                (profile.assignedSections?.length
-                  ? profile.assignedSections
-                  : ["cap"]
-                ).includes(s.id),
-              )
+              (profile.assignedSections?.length
+                ? profile.assignedSections
+                : ["cap"]
+              ).includes(s.id),
+            )
             : allSecs;
         const initialPid = getInitialPageForUser(profile, vis);
         setFallbackPage(initialPid);
@@ -1471,7 +1471,7 @@ export function OfficialPortalProvider({
       console.error("Failed to submit profile:", err);
       toast.error(
         err?.message?.replace(/^API error \d+:\s*/, "") ||
-          "Could not submit the profile. Fix any errors and try again.",
+        "Could not submit the profile. Fix any errors and try again.",
       );
       return false;
     }
@@ -1514,7 +1514,7 @@ export function OfficialPortalProvider({
         console.error("Workflow action failed:", err);
         toast.error(
           err?.message?.replace(/^API error \d+:\s*/, "") ||
-            "Workflow action failed.",
+          "Workflow action failed.",
         );
         return false;
       }
@@ -1643,7 +1643,7 @@ export function OfficialPortalProvider({
         console.error("Failed to publish to dashboard:", err);
         toast.error(
           err?.message?.replace(/^API error \d+:\s*/, "") ||
-            "Failed to publish data to the dashboard.",
+          "Failed to publish data to the dashboard.",
         );
       }
     },
@@ -1688,7 +1688,7 @@ export function OfficialPortalProvider({
         console.error("Failed to invite MDA officer:", err);
         toast.error(
           err?.message?.replace(/^API error \d+:\s*/, "") ||
-            "Failed to send MDA officer invitation.",
+          "Failed to send MDA officer invitation.",
         );
       }
     },
