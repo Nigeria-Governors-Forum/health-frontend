@@ -135,7 +135,12 @@ const ZonalHumanResource = () => {
       key: "health",
     },
     {
-      sources: ["Schools of Pharmacy", "Faculty/Dept of Pharmacy"],
+      sources: [
+        "Schools of Pharmacy",
+        "School of Pharmacy",
+        "Faculty/Dept of Pharmacy",
+        "Faculty/Dept. of Pharmacy",
+      ],
       key: "pharmacy",
     },
   ] as const;
@@ -317,7 +322,7 @@ const ZonalHumanResource = () => {
                     },
                     {
                       key: "pharmacy",
-                      label: "Faculty/Dept of Pharmacy",
+                      label: "School of Pharmacy",
                       color: "#FBBF24",
                     },
                   ]}

@@ -11,7 +11,7 @@ import {
   FiVideo,
   FiX,
 } from "react-icons/fi";
-import { SHP_LGAS, SHP_PARTNERS } from "../data/shpData";
+import { SHP_PARTNERS } from "../data/shpData";
 import {
   COMMENT_RECIPIENT_LABELS,
   CommentRecipientRole,
@@ -34,6 +34,7 @@ export default function ShpOverlays() {
     allPagesMap,
     fields,
     portalState,
+    stateLgas,
     openCommentsCount,
     setFieldValue,
     addComment,
@@ -243,13 +244,24 @@ export default function ShpOverlays() {
           : "Section"
     : "";
 
+  const isFinanceNoCommentTarget = (target: string) =>
+    target === "p:p8" ||
+    target === "p:p9" ||
+    target.startsWith("f:fin_") ||
+    target.startsWith("f:pg");
+  const activePageAllowsComments =
+    Boolean(activePageMeta) && activePage !== "p8" && activePage !== "p9";
+  const drawerTargetDisabled = commentsDrawer
+    ? isFinanceNoCommentTarget(commentsDrawer.target)
+    : false;
+
   const toggleOfficeCommentsPane = () => {
     if (commentsDrawer) {
       setCommentsDrawer(null);
       return;
     }
     setHelpOpen(false);
-    if (activePageMeta) {
+    if (activePageMeta && activePageAllowsComments) {
       setCommentsDrawer({
         target: `p:${activePage}`,
         label: activePageMeta.title,
@@ -489,22 +501,24 @@ export default function ShpOverlays() {
 
             {activePageMeta && commentsDrawer.target[0] !== "f" && (
               <div className="flex flex-wrap items-center gap-1.5 mb-3">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setCommentsDrawer({
-                      target: `p:${activePage}`,
-                      label: activePageMeta.title,
-                    })
-                  }
-                  className={`rounded-full px-2.5 py-1 text-xs font-bold cursor-pointer ${
-                    commentsDrawer.target === `p:${activePage}`
-                      ? "bg-[#017F01] text-white"
-                      : "bg-[#EEF6EC] text-[#0B3D17]"
-                  }`}
-                >
-                  This page
-                </button>
+                {activePageAllowsComments && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCommentsDrawer({
+                        target: `p:${activePage}`,
+                        label: activePageMeta.title,
+                      })
+                    }
+                    className={`rounded-full px-2.5 py-1 text-xs font-bold cursor-pointer ${
+                      commentsDrawer.target === `p:${activePage}`
+                        ? "bg-[#017F01] text-white"
+                        : "bg-[#EEF6EC] text-[#0B3D17]"
+                    }`}
+                  >
+                    This page
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() =>
@@ -727,7 +741,11 @@ export default function ShpOverlays() {
               )}
             </ul>
 
-            {!isAllDrawerMode && (
+            {!isAllDrawerMode && drawerTargetDisabled ? (
+              <p className="rounded-lg bg-[#FFF3D1] px-3 py-2 text-xs font-semibold text-[#7a5a06]">
+                Comments are not allowed on Health Finance and Spending by Programme pages.
+              </p>
+            ) : !isAllDrawerMode && (
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -811,21 +829,21 @@ export default function ShpOverlays() {
               <label className="flex items-center gap-2.5 py-1.5 font-semibold text-sm cursor-pointer mb-2">
                 <input
                   type="checkbox"
-                  checked={lgaSelection.size === SHP_LGAS.length}
+                  checked={stateLgas.length > 0 && lgaSelection.size === stateLgas.length}
                   onChange={(e) =>
                     setLgaSelection(
                       e.target.checked
-                        ? new Set(SHP_LGAS.map((l) => l.id))
+                        ? new Set(stateLgas.map((l) => l.id))
                         : new Set(),
                     )
                   }
                   className="w-5 h-5 accent-[#017F01]"
                 />
-                <span>All {SHP_LGAS.length} LGAs</span>
+                <span>All {stateLgas.length} LGAs</span>
               </label>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 my-2">
-                {SHP_LGAS.map((l) => (
+                {stateLgas.map((l) => (
                   <label
                     key={l.id}
                     className="flex items-center gap-2.5 py-1.5 px-1 text-sm cursor-pointer"

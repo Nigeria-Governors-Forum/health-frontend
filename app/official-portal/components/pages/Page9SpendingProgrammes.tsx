@@ -5,7 +5,6 @@ import { SHP_FIN } from "../../data/shpData";
 import { isNum, naira, pct0 } from "../../data/shpEngine";
 import { useOfficialPortal } from "../../context/OfficialPortalContext";
 import {
-  CommentButton,
   PageFrame,
   ShpInput,
 } from "../ShpFieldHelpers";
@@ -101,12 +100,8 @@ export default function Page9SpendingProgrammes({
     <PageFrame
       pid="p9"
       preview={preview}
-      guide="Review how the health budget is shared between levels of care and programmes. All figures are pre-filled by NGF; comment where they differ."
+      guide="Review how the health budget is shared between levels of care and programmes. All figures are pre-filled by NGF."
     >
-      <p className="text-[13px] text-[#7a5a06] bg-[#FFF3D1] inline-block px-3 py-1 rounded-full mb-3.5">
-        Sample figures: {SHP_FIN.source}.
-      </p>
-
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="ngf-glass-card rounded-2xl p-5 transition-all duration-200 hover:shadow-md">
           <h4 className="font-bold text-[#0B3D17] mb-3">
@@ -121,13 +116,8 @@ export default function Page9SpendingProgrammes({
           )}
         </div>
         <div className="ngf-glass-card rounded-2xl p-5 transition-all duration-200 hover:shadow-md">
-          <h4 className="font-bold text-[#0B3D17] mb-3 flex items-center gap-2">
+          <h4 className="font-bold text-[#0B3D17] mb-3">
             Health budget by level of care
-            <CommentButton
-              target="f:fin_phc"
-              label="Level of care"
-              preview={preview}
-            />
           </h4>
           {renderDonut(
             v0("fin_phc"),
@@ -162,7 +152,7 @@ export default function Page9SpendingProgrammes({
           return (
             <div
               key={p.name}
-              className="group relative grid grid-cols-1 sm:grid-cols-[190px_minmax(100px,1fr)_auto_34px] items-center gap-2 text-sm rounded-lg px-2.5 py-1.5 -mx-2.5 transition-colors hover:bg-[#F3F8F2] hover:ring-1 hover:ring-[#CBE1C9]"
+              className="group relative grid grid-cols-1 sm:grid-cols-[190px_minmax(100px,1fr)_auto] items-center gap-2 text-sm rounded-lg px-2.5 py-1.5 -mx-2.5 transition-colors hover:bg-[#F3F8F2] hover:ring-1 hover:ring-[#CBE1C9]"
             >
               <span className="transition-colors group-hover:text-[#0B3D17] group-hover:font-semibold">
                 {p.name}
@@ -182,11 +172,6 @@ export default function Page9SpendingProgrammes({
                   ? "Not reported"
                   : `${naira(p.b)} / ${naira(p.a)}`}
               </span>
-              <CommentButton
-                target={`f:pg${p.idx}_b`}
-                label={p.name}
-                preview={preview}
-              />
               <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 hidden sm:block absolute left-[200px] -top-8 z-20 rounded-md bg-[#0B3D17] px-2.5 py-1 text-xs font-medium text-white shadow-lg whitespace-nowrap">
                 {p.b === null
                   ? `${p.name}: Not reported`

@@ -185,7 +185,7 @@ export const SHP_TRAINING: Array<[string, number, number]> = [
   ["College(s) of Medicine", 1, 3],
   ["School(s) of Nursing & Midwifery", 7, 8],
   ["School(s) of Health Technology", 2, 1],
-  ["Faculty/Dept. of Pharmacy", 1, 2],
+  ["School of Pharmacy", 1, 2],
 ];
 
 export const SHP_QUOTAS: Array<[string, string, number | null]> = [
@@ -209,13 +209,13 @@ export const SHP_QUOTAS: Array<[string, string, number | null]> = [
   ["School(s) of Health Technology", "Lab Tech", 85],
   ["School(s) of Health Technology", "Medical Record Officers", 50],
   ["School(s) of Health Technology", "Public Health", 160],
-  ["Faculty/Dept. of Pharmacy", "Pharmacy", 100],
+  ["School of Pharmacy", "Pharmacy", 100],
 ];
 
 export const SHP_QUOTA_PRINTED_TOTAL = 2335;
 
 export const SHP_FIN = {
-  source: "Lagos State Health Profile 2026",
+  source: "State Budget and BIR records",
   stateBudget: 3366,
   stateCap: 2073,
   stateRec: 1293,

@@ -1,11 +1,7 @@
 "use client";
 
 import React from "react";
-import {
-  SHP_INSURANCE,
-  SHP_INSURANCE_PRINTED_TOTAL,
-  SHP_SCORECARDS,
-} from "../../data/shpData";
+import { SHP_INSURANCE, SHP_SCORECARDS } from "../../data/shpData";
 import { fmt, fmt1, getScorecardDotColor } from "../../data/shpEngine";
 import { useOfficialPortal } from "../../context/OfficialPortalContext";
 import {
@@ -24,7 +20,7 @@ export default function ScorecardPageView({
   scId: string;
   preview?: boolean;
 }) {
-  const { currentYear, portalState, calc } = useOfficialPortal();
+  const { currentYear, portalState, previousBaseline, calc } = useOfficialPortal();
   const sc = SHP_SCORECARDS.find((s) => s.id === scId);
   if (!sc) return null;
 
@@ -82,7 +78,15 @@ export default function ScorecardPageView({
                     <FieldLabel id={statusId} text={it[0]} />
                   </td>
                   <td className="py-2.5 px-3 border-b border-dashed border-[#D7DFD9] text-left">
-                    <StatusDot color={it[1] === "G" ? "green" : "red"} />
+                    <StatusDot
+                      color={
+                        previousBaseline?.scorecardPrev?.[statusId] === "G"
+                          ? "green"
+                          : previousBaseline?.scorecardPrev?.[statusId] === "R"
+                            ? "red"
+                            : "none"
+                      }
+                    />
                   </td>
                   <td className="py-2.5 px-3 border-b border-dashed border-[#D7DFD9]">
                     <ShpInput id={statusId} preview={preview} />
@@ -177,10 +181,6 @@ export default function ScorecardPageView({
               </div>
               <p className="text-sm text-[#1C2421] mt-1">
                 of residents covered by at least one form of health insurance
-              </p>
-              <p className="text-xs text-[#55615B] mt-3">
-                Previous profile printed {fmt(SHP_INSURANCE_PRINTED_TOTAL)},
-                which omitted &quot;Others&quot; ({fmt(2540)}).
               </p>
             </div>
           </div>

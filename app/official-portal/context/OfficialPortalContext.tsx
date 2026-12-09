@@ -26,10 +26,12 @@ import {
   isFieldFilled,
   isFieldRequired,
   isNum,
+  LgaListItem,
   PreviousPopulationBaseline,
   registerFlagshipFields,
   registerPartnerFields,
   resolveStakeholderGroup,
+  resolveStateLgas,
   runShpChecks,
   ShpCheckIssue,
   ShpComment,
@@ -304,6 +306,7 @@ interface OfficialPortalContextType {
   status: SubmissionStatus;
   locked: boolean;
   portalState: ShpPortalState;
+  stateLgas: LgaListItem[];
   previousBaseline: PreviousPopulationBaseline | null;
   applyPreviousPopulationBaseline: () => void;
   fields: Record<string, ShpFieldDef>;
@@ -469,9 +472,14 @@ export function OfficialPortalProvider({
     }
   }, []);
 
+  const stateLgas = useMemo(
+    () => resolveStateLgas(activeState, previousBaseline),
+    [activeState, previousBaseline],
+  );
+
   const initialBundle = useMemo(
-    () => createInitialPortalState(activeState, currentYear),
-    [activeState, currentYear],
+    () => createInitialPortalState(activeState, currentYear, stateLgas),
+    [activeState, currentYear, stateLgas],
   );
 
   const [portalState, setPortalState] = useState<ShpPortalState>(
@@ -588,8 +596,39 @@ export function OfficialPortalProvider({
   const applyBackendSubmission = useCallback(
     (sub: any, baseStateName: string) => {
       if (!sub) return;
-      const base = createInitialPortalState(baseStateName, currentYear);
+      const incomingBaseline =
+        sub.previousBaseline && typeof sub.previousBaseline === "object"
+          ? (sub.previousBaseline as PreviousPopulationBaseline)
+          : null;
+      const resolvedLgas = resolveStateLgas(baseStateName, incomingBaseline);
+      const base = createInitialPortalState(
+        baseStateName,
+        currentYear,
+        resolvedLgas,
+      );
       const nextFields: Record<string, ShpFieldDef> = { ...base.fields };
+      if (incomingBaseline?.scorecardPrev) {
+        Object.entries(incomingBaseline.scorecardPrev).forEach(([scKey, prevColor]) => {
+          const evKey = scKey.replace(/^sc_/, "ev_");
+          if (nextFields[scKey]) {
+            const isGreen = prevColor === "G";
+            nextFields[scKey] = {
+              ...nextFields[scKey],
+              src: isGreen ? "ngf" : "state",
+              last: prevColor === "G" ? "G" : prevColor === "R" ? "R" : undefined,
+              tip: isGreen
+                ? "Green and validated in the last edition, so NGF has pre-filled it with the evidence it holds. Comment if it has changed."
+                : `Select the ${currentYear} status. Met needs a validation document before submission.`,
+            };
+          }
+          if (nextFields[evKey]) {
+            nextFields[evKey] = {
+              ...nextFields[evKey],
+              src: prevColor === "G" ? "ngf" : "state",
+            };
+          }
+        });
+      }
       const regExtra = (
         id: string,
         o: Omit<ShpFieldDef, "id" | "sec" | "src" | "req" | "type"> & {
@@ -618,20 +657,16 @@ export function OfficialPortalProvider({
           : base.state.rows;
 
       savedRows.fl.forEach((r: any) => {
-        if (!r.ngf && !nextFields["fl_" + r.k + "_name"]) {
-          registerFlagshipFields(regExtra, r.k, false);
+        if (!nextFields["fl_" + r.k + "_name"]) {
+          registerFlagshipFields(regExtra, r.k, Boolean(r.ngf));
         }
       });
       savedRows.pr.forEach((r: any) => {
-        if (!r.ngf && !nextFields["pr_" + r.k + "_name"]) {
-          registerPartnerFields(regExtra, r.k, false);
+        if (!nextFields["pr_" + r.k + "_name"]) {
+          registerPartnerFields(regExtra, r.k, Boolean(r.ngf));
         }
       });
 
-      const incomingBaseline =
-        sub.previousBaseline && typeof sub.previousBaseline === "object"
-          ? (sub.previousBaseline as PreviousPopulationBaseline)
-          : null;
       setPreviousBaseline(incomingBaseline);
 
       setFields(nextFields);
@@ -928,8 +963,8 @@ export function OfficialPortalProvider({
   );
 
   const checksResult = useMemo(
-    () => runShpChecks(portalState, fields, sections, previousBaseline),
-    [portalState, fields, sections, previousBaseline],
+    () => runShpChecks(portalState, fields, sections, previousBaseline, stateLgas),
+    [portalState, fields, sections, previousBaseline, stateLgas],
   );
 
   const sectionProgress = useCallback(
@@ -1286,6 +1321,20 @@ export function OfficialPortalProvider({
       }
 
       const loc = resolveTargetLocation(target);
+      const t = target.trim();
+      if (
+        loc.pageId === "p8" ||
+        loc.pageId === "p9" ||
+        t === "p:p8" ||
+        t === "p:p9" ||
+        t.startsWith("f:fin_") ||
+        t.startsWith("f:pg")
+      ) {
+        toast.error(
+          "Comments are not allowed on Health Finance and Spending by Programme pages.",
+        );
+        return;
+      }
 
       try {
         const created = await httpClient.post<any>(Endpoints.shpComments.create, {
@@ -1777,6 +1826,7 @@ export function OfficialPortalProvider({
         status: portalState.status,
         locked,
         portalState,
+        stateLgas,
         previousBaseline,
         applyPreviousPopulationBaseline,
         fields,

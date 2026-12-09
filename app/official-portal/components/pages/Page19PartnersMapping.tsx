@@ -32,9 +32,10 @@ export default function Page19PartnersMapping({
               <ThHeader text="S/N" />
               <ThHeader text="Implementing partner" src="ngf" />
               <ThHeader text="Intervention area" src="ngf" />
-              <ThHeader text="Coverage (no. of LGAs)" src="state" />
               <ThHeader text="Status" src="state" />
+              <ThHeader text="Coverage (no. of LGAs)" src="state" />
               <ThHeader text="Year started" src="state" />
+              <ThHeader text="Year completed" src="state" />
               <th className="bg-[#0B3D17] rounded-tr-[10px]" />
             </tr>
           </thead>
@@ -70,22 +71,20 @@ export default function Page19PartnersMapping({
                         {areaVal}
                       </span>
                     ) : (
-                      <div className="space-y-1.5">
-                        <ShpInput id={b + "area"} preview={preview} />
-                        {areaVal === "Other, specify" && (
-                          <ShpInput id={b + "other"} preview={preview} />
-                        )}
-                      </div>
+                      <ShpInput id={b + "area"} preview={preview} />
                     )}
-                  </td>
-                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9]">
-                    <ShpInput id={b + "lgas"} preview={preview} />
                   </td>
                   <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9]">
                     <ShpInput id={b + "stat"} preview={preview} />
                   </td>
                   <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9]">
+                    <ShpInput id={b + "lgas"} preview={preview} />
+                  </td>
+                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9]">
                     <ShpInput id={b + "year"} preview={preview} />
+                  </td>
+                  <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9]">
+                    <ShpInput id={b + "end"} preview={preview} />
                   </td>
                   <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9]">
                     <div className="flex items-center gap-1.5">

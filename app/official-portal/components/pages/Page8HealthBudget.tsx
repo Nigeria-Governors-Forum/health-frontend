@@ -1,11 +1,9 @@
 "use client";
 
 import React from "react";
-import { SHP_FIN } from "../../data/shpData";
 import { isNum, naira, pct0 } from "../../data/shpEngine";
 import { useOfficialPortal } from "../../context/OfficialPortalContext";
 import {
-  CommentButton,
   FieldLabel,
   PageFrame,
   ShpInput,
@@ -54,7 +52,6 @@ export default function Page8HealthBudget({
           <FieldLabel id={id} text={title} />
         </span>
         {badgeNode}
-        <CommentButton target={`f:${id}`} label={title} preview={preview} />
       </div>
       <div className="text-[24px] sm:text-[26px] font-extrabold text-[#0B3D17] my-1 whitespace-nowrap tracking-tight">
         {naira(numv(id))}
@@ -85,12 +82,8 @@ export default function Page8HealthBudget({
     <PageFrame
       pid="p8"
       preview={preview}
-      guide="NGF has pre-filled these figures from the state budget and the Budget Implementation Report. Shares and performance rates are calculated. Comment on any figure that differs from your records."
+      guide="NGF has pre-filled these figures from the state budget and the Budget Implementation Report. Shares and performance rates are calculated."
     >
-      <p className="text-[13px] text-[#7a5a06] bg-[#FFF3D1] inline-block px-3 py-1 rounded-full mb-3.5">
-        Sample figures: {SHP_FIN.source}.
-      </p>
-
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
         {renderFinCard(
           "Total State Budget",
@@ -142,11 +135,6 @@ export default function Page8HealthBudget({
             <span className="flex-1">
               <FieldLabel id="fin_pc" text="Health Budget per capita" />
             </span>
-            <CommentButton
-              target="f:fin_pc"
-              label="Health budget per capita"
-              preview={preview}
-            />
           </div>
           <div className="text-[24px] sm:text-[26px] font-bold text-[#0B3D17] my-2 whitespace-nowrap">
             ₦

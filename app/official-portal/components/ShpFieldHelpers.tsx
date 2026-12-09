@@ -7,7 +7,6 @@ import { FiInfo, FiMessageSquare } from "react-icons/fi";
 import {
   CHAR_LIMIT,
   SHP_INTERVENTIONS,
-  SHP_LGAS,
   SHP_SERVICES,
 } from "../data/shpData";
 import {
@@ -121,6 +120,12 @@ export function SourceTag({ src }: { src: FieldSource }) {
   );
 }
 
+const isFinanceNoCommentTarget = (t: string) =>
+  t === "p:p8" ||
+  t === "p:p9" ||
+  t.startsWith("f:fin_") ||
+  t.startsWith("f:pg");
+
 export function CommentButton({
   target,
   label,
@@ -131,7 +136,7 @@ export function CommentButton({
   preview?: boolean;
 }) {
   const { portalState, setCommentsDrawer } = useOfficialPortal();
-  if (preview) return null;
+  if (preview || isFinanceNoCommentTarget(target)) return null;
   const matching = portalState.comments.filter((c) => c.target === target);
   const openCount = matching.filter((c) => c.status !== "resolved").length;
   const totalCount = matching.length;
@@ -187,6 +192,7 @@ export function ShpInput({
 }) {
   const {
     portalState,
+    stateLgas,
     previousBaseline,
     fields,
     calc,
@@ -261,7 +267,7 @@ export function ShpInput({
         </div>
       );
     }
-    const textVal = formatShownValue(f, v);
+    const textVal = formatShownValue(f, v, stateLgas.length);
     return (
       <div ref={elRef} id={`f-${id}`} className={ringCls}>
         <span
@@ -442,20 +448,53 @@ export function ShpInput({
   }
 
   if (f.type === "area") {
+    const strVal = typeof v === "string" ? v : "";
+    const isCustomArea =
+      strVal !== "" && !SHP_INTERVENTIONS.includes(strVal);
+    if (isCustomArea) {
+      const displayVal =
+        strVal === "Other, specify" ? "Others: " : strVal;
+      return (
+        <div ref={elRef} id={`f-${id}`} className="relative flex items-center">
+          <input
+            type="text"
+            aria-label={f.label}
+            autoFocus={displayVal === "Others: "}
+            placeholder="Others: specify intervention area"
+            value={displayVal}
+            onChange={(e) => setFieldValue(id, e.target.value)}
+            className={`${baseInputCls} pr-9`}
+          />
+          <button
+            type="button"
+            title="Choose from list"
+            aria-label="Back to intervention list"
+            onClick={() => setFieldValue(id, "")}
+            className="absolute right-2.5 text-xs font-bold text-[#55615B] hover:text-[#0B3D17] px-1.5 py-0.5 rounded bg-[#EEF6EC] cursor-pointer"
+          >
+            ×
+          </button>
+        </div>
+      );
+    }
     return (
       <div ref={elRef} id={`f-${id}`}>
         <select
           aria-label={f.label}
-          value={typeof v === "string" ? v : ""}
-          onChange={(e) => setFieldValue(id, e.target.value)}
+          value={strVal}
+          onChange={(e) => {
+            const next = e.target.value;
+            setFieldValue(id, next === "__others__" ? "Others: " : next);
+          }}
           className={`${baseInputCls} cursor-pointer`}
         >
           <option value="">Select an intervention area</option>
-          {SHP_INTERVENTIONS.concat(["Other, specify"]).map((o) => (
+          {SHP_INTERVENTIONS.map((o) => (
             <option key={o} value={o}>
               {o}
             </option>
           ))}
+          <option value="__others__">Others:</option>
         </select>
       </div>
     );
@@ -532,7 +571,7 @@ export function ShpInput({
           onClick={() => setLgaPickerFieldId(id)}
           className={`${baseInputCls} text-left whitespace-nowrap cursor-pointer font-medium hover:border-[#017F01]`}
         >
-          {selectedCount} of {SHP_LGAS.length} LGAs
+          {selectedCount} of {stateLgas.length} LGAs
         </button>
       </div>
     );
@@ -583,11 +622,10 @@ export function StatTile({
 
   return (
     <div
-      className={`flex flex-col gap-2.5 border rounded-2xl p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-10px_rgba(11,61,23,0.16)] ${
-        f.src === "calc"
-          ? "bg-gradient-to-br from-[#F3F8F2]/90 to-[#E7F2E6]/80 border-[#CFE0D0] backdrop-blur-md"
-          : "ngf-glass-card"
-      }`}
+      className={`flex flex-col gap-2.5 border rounded-2xl p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-10px_rgba(11,61,23,0.16)] ${f.src === "calc"
+        ? "bg-gradient-to-br from-[#F3F8F2]/90 to-[#E7F2E6]/80 border-[#CFE0D0] backdrop-blur-md"
+        : "ngf-glass-card"
+        }`}
     >
       <div className="flex items-start justify-between gap-2.5">
         <div className="flex items-start gap-2.5 min-w-0 flex-1">
@@ -654,7 +692,7 @@ export function PageFrame({
         }`}
     >
       <header className="flex items-center justify-between gap-2.5 text-xs text-[#55615B] border-b border-emerald-950/10 pb-3 mb-4">
-        <div className="flex items-center gap-2.5">
+        {/* <div className="flex items-center gap-2.5">
           <Image
             src="/images/ngf-logo.png"
             alt="NGF"
@@ -665,7 +703,7 @@ export function PageFrame({
           <span className="font-semibold text-[#4D6354]">
             {st} Health Profile {currentYear}
           </span>
-        </div>
+        </div> */}
         <span className="hidden sm:inline-block h-1.5 w-16 rounded-full bg-gradient-to-r from-[#017F01] to-[#B8860B] opacity-75" />
       </header>
 

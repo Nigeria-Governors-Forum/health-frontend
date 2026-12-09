@@ -125,6 +125,7 @@ export function SubmitPreviewView() {
     visibleSections,
     fields,
     portalState,
+    stateLgas,
     checks,
     locked,
     submitToCommissioner,
@@ -146,7 +147,7 @@ export function SubmitPreviewView() {
           [
             f.id,
             f.label,
-            formatShownValue(f, portalState.values[f.id]),
+            formatShownValue(f, portalState.values[f.id], stateLgas.length),
             TAG_LABELS[f.src],
           ]
             .map((x) => `"${String(x ?? "").replace(/"/g, '""')}"`)

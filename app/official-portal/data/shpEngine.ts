@@ -3,12 +3,9 @@ import {
   SHP_CADRES,
   SHP_COVERAGE,
   SHP_FIN,
-  SHP_FIXED,
-  SHP_FLAGSHIPS,
   SHP_INSURANCE,
   SHP_LGAS,
   SHP_OUTCOMES,
-  SHP_PARTNER_ROWS,
   SHP_QUOTAS,
   SHP_SCORECARDS,
   SHP_SERVICES,
@@ -186,10 +183,26 @@ export interface ShpCheckIssue {
   rec?: boolean;
 }
 
+export interface BaselineLgaItem {
+  id: string;
+  name: string;
+  wards: number | null;
+  lpop: number | null;
+}
+
+export interface BaselineCoverageMetaItem {
+  source: string | null;
+  dataYear: string | null;
+  calendarYear: number | null;
+}
+
 export interface PreviousPopulationBaseline {
   year: number;
   tpop: number | null;
   lpop: Record<string, number>;
+  lgas?: BaselineLgaItem[];
+  scorecardPrev?: Record<string, "G" | "R" | null>;
+  coverageMeta?: Record<string, BaselineCoverageMetaItem>;
 }
 
 export interface ShpPortalState {
@@ -250,11 +263,38 @@ export const naira = (bn: unknown): string => {
   return "₦" + (Math.round(bn * 10) / 10).toLocaleString("en-GB") + " Bn";
 };
 
+export interface LgaListItem {
+  id: string;
+  name: string;
+  wards?: number | null;
+  lpop?: number | null;
+}
+
+export function resolveStateLgas(
+  stateName: string,
+  baseline?: PreviousPopulationBaseline | null,
+): LgaListItem[] {
+  if (baseline?.lgas && baseline.lgas.length > 0) {
+    return baseline.lgas;
+  }
+  if ((stateName ?? "").trim().toLowerCase() === "abia") {
+    return SHP_LGAS;
+  }
+  return [];
+}
+
 export function createInitialPortalState(
   stateName: string,
   currentYear: number,
+  stateLgas?: LgaListItem[],
 ): { state: ShpPortalState; fields: Record<string, ShpFieldDef> } {
   const st = stateName && stateName !== "All" ? stateName : "Abia";
+  const activeLgas: LgaListItem[] =
+    stateLgas && stateLgas.length > 0
+      ? stateLgas
+      : st.trim().toLowerCase() === "abia"
+        ? SHP_LGAS
+        : [];
   const fields: Record<string, ShpFieldDef> = {};
   const values: Record<string, FieldValue> = {};
 
@@ -306,28 +346,24 @@ export function createInitialPortalState(
     type: "year",
     label: "Year of creation",
     src: "ngf",
-    value: SHP_FIXED.year,
     tip: "Year the state was created. Fixed value carried forward.",
   });
   reg("land", {
     page: "p1",
     label: "Land mass (km²)",
     src: "ngf",
-    value: SHP_FIXED.land,
     tip: "Total land area of the state in square kilometres. Fixed value carried forward.",
   });
   reg("nlga", {
     page: "p1",
     label: "Local Government Areas",
     src: "ngf",
-    value: SHP_FIXED.lgas,
     tip: "Number of local government areas in the state.",
   });
   reg("nward", {
     page: "p1",
     label: "Political wards",
     src: "ngf",
-    value: SHP_FIXED.wards,
     tip: "Number of political wards in the state.",
   });
   reg("tpop", {
@@ -381,12 +417,13 @@ export function createInitialPortalState(
   });
 
   // Page 2
-  SHP_LGAS.forEach((l) => {
+  activeLgas.forEach((l) => {
+    const sampleRef = "pop" in l ? (l as { pop?: number; htr?: number }) : undefined;
     reg("lpop_" + l.id, {
       page: "p2",
       label: "Population, " + l.name,
       req: true,
-      sample: l.pop,
+      sample: sampleRef?.pop,
       tip: "Population of the LGA. All LGAs must add up to the total population.",
     });
     reg("lwd_" + l.id, {
@@ -400,7 +437,7 @@ export function createInitialPortalState(
       page: "p2",
       label: "Hard-to-reach wards, " + l.name,
       req: true,
-      sample: l.htr,
+      sample: sampleRef?.htr,
       tip: "Communities with limited access to healthcare due to geography, insecurity or infrastructure challenges.",
     });
   });
@@ -442,15 +479,16 @@ export function createInitialPortalState(
   });
 
   // Page 4, 5, 6, 7
-  SHP_LGAS.forEach((l) =>
+  activeLgas.forEach((l) => {
+    const sampleRef = "fac" in l ? (l as { fac?: number }) : undefined;
     reg("lfac_" + l.id, {
       page: "p4",
       label: "Facilities, " + l.name,
       req: true,
-      sample: l.fac,
+      sample: sampleRef?.fac,
       tip: "Number of health facilities in the LGA. Density = LGA facilities ÷ LGA population × 10,000, truncated.",
-    }),
-  );
+    });
+  });
   SHP_SERVICES.forEach((s) =>
     reg("svc_" + s.id, {
       page: "p5",
@@ -483,13 +521,13 @@ export function createInitialPortalState(
       page: "p7",
       label: t[0] + ", public",
       src: "ngf",
-      value: t[1],
+      sample: t[1],
     });
     reg("tr" + i + "_pvt", {
       page: "p7",
       label: t[0] + ", private",
       src: "ngf",
-      value: t[2],
+      sample: t[2],
     });
   });
   SHP_QUOTAS.forEach((q, i) =>
@@ -497,15 +535,14 @@ export function createInitialPortalState(
       page: "p7",
       label: "Admission quota, " + q[1],
       src: "ngf",
-      value: q[2] === null ? undefined : q[2],
+      sample: q[2] === null ? undefined : q[2],
     }),
   );
   reg("rev_p7", {
     page: "p7",
     type: "check",
     req: true,
-    label:
-      "I confirm the pre-filled institutions and quotas, or have commented where they differ",
+    label: "I have reviewed the pre-filled figures on this page",
   });
 
   // Page 8 & 9
@@ -530,7 +567,7 @@ export function createInitialPortalState(
       type: "money",
       label,
       src: "ngf",
-      value: v,
+      sample: v,
       tip: "Pre-filled by NGF from the state budget and the Budget Implementation Report, in ₦ billions.",
     }),
   );
@@ -539,28 +576,28 @@ export function createInitialPortalState(
     type: "naira",
     label: "Health budget per capita",
     src: "ngf",
-    value: SHP_FIN.perCapita,
+    sample: SHP_FIN.perCapita,
     tip: "Health budget ÷ total population. Calculated by NGF.",
   });
   reg("rev_p8", {
     page: "p8",
     type: "check",
     req: true,
-    label: "I have reviewed the budget figures and commented where they differ",
+    label: "I have reviewed the pre-filled figures on this page",
   });
   reg("fin_phc", {
     page: "p9",
     type: "money",
     label: "PHC budget",
     src: "ngf",
-    value: SHP_FIN.phc,
+    sample: SHP_FIN.phc,
   });
   reg("fin_shc", {
     page: "p9",
     type: "money",
     label: "SHC and THC budget",
     src: "ngf",
-    value: SHP_FIN.shcthc,
+    sample: SHP_FIN.shcthc,
   });
   SHP_FIN.programmes.forEach((p, i) => {
     reg("pg" + i + "_b", {
@@ -568,49 +605,40 @@ export function createInitialPortalState(
       type: "money",
       label: p[0] + ", budget",
       src: "ngf",
-      value: p[1] === null ? undefined : p[1],
+      sample: p[1] === null ? undefined : p[1],
     });
     reg("pg" + i + "_a", {
       page: "p9",
       type: "money",
       label: p[0] + ", actual",
       src: "ngf",
-      value: p[2] === null ? undefined : p[2],
+      sample: p[2] === null ? undefined : p[2],
     });
   });
   reg("rev_p9", {
     page: "p9",
     type: "check",
     req: true,
-    label:
-      "I have reviewed the spending figures and commented where they differ",
+    label: "I have reviewed the pre-filled figures on this page",
   });
 
   // Scorecards & Insurance
   SHP_SCORECARDS.forEach((sc) => {
     sc.items.forEach((it, i) => {
-      const green = it[1] === "G";
       reg("sc_" + sc.id + "_" + i, {
         page: "sc_" + sc.id,
         type: "sel",
         opts: ["Met", "Not met"],
         req: true,
         label: it[0],
-        src: green ? "ngf" : "state",
-        value: green ? "Met" : undefined,
-        last: it[1],
-        tip: green
-          ? "Green and validated in the last edition, so NGF has pre-filled it with the evidence it holds. Comment if it has changed."
-          : `Select the ${currentYear} status. Met needs a validation document before submission.`,
+        src: "state",
+        tip: `Select the ${currentYear} status. Met needs a validation document before submission.`,
       });
       reg("ev_" + sc.id + "_" + i, {
         page: "sc_" + sc.id,
         type: "file",
         label: "Validation document, " + it[0],
-        src: green ? "ngf" : "state",
-        value: green
-          ? `NGF evidence on file (${currentYear - 1} edition)`
-          : undefined,
+        src: "state",
       });
     });
   });
@@ -634,7 +662,7 @@ export function createInitialPortalState(
       type: c.unit === "%" ? "pct" : "int",
       label: c.label,
       src: "ngf",
-      value: c.v,
+      sample: c.v,
       tip:
         (c.tip ? c.tip + " " : "") +
         (c.op ? "Target " + c.op + c.t + "%. " : "") +
@@ -647,15 +675,14 @@ export function createInitialPortalState(
     page: "p16",
     type: "check",
     req: true,
-    label:
-      "I have reviewed these indicators and commented where state records differ",
+    label: "I have reviewed the pre-filled figures on this page",
   });
   SHP_OUTCOMES.forEach((c) =>
     reg("out_" + c.id, {
       page: "p17",
       label: c.label,
       src: "ngf",
-      value: c.v,
+      sample: c.v,
       tip:
         c.src === "Survey"
           ? "Survey indicator: DHIS2 cannot supply it."
@@ -666,25 +693,13 @@ export function createInitialPortalState(
     page: "p17",
     type: "check",
     req: true,
-    label:
-      "I have reviewed these indicators and commented where state records differ",
+    label: "I have reviewed the pre-filled figures on this page",
   });
 
-  // Dynamic rows (Flagship Projects & Partners)
-  let seq = 0;
+  // Dynamic rows (Flagship Projects & Partners — hydrated per state from previous edition backend records)
+  const seq = 0;
   const flRows: DynamicRow[] = [];
-  SHP_FLAGSHIPS.forEach((pre) => {
-    const k = "f" + ++seq;
-    flRows.push({ k, ngf: true });
-    registerFlagshipFields(reg, k, true, pre);
-  });
-
   const prRows: DynamicRow[] = [];
-  SHP_PARTNER_ROWS.forEach((pre) => {
-    const k = "r" + ++seq;
-    prRows.push({ k, ngf: true });
-    registerPartnerFields(reg, k, true, pre);
-  });
 
   const initialState: ShpPortalState = {
     status: "draft",
@@ -860,6 +875,12 @@ export function registerPartnerFields(
     type: "year",
     label: "Year partner started (optional)",
   });
+  reg(b + "end", {
+    page: "p19",
+    sec: "inn",
+    type: "year",
+    label: "Year completed (optional)",
+  });
 }
 
 export function isFieldFilled(
@@ -870,6 +891,11 @@ export function isFieldFilled(
   if (f.type === "check") return v === true;
   if (f.type === "lgas") return Array.isArray(v) && v.length > 0;
   if (f.type === "int" || f.type === "year") return isNum(v);
+  if (f.type === "area") {
+    const str = String(v ?? "").trim();
+    if (!str || str === "Others:" || str === "Other, specify") return false;
+    return true;
+  }
   return v !== undefined && v !== null && String(v).trim() !== "";
 }
 
@@ -915,6 +941,7 @@ export interface ComputedShpValues {
 export function computeShpCalc(
   values: Record<string, FieldValue>,
   fields: Record<string, ShpFieldDef>,
+  stateLgas: LgaListItem[] = SHP_LGAS,
 ): ComputedShpValues {
   const numv = (id: string): number | null =>
     isNum(values[id]) ? (values[id] as number) : null;
@@ -939,14 +966,14 @@ export function computeShpCalc(
   }
 
   let lpop = 0;
-  let lpopAll = true;
+  let lpopAll = stateLgas.length > 0;
   let wards = 0;
-  let wardsAll = true;
+  let wardsAll = stateLgas.length > 0;
   let htr = 0;
   let lfac = 0;
-  let lfacAll = true;
+  let lfacAll = stateLgas.length > 0;
 
-  SHP_LGAS.forEach((l) => {
+  stateLgas.forEach((l) => {
     const p = numv("lpop_" + l.id);
     const w = numv("lwd_" + l.id);
     const h = numv("lhtr_" + l.id);
@@ -1054,9 +1081,16 @@ export function runShpChecks(
   fields: Record<string, ShpFieldDef>,
   sections: ShpSectionDef[],
   previousBaseline?: PreviousPopulationBaseline | null,
+  stateLgas?: LgaListItem[],
 ): { E: ShpCheckIssue[]; W: ShpCheckIssue[]; C: ComputedShpValues } {
   const { values, rows } = portalState;
-  const C = computeShpCalc(values, fields);
+  const activeLgas =
+    stateLgas && stateLgas.length > 0
+      ? stateLgas
+      : previousBaseline?.lgas && previousBaseline.lgas.length > 0
+        ? previousBaseline.lgas
+        : SHP_LGAS;
+  const C = computeShpCalc(values, fields, activeLgas);
   const E: ShpCheckIssue[] = [];
   const W: ShpCheckIssue[] = [];
 
@@ -1104,7 +1138,7 @@ export function runShpChecks(
     });
   }
 
-  SHP_LGAS.forEach((l) => {
+  activeLgas.forEach((l) => {
     const prevPop = previousBaseline?.lpop?.[l.id];
     const curPop = numv("lpop_" + l.id);
     if (isNum(prevPop) && curPop !== null && curPop < prevPop) {
@@ -1124,10 +1158,10 @@ export function runShpChecks(
     }
   });
 
-  if (tp !== null && C.lpopAll && C.lpop !== tp) {
+  if (tp !== null && C.lpopAll && C.lpop !== tp && activeLgas.length > 0) {
     E.push({
       pid: "p2",
-      fid: "lpop_" + SHP_LGAS[0].id,
+      fid: "lpop_" + activeLgas[0].id,
       msg:
         "Population by LGA adds up to " +
         fmt(C.lpop) +
@@ -1136,7 +1170,7 @@ export function runShpChecks(
     });
   }
 
-  SHP_LGAS.forEach((l) => {
+  activeLgas.forEach((l) => {
     const w = numv("lwd_" + l.id);
     const h = numv("lhtr_" + l.id);
     if (w !== null && h !== null && h > w) {
@@ -1154,23 +1188,34 @@ export function runShpChecks(
     }
   });
 
-  if (C.wardsAll && C.wards !== SHP_FIXED.wards) {
+  const expectedWards = numv("nward");
+  if (
+    expectedWards !== null &&
+    C.wardsAll &&
+    C.wards !== expectedWards &&
+    activeLgas.length > 0
+  ) {
     W.push({
       pid: "p2",
-      fid: "lwd_" + SHP_LGAS[0].id,
+      fid: "lwd_" + activeLgas[0].id,
       msg:
         "Wards by LGA add up to " +
         fmt(C.wards) +
         ", not the state total of " +
-        SHP_FIXED.wards,
+        expectedWards,
       rec: true,
     });
   }
 
-  if (C.fac_tot !== null && C.lfacAll && C.lfac !== C.fac_tot) {
+  if (
+    C.fac_tot !== null &&
+    C.lfacAll &&
+    C.lfac !== C.fac_tot &&
+    activeLgas.length > 0
+  ) {
     W.push({
       pid: "p4",
-      fid: "lfac_" + SHP_LGAS[0].id,
+      fid: "lfac_" + activeLgas[0].id,
       msg:
         "Facilities by LGA add up to " +
         fmt(C.lfac) +
@@ -1269,6 +1314,7 @@ export function runShpChecks(
 export function formatShownValue(
   f: ShpFieldDef | undefined,
   v: FieldValue,
+  stateLgaCount: number = SHP_LGAS.length,
 ): string {
   if (!f) return "";
   if (f.type === "money") return naira(v);
@@ -1282,7 +1328,7 @@ export function formatShownValue(
   if (f.type === "int") return fmt(v);
   if (f.type === "check") return v ? "Confirmed" : "Not confirmed";
   if (f.type === "lgas") {
-    return (Array.isArray(v) ? v.length : 0) + " of " + SHP_LGAS.length + " LGAs";
+    return (Array.isArray(v) ? v.length : 0) + " of " + stateLgaCount + " LGAs";
   }
   return v == null ? "" : String(v);
 }

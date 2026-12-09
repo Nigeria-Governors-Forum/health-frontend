@@ -2,7 +2,8 @@
 
 import React from "react";
 import { SHP_OUTCOMES } from "../../data/shpData";
-import { fmt } from "../../data/shpEngine";
+import { fmt, isNum } from "../../data/shpEngine";
+import { useOfficialPortal } from "../../context/OfficialPortalContext";
 import {
   CommentButton,
   FieldLabel,
@@ -15,6 +16,7 @@ export default function Page17HealthOutcomes({
 }: {
   preview?: boolean;
 }) {
+  const { portalState } = useOfficialPortal();
   return (
     <PageFrame
       pid="p17"
@@ -24,6 +26,8 @@ export default function Page17HealthOutcomes({
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
         {SHP_OUTCOMES.map((c) => {
           const id = `out_${c.id}`;
+          const raw = portalState.values[id];
+          const val = isNum(raw) ? raw : null;
           return (
             <div
               key={id}
@@ -37,8 +41,14 @@ export default function Page17HealthOutcomes({
                 />
               </span>
               <FieldLabel id={id} text={c.label} />
-              <b className="text-[28px] font-bold text-[#0B3D17] tabular-nums">
-                {fmt(c.v)}
+              <b
+                className={`tabular-nums ${
+                  val === null
+                    ? "text-base font-medium text-[#55615B]"
+                    : "text-[28px] font-bold text-[#0B3D17]"
+                }`}
+              >
+                {val === null ? "Not reported" : fmt(val)}
               </b>
               <span
                 className={`inline-block text-[11px] font-bold rounded-full px-2 py-0.5 mt-1 ${

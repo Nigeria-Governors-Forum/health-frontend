@@ -1,11 +1,7 @@
 "use client";
 
 import React from "react";
-import {
-  SHP_QUOTA_PRINTED_TOTAL,
-  SHP_QUOTAS,
-  SHP_TRAINING,
-} from "../../data/shpData";
+import { SHP_QUOTAS, SHP_TRAINING } from "../../data/shpData";
 import { fmt, isNum } from "../../data/shpEngine";
 import { useOfficialPortal } from "../../context/OfficialPortalContext";
 import {
@@ -24,7 +20,6 @@ export default function Page7TrainingInstitutions({
   const { portalState, calc } = useOfficialPortal();
   const numv = (id: string): number =>
     isNum(portalState.values[id]) ? (portalState.values[id] as number) : 0;
-  const quotaSum = SHP_QUOTAS.reduce((a, q) => a + (q[2] || 0), 0);
 
   return (
     <PageFrame
@@ -123,11 +118,6 @@ export default function Page7TrainingInstitutions({
               </tfoot>
             </table>
           </div>
-          <p className="text-sm text-[#55615B] mt-3">
-            Previous profile printed {fmt(SHP_QUOTA_PRINTED_TOTAL)}; listed
-            quotas add up to {fmt(quotaSum)}. Calculated totals prevent this
-            slip.
-          </p>
         </div>
       </div>
       <ShpInput id="rev_p7" preview={preview} />

@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { SHP_LGAS } from "../../data/shpData";
 import { fmt, isNum } from "../../data/shpEngine";
 import { useOfficialPortal } from "../../context/OfficialPortalContext";
 import {
@@ -17,7 +16,7 @@ export default function Page4FacilitiesLga({
 }: {
   preview?: boolean;
 }) {
-  const { portalState, calc } = useOfficialPortal();
+  const { portalState, stateLgas, calc } = useOfficialPortal();
 
   return (
     <PageFrame
@@ -38,7 +37,7 @@ export default function Page4FacilitiesLga({
             </tr>
           </thead>
           <tbody>
-            {SHP_LGAS.map((l, i) => {
+            {stateLgas.map((l, i) => {
               const rawPop = portalState.values[`lpop_${l.id}`];
               const lpop = isNum(rawPop) ? rawPop : null;
               const lden = calc.byKey["lden_" + l.id];

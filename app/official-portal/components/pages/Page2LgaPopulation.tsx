@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { SHP_FIXED, SHP_LGAS } from "../../data/shpData";
 import { fmt, isNum } from "../../data/shpEngine";
 import { useOfficialPortal } from "../../context/OfficialPortalContext";
 import {
@@ -19,6 +18,7 @@ export default function Page2LgaPopulation({
 }) {
   const {
     portalState,
+    stateLgas,
     calc,
     previousBaseline,
     locked,
@@ -27,8 +27,11 @@ export default function Page2LgaPopulation({
   const tp = isNum(portalState.values["tpop"])
     ? (portalState.values["tpop"] as number)
     : null;
+  const expectedWards = isNum(portalState.values["nward"])
+    ? (portalState.values["nward"] as number)
+    : null;
 
-  const lpopBelowBaseline = SHP_LGAS.filter((l) => {
+  const lpopBelowBaseline = stateLgas.filter((l) => {
     const prev = previousBaseline?.lpop?.[l.id];
     const cur = portalState.values[`lpop_${l.id}`];
     return isNum(prev) && isNum(cur) && cur < prev;
@@ -52,7 +55,7 @@ export default function Page2LgaPopulation({
     }
   }
 
-  const htrExceedsWards = SHP_LGAS.filter((l) => {
+  const htrExceedsWards = stateLgas.filter((l) => {
     const w = portalState.values[`lwd_${l.id}`];
     const h = portalState.values[`lhtr_${l.id}`];
     return isNum(w) && isNum(h) && h > w;
@@ -78,14 +81,9 @@ export default function Page2LgaPopulation({
             </tr>
           </thead>
           <tbody>
-            {SHP_LGAS.map((l, i) => {
+            {stateLgas.map((l, i) => {
               const flagged = calc.byKey["flag_" + l.id] === true;
               const share = calc.byKey["share_" + l.id];
-              const htrExceedsWards = SHP_LGAS.filter((l) => {
-                const w = portalState.values[`lwd_${l.id}`];
-                const h = portalState.values[`lhtr_${l.id}`];
-                return isNum(w) && isNum(h) && h > w;
-              });
 
               return (
                 <tr key={l.id}>
@@ -209,16 +207,16 @@ export default function Page2LgaPopulation({
           )}
         </div>
       )}
-      {calc.wardsAll && (
+      {calc.wardsAll && expectedWards !== null && (
         <div
-          className={`text-sm mt-2 px-3 py-2 rounded-lg ${calc.wards === SHP_FIXED.wards
+          className={`text-sm mt-2 px-3 py-2 rounded-lg ${calc.wards === expectedWards
             ? "text-[#155D27] font-semibold"
             : "text-[#7a5a06] bg-[#FFF3D1] font-semibold"
             }`}
         >
-          {calc.wards === SHP_FIXED.wards
-            ? `✓ Wards add up to the state total of ${SHP_FIXED.wards}.`
-            : `! Wards add up to ${fmt(calc.wards)}, not ${SHP_FIXED.wards}. Warning only.`}
+          {calc.wards === expectedWards
+            ? `✓ Wards add up to the state total of ${fmt(expectedWards)}.`
+            : `! Wards add up to ${fmt(calc.wards)}, not ${fmt(expectedWards)}. Warning only.`}
         </div>
       )}
 

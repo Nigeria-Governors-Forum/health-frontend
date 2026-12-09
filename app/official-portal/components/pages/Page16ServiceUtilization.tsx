@@ -16,14 +16,14 @@ export default function Page16ServiceUtilization({
 }: {
   preview?: boolean;
 }) {
-  const { portalState } = useOfficialPortal();
+  const { portalState, previousBaseline } = useOfficialPortal();
   const groups = Array.from(new Set(SHP_COVERAGE.map((c) => c.group)));
 
   return (
     <PageFrame
       pid="p16"
       preview={preview}
-      guide="NGF has pre-filled these indicators. Green meets the target, red does not. Comment on any indicator where your records differ."
+      guide="NGF has pre-filled these indicators from the 2025 dataset. Green meets the target, red does not. Comment on any indicator where your records differ."
     >
       {groups.map((g) => (
         <div key={g} className="mb-5">
@@ -60,14 +60,20 @@ export default function Page16ServiceUtilization({
                   <FieldLabel id={id} text={c.label} />
                   <b
                     className={`text-[30px] font-bold tabular-nums ${
-                      ok === null
-                        ? "text-[#0B3D17]"
-                        : ok
-                          ? "text-[#1E6B1E]"
-                          : "text-[#D62828]"
+                      v === null
+                        ? "text-[#55615B] text-base font-medium"
+                        : ok === null
+                          ? "text-[#0B3D17]"
+                          : ok
+                            ? "text-[#1E6B1E]"
+                            : "text-[#D62828]"
                     }`}
                   >
-                    {c.unit === "%" ? `${c.v}%` : fmt(c.v)}
+                    {v === null
+                      ? "Not reported"
+                      : c.unit === "%"
+                        ? `${v}%`
+                        : fmt(v)}
                   </b>
                   {c.op && (
                     <span className="text-[13px] text-[#55615B]">
@@ -82,9 +88,15 @@ export default function Page16ServiceUtilization({
                         : "bg-[#EEF6EC] text-[#017F01]"
                     }`}
                   >
-                    {c.src === "Survey"
-                      ? "Survey indicator"
-                      : "NGF pre-filled: DHIS2"}
+                    {previousBaseline?.coverageMeta?.[id]?.source
+                      ? `NGF pre-filled: ${previousBaseline.coverageMeta[id].source}${
+                          previousBaseline.coverageMeta[id].calendarYear
+                            ? ` (${previousBaseline.coverageMeta[id].calendarYear})`
+                            : ""
+                        }`
+                      : c.src === "Survey"
+                        ? "Survey indicator"
+                        : "NGF pre-filled: DHIS2"}
                   </span>
                 </div>
               );
