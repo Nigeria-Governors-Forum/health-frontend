@@ -385,6 +385,21 @@ interface OfficialPortalContextType {
   setContactModalOpen: (open: boolean) => void;
   docPreviewName: string | null;
   setDocPreviewName: (name: string | null) => void;
+  docPreview: {
+    name: string;
+    url?: string | null;
+    fieldId?: string | null;
+    blobUrl?: string | null;
+    contentType?: string | null;
+    loading?: boolean;
+    error?: string | null;
+  } | null;
+  openDocumentPreview: (opts: {
+    name: string;
+    url?: string | null;
+    fieldId?: string | null;
+  }) => Promise<void>;
+  closeDocumentPreview: () => void;
   signOut: () => void;
 }
 
@@ -447,13 +462,87 @@ export function OfficialPortalProvider({
   const [mdaModalOpen, setMdaModalOpen] = useState(false);
   const [notificationsModalOpen, setNotificationsModalOpen] = useState(false);
   const [dictionaryModalOpen, setDictionaryModalOpen] = useState(false);
+  const currentYear = new Date().getFullYear();
   const [contactModalOpen, setContactModalOpen] = useState(false);
   const [docPreviewName, setDocPreviewName] = useState<string | null>(null);
+  const [docPreview, setDocPreview] = useState<{
+    name: string;
+    url?: string | null;
+    fieldId?: string | null;
+    blobUrl?: string | null;
+    contentType?: string | null;
+    loading?: boolean;
+    error?: string | null;
+  } | null>(null);
+
+  const closeDocumentPreview = useCallback(() => {
+    setDocPreview((prev) => {
+      if (prev?.blobUrl) {
+        URL.revokeObjectURL(prev.blobUrl);
+      }
+      return null;
+    });
+    setDocPreviewName(null);
+  }, []);
+
+  const openDocumentPreview = useCallback(
+    async (opts: {
+      name: string;
+      url?: string | null;
+      fieldId?: string | null;
+    }) => {
+      setDocPreview((prev) => {
+        if (prev?.blobUrl) {
+          URL.revokeObjectURL(prev.blobUrl);
+        }
+        return {
+          name: opts.name,
+          url: opts.url,
+          fieldId: opts.fieldId,
+          loading: true,
+          error: null,
+        };
+      });
+      try {
+        const qs = new URLSearchParams({
+          state: activeStateRef.current,
+          year: String(currentYear),
+          ...(opts.fieldId ? { fieldId: opts.fieldId } : {}),
+          ...(opts.url ? { url: opts.url } : {}),
+        });
+        const res = await httpClient.getBlob(
+          `${Endpoints.shpSubmissions.viewDocument}?${qs.toString()}`,
+        );
+        const blobUrl = URL.createObjectURL(res.blob);
+        setDocPreview((prev) =>
+          prev
+            ? {
+                ...prev,
+                blobUrl,
+                contentType: res.contentType,
+                loading: false,
+                error: null,
+              }
+            : null,
+        );
+      } catch (err: any) {
+        setDocPreview((prev) =>
+          prev
+            ? {
+                ...prev,
+                loading: false,
+                error: err?.message || "Unable to load document preview.",
+              }
+            : null,
+        );
+      }
+    },
+    [currentYear],
+  );
   const [commentsLoading, setCommentsLoading] = useState(false);
   const [previousBaseline, setPreviousBaseline] =
     useState<PreviousPopulationBaseline | null>(null);
 
-  const currentYear = new Date().getFullYear();
   const userRole = user?.portalView || user?.role || "";
   const isNational = useMemo(
     () =>
@@ -1938,6 +2027,9 @@ export function OfficialPortalProvider({
         setContactModalOpen,
         docPreviewName,
         setDocPreviewName,
+        docPreview,
+        openDocumentPreview,
+        closeDocumentPreview,
         signOut,
       }}
     >

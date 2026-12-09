@@ -125,8 +125,8 @@ export default function ScorecardPageView({
       {sc.id === "hi" && (() => {
         const hasCov = calc.ins_cov !== null && Number.isFinite(calc.ins_cov);
         const rawPct = hasCov ? Math.min(100, Math.max(0, calc.ins_cov as number)) : 0;
-        const covPct = Math.round(rawPct * 10) / 10;
-        const notCovPct = Math.round((100 - covPct) * 10) / 10;
+        const covPct = Math.round(rawPct);
+        const notCovPct = Math.max(0, 100 - covPct);
 
         // Donut geometry: starts at 3 o'clock (0 rad) going clockwise, matching the diagram
         const cx = 150;

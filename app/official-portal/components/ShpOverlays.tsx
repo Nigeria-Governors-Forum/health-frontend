@@ -63,6 +63,8 @@ export default function ShpOverlays() {
     setContactModalOpen,
     docPreviewName,
     setDocPreviewName,
+    docPreview,
+    closeDocumentPreview,
   } = useOfficialPortal();
 
   const [drawerText, setDrawerText] = useState("");
@@ -150,6 +152,7 @@ export default function ShpOverlays() {
         setDictionaryModalOpen(false);
         setContactModalOpen(false);
         setDocPreviewName(null);
+        closeDocumentPreview();
       }
     };
     window.addEventListener("keydown", handleEsc);
@@ -162,6 +165,7 @@ export default function ShpOverlays() {
     setDictionaryModalOpen,
     setContactModalOpen,
     setDocPreviewName,
+    closeDocumentPreview,
   ]);
 
   const activePageMeta = allPagesMap[activePage];
@@ -1221,46 +1225,100 @@ export default function ShpOverlays() {
       )}
 
       {/* Validation Document Preview Modal */}
-      {docPreviewName && (
+      {(docPreview || docPreviewName) && (
         <div
-          className="fixed inset-0 z-50 grid place-items-center bg-[#0B1E10]/45 p-4"
-          onClick={() => setDocPreviewName(null)}
+          className="fixed inset-0 z-50 grid place-items-center bg-[#0B1E10]/55 p-4"
+          onClick={closeDocumentPreview}
         >
           <div
-            className="bg-white rounded-[14px] w-full max-w-[460px] shadow-2xl"
+            className={`bg-white rounded-[14px] w-full shadow-2xl flex flex-col max-h-[90vh] ${
+              docPreview ? "max-w-4xl" : "max-w-[460px]"
+            }`}
             role="dialog"
             aria-modal="true"
             aria-label="Validation document"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-5 py-4 border-b border-[#D7DFD9]">
-              <h3 className="text-lg font-bold text-[#0B3D17]">
-                Validation document
-              </h3>
-              <button
-                type="button"
-                aria-label="Close"
-                onClick={() => setDocPreviewName(null)}
-                className="w-10 h-10 rounded-full bg-[#EEF6EC] text-[#0B3D17] text-2xl leading-none cursor-pointer"
-              >
-                ×
-              </button>
-            </div>
-            <div className="p-5 text-sm space-y-3">
-              <p className="font-bold text-[#0B3D17] break-all">{docPreviewName}</p>
-              {/^https?:\/\//i.test(docPreviewName) ? (
-                <a
-                  href={docPreviewName}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center rounded-[9px] bg-[#017F01] text-white font-bold px-3.5 py-2 text-sm hover:bg-[#016a01]"
-                >
-                  Open in new tab
-                </a>
-              ) : (
-                <p className="text-[#55615B]">
-                  Validation document reference recorded for this indicator.
+            <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-[#D7DFD9]">
+              <div className="min-w-0">
+                <h3 className="text-lg font-bold text-[#0B3D17]">
+                  Validation document
+                </h3>
+                <p className="text-xs text-[#55615B] truncate max-w-[520px]">
+                  {docPreview?.name || docPreviewName}
                 </p>
+              </div>
+              <div className="flex items-center gap-2">
+                {docPreview?.blobUrl && (
+                  <>
+                    <a
+                      href={docPreview.blobUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center rounded-[9px] bg-[#017F01] text-white font-bold px-3 py-1.5 text-xs hover:bg-[#016a01]"
+                    >
+                      Open in new tab
+                    </a>
+                    <a
+                      href={docPreview.blobUrl}
+                      download={docPreview.name}
+                      className="inline-flex items-center rounded-[9px] bg-[#EEF6EC] text-[#0B3D17] font-bold px-3 py-1.5 text-xs border border-[#CBE0CC] hover:bg-[#DFF0DF]"
+                    >
+                      Download
+                    </a>
+                  </>
+                )}
+                <button
+                  type="button"
+                  aria-label="Close"
+                  onClick={closeDocumentPreview}
+                  className="w-9 h-9 rounded-full bg-[#EEF6EC] text-[#0B3D17] text-2xl leading-none cursor-pointer"
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+            <div className="p-5 text-sm overflow-auto flex-1">
+              {docPreview ? (
+                docPreview.loading ? (
+                  <div className="py-16 flex flex-col items-center justify-center gap-2 text-[#55615B]">
+                    <div className="w-7 h-7 rounded-full border-[3px] border-[#017F01]/25 border-t-[#017F01] animate-spin" />
+                    <span className="font-medium">Loading document...</span>
+                  </div>
+                ) : docPreview.error ? (
+                  <div className="rounded-lg bg-[#FFF7F6] border border-[#C62828]/30 p-4 text-[#C62828] font-medium">
+                    {docPreview.error}
+                  </div>
+                ) : docPreview.blobUrl ? (
+                  docPreview.contentType?.startsWith("image/") ? (
+                    <img
+                      src={docPreview.blobUrl}
+                      alt={docPreview.name}
+                      className="max-h-[72vh] mx-auto rounded-lg object-contain border border-[#D7DFD9]"
+                    />
+                  ) : docPreview.contentType?.includes("pdf") ||
+                    docPreview.name.toLowerCase().endsWith(".pdf") ? (
+                    <iframe
+                      src={docPreview.blobUrl}
+                      title={docPreview.name}
+                      className="w-full h-[72vh] rounded-lg border border-[#D7DFD9]"
+                    />
+                  ) : (
+                    <div className="py-10 text-center space-y-3">
+                      <p className="font-bold text-[#0B3D17]">{docPreview.name}</p>
+                      <p className="text-[#55615B]">
+                        Inline preview is unavailable for this file format. Use the buttons above to open or download it.
+                      </p>
+                    </div>
+                  )
+                ) : null
+              ) : (
+                <div className="space-y-2">
+                  <p className="font-bold text-[#0B3D17] break-all">{docPreviewName}</p>
+                  <p className="text-[#55615B]">
+                    Validation document reference recorded for this indicator.
+                  </p>
+                </div>
               )}
             </div>
           </div>

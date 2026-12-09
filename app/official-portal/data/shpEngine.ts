@@ -1046,15 +1046,20 @@ export function computeShpCalc(
   const q_tot = SHP_QUOTAS.reduce((a, _, i) => a + (numv("q" + i) || 0), 0);
 
   let ins = 0;
-  let insAll = true;
+  let hasInsAny = false;
   SHP_INSURANCE.forEach((_, i) => {
     const n = numv("ins" + i);
-    if (n === null && fields["ins" + i]?.req) insAll = false;
-    ins += n || 0;
+    if (n !== null) {
+      hasInsAny = true;
+      ins += n;
+    }
   });
 
-  const ins_tot = insAll ? ins : null;
-  const ins_cov = ins_tot !== null && tp ? (ins_tot / tp) * 100 : null;
+  const ins_tot = hasInsAny ? ins : null;
+  const ins_cov =
+    ins_tot !== null && tp && tp > 0
+      ? Number(((ins_tot / tp) * 100).toFixed(2))
+      : null;
 
   return {
     male,
@@ -1222,51 +1227,39 @@ export function runShpChecks(
 
   if (
     C.fac_tot !== null &&
-    C.lfacAll &&
-    C.lfac !== C.fac_tot &&
+    (C.lfac > C.fac_tot || (C.lfacAll && C.lfac !== C.fac_tot)) &&
     activeLgas.length > 0
   ) {
-    W.push({
+    E.push({
       pid: "p4",
       fid: "lfac_" + activeLgas[0].id,
       msg:
-        "Facilities by LGA add up to " +
-        fmt(C.lfac) +
-        ", not the total of " +
-        fmt(C.fac_tot),
-      rec: true,
+        C.lfac > C.fac_tot
+          ? "Facilities by LGA add up to " +
+            fmt(C.lfac) +
+            ", exceeding the total of " +
+            fmt(C.fac_tot)
+          : "Facilities by LGA add up to " +
+            fmt(C.lfac) +
+            ", not the total of " +
+            fmt(C.fac_tot),
     });
   }
 
   SHP_SERVICES.forEach((s) => {
     const n = numv("svc_" + s.id);
     if (n !== null && C.fac_tot !== null && n > C.fac_tot) {
-      if (s.group === "Essential services") {
-        E.push({
-          pid: "p5",
-          fid: "svc_" + s.id,
-          msg:
-            s.label +
-            " (" +
-            fmt(n) +
-            ") cannot exceed Total health facilities (" +
-            fmt(C.fac_tot) +
-            ")",
-        });
-      } else {
-        W.push({
-          pid: "p5",
-          fid: "svc_" + s.id,
-          msg:
-            s.label +
-            " (" +
-            fmt(n) +
-            ") is more than total facilities (" +
-            fmt(C.fac_tot) +
-            ")",
-          rec: true,
-        });
-      }
+      E.push({
+        pid: "p5",
+        fid: "svc_" + s.id,
+        msg:
+          s.label +
+          " (" +
+          fmt(n) +
+          ") cannot exceed Total health facilities (" +
+          fmt(C.fac_tot) +
+          ")",
+      });
     }
   });
 

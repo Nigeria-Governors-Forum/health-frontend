@@ -203,6 +203,7 @@ export function ShpInput({
     uploadDocument,
     setLgaPickerFieldId,
     setDocPreviewName,
+    openDocumentPreview,
     focusFieldId,
     setFocusFieldId,
     addComment,
@@ -268,14 +269,19 @@ export function ShpInput({
                 <span className="text-[13px] font-medium text-[#1C2421] truncate max-w-[180px]" title={docLabel}>
                   {docLabel}
                 </span>
-                <a
-                  href={docUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 bg-[#EEF6EC] text-[#017F01] border border-[#CBE0CC] rounded-md px-2.5 py-1 text-[13px] font-semibold hover:bg-[#DFF0DF] transition-colors"
+                <button
+                  type="button"
+                  onClick={() =>
+                    void openDocumentPreview({
+                      fieldId: id,
+                      url: docUrl,
+                      name: docLabel,
+                    })
+                  }
+                  className="inline-flex items-center gap-1 bg-[#EEF6EC] text-[#017F01] border border-[#CBE0CC] rounded-md px-2.5 py-1 text-[13px] font-semibold hover:bg-[#DFF0DF] transition-colors cursor-pointer"
                 >
                   View
-                </a>
+                </button>
               </>
             ) : (
               <button
@@ -574,14 +580,19 @@ export function ShpInput({
               >
                 {docLabel}
               </span>
-              <a
-                href={docUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center bg-[#EEF6EC] text-[#017F01] border border-[#CBE0CC] rounded-md px-2.5 py-1 text-[13px] font-semibold hover:bg-[#DFF0DF] transition-colors"
+              <button
+                type="button"
+                onClick={() =>
+                  void openDocumentPreview({
+                    fieldId: id,
+                    url: docUrl,
+                    name: docLabel,
+                  })
+                }
+                className="inline-flex items-center bg-[#EEF6EC] text-[#017F01] border border-[#CBE0CC] rounded-md px-2.5 py-1 text-[13px] font-semibold hover:bg-[#DFF0DF] transition-colors cursor-pointer"
               >
                 View
-              </a>
+              </button>
             </div>
           ) : (
             <button
@@ -802,8 +813,10 @@ export function PageFrame({
 export function PageFooterNav({ pid }: { pid: string }) {
   const {
     user,
+    portalState,
     visibleSections,
     allPagesMap,
+    calc,
     canEditSection,
     savePage,
     goToPage,
@@ -816,6 +829,47 @@ export function PageFooterNav({ pid }: { pid: string }) {
   const list = visibleSections.flatMap((s) => s.pages);
   const idx = list.findIndex((p) => p.id === pid);
   const ed = canEditSection(page.sec);
+
+  let saveBlockError: string | null = null;
+  if (
+    ed &&
+    pid === "p4" &&
+    calc.fac_tot !== null &&
+    (calc.lfac > calc.fac_tot || (calc.lfacAll && calc.lfac !== calc.fac_tot))
+  ) {
+    saveBlockError =
+      calc.lfac > calc.fac_tot
+        ? `Facilities by LGA add up to ${fmt(calc.lfac)}, exceeding the total of ${fmt(calc.fac_tot)}. Totals must match before saving.`
+        : `Facilities by LGA add up to ${fmt(calc.lfac)}, not ${fmt(calc.fac_tot)}. Totals must match before saving.`;
+  } else if (ed && pid === "p5" && calc.fac_tot !== null) {
+    const overMaxServices = SHP_SERVICES.filter((s) => {
+      const val = portalState.values[`svc_${s.id}`];
+      return isNum(val) && val > calc.fac_tot!;
+    });
+    if (overMaxServices.length > 0) {
+      saveBlockError = `Service count cannot exceed Total health facilities (${fmt(calc.fac_tot)}) for: ${overMaxServices.map((s) => s.label).join(", ")}.`;
+    }
+  }
+
+  const isSaveDisabled = Boolean(saveBlockError);
+
+  const renderWithHoverError = (buttonEl: React.ReactNode) => {
+    if (!saveBlockError) return buttonEl;
+    return (
+      <span
+        className="relative inline-flex group"
+        title={saveBlockError}
+      >
+        {buttonEl}
+        <span
+          role="tooltip"
+          className="pointer-events-none invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-opacity duration-150 absolute bottom-full right-0 mb-2 z-50 w-72 rounded-lg bg-[#C62828] px-3 py-2 text-xs font-semibold text-white shadow-lg leading-snug"
+        >
+          ! {saveBlockError}
+        </span>
+      </span>
+    );
+  };
 
   return (
     <div className="pt-2">
@@ -833,48 +887,71 @@ export function PageFooterNav({ pid }: { pid: string }) {
         )}
 
         <div className="flex flex-wrap items-center gap-2">
-          {ed && (
-            <button
-              type="button"
-              onClick={() => {
-                savePage(pid);
-                toast.success(
-                  `Saved: ${page.title}. You can come back to it at any time.`,
-                );
-              }}
-              className="min-h-[44px] rounded-[9px] bg-white text-[#017F01] ring-1 ring-inset ring-[#017F01] font-bold px-4 py-2 text-sm hover:bg-[#EEF6EC] cursor-pointer"
-            >
-              Save page
-            </button>
-          )}
+          {ed &&
+            renderWithHoverError(
+              <button
+                type="button"
+                disabled={isSaveDisabled}
+                onClick={() => {
+                  if (isSaveDisabled) return;
+                  savePage(pid);
+                  toast.success(
+                    `Saved: ${page.title}. You can come back to it at any time.`,
+                  );
+                }}
+                className={`min-h-[44px] rounded-[9px] font-bold px-4 py-2 text-sm ${
+                  isSaveDisabled
+                    ? "bg-gray-100 text-gray-400 ring-1 ring-inset ring-gray-300 cursor-not-allowed"
+                    : "bg-white text-[#017F01] ring-1 ring-inset ring-[#017F01] hover:bg-[#EEF6EC] cursor-pointer"
+                }`}
+              >
+                Save page
+              </button>,
+            )}
           {idx >= 0 && idx < list.length - 1 ? (
-            <button
-              type="button"
-              onClick={() => {
-                if (ed) {
-                  savePage(pid);
-                  toast.success(`Saved: ${page.title}`);
-                }
-                goToPage(list[idx + 1].id);
-              }}
-              className="min-h-[44px] rounded-[9px] bg-[#017F01] text-white font-bold px-5 py-2 text-sm hover:bg-[#016a01] cursor-pointer"
-            >
-              {ed ? "Save and continue" : "Next page"}
-            </button>
+            renderWithHoverError(
+              <button
+                type="button"
+                disabled={ed && isSaveDisabled}
+                onClick={() => {
+                  if (ed && isSaveDisabled) return;
+                  if (ed) {
+                    savePage(pid);
+                    toast.success(`Saved: ${page.title}`);
+                  }
+                  goToPage(list[idx + 1].id);
+                }}
+                className={`min-h-[44px] rounded-[9px] font-bold px-5 py-2 text-sm ${
+                  ed && isSaveDisabled
+                    ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                    : "bg-[#017F01] text-white hover:bg-[#016a01] cursor-pointer"
+                }`}
+              >
+                {ed ? "Save and continue" : "Next page"}
+              </button>,
+            )
           ) : role === "dhprs" ? (
-            <button
-              type="button"
-              onClick={() => {
-                if (ed) {
-                  savePage(pid);
-                  toast.success(`Saved: ${page.title}`);
-                }
-                goToPage("submit");
-              }}
-              className="min-h-[44px] rounded-[9px] bg-[#017F01] text-white font-bold px-5 py-2 text-sm hover:bg-[#016a01] cursor-pointer"
-            >
-              Save and preview
-            </button>
+            renderWithHoverError(
+              <button
+                type="button"
+                disabled={ed && isSaveDisabled}
+                onClick={() => {
+                  if (ed && isSaveDisabled) return;
+                  if (ed) {
+                    savePage(pid);
+                    toast.success(`Saved: ${page.title}`);
+                  }
+                  goToPage("submit");
+                }}
+                className={`min-h-[44px] rounded-[9px] font-bold px-5 py-2 text-sm ${
+                  ed && isSaveDisabled
+                    ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                    : "bg-[#017F01] text-white hover:bg-[#016a01] cursor-pointer"
+                }`}
+              >
+                Save and preview
+              </button>,
+            )
           ) : null}
         </div>
       </div>

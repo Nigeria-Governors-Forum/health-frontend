@@ -87,18 +87,22 @@ export default function Page4FacilitiesLga({
           </tfoot>
         </table>
       </div>
-      {calc.fac_tot !== null && calc.lfacAll && (
+      {calc.fac_tot !== null && (calc.lfac > calc.fac_tot || calc.lfacAll) && (
         <div
-          className={`text-sm mt-2.5 px-3 py-2 rounded-lg font-semibold ${calc.lfac === calc.fac_tot
+          className={`text-sm mt-2.5 px-3 py-2 rounded-lg font-semibold ${calc.lfacAll && calc.lfac === calc.fac_tot
             ? "text-[#155D27]"
-            : "text-[#7a5a06] bg-[#FFF3D1]"
+            : "text-[#C62828] bg-[#FFF0EE] border border-[#C62828]/25"
             }`}
         >
-          {calc.lfac === calc.fac_tot
+          {calc.lfacAll && calc.lfac === calc.fac_tot
             ? `✓ Facilities by LGA add up to the total (${fmt(calc.fac_tot)}).`
-            : `! Facilities by LGA add up to ${fmt(calc.lfac)}, not ${fmt(
-              calc.fac_tot,
-            )}. Warning only.`}
+            : calc.lfac > calc.fac_tot
+              ? `! Facilities by LGA add up to ${fmt(calc.lfac)}, exceeding the total of ${fmt(
+                calc.fac_tot,
+              )}. Totals must match before saving.`
+              : `! Facilities by LGA add up to ${fmt(calc.lfac)}, not ${fmt(
+                calc.fac_tot,
+              )}. Totals must match before saving.`}
         </div>
       )}
     </PageFrame>

@@ -51,6 +51,33 @@ export const httpClient = {
   get: <T>(path: string, headers?: Record<string, string>) =>
     request<T>("GET", path, undefined, headers),
 
+  getBlob: async (
+    path: string,
+    headers: Record<string, string> = {},
+  ): Promise<{ blob: Blob; contentType: string }> => {
+    const apiUrl = getApiUrl();
+    const finalHeaders: Record<string, string> = { ...headers };
+    if (typeof window !== "undefined") {
+      const token =
+        sessionStorage.getItem("token") || localStorage.getItem("token");
+      if (token) {
+        finalHeaders.Authorization = `Bearer ${token}`;
+      }
+    }
+    const res = await fetch(`${apiUrl}${path}`, {
+      method: "GET",
+      headers: finalHeaders,
+    });
+    if (!res.ok) {
+      const errorText = await res.text();
+      throw new Error(`API error ${res.status}: ${errorText}`);
+    }
+    const blob = await res.blob();
+    const contentType =
+      res.headers.get("content-type") || blob.type || "application/octet-stream";
+    return { blob, contentType };
+  },
+
   post: <T>(path: string, body: unknown, headers?: Record<string, string>) =>
     request<T>("POST", path, body, headers),
 

@@ -81,6 +81,7 @@ export const Endpoints = {
     review: "/shp-submissions/review",
     upload: "/shp-submissions/upload",
     documents: "/shp-submissions/documents",
+    viewDocument: "/shp-submissions/view-document",
   },
   documents: {
     list: "/documents",
