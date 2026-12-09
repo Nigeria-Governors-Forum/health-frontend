@@ -200,6 +200,7 @@ export function ShpInput({
     isEditable,
     isMissing,
     setFieldValue,
+    uploadDocument,
     setLgaPickerFieldId,
     setDocPreviewName,
     focusFieldId,
@@ -212,6 +213,7 @@ export function ShpInput({
   const f = fields[id];
   const v = portalState.values[id];
   const [focusedInt, setFocusedInt] = useState<string | null>(null);
+  const [uploadingFile, setUploadingFile] = useState(false);
   const [highlighted, setHighlighted] = useState(false);
 
   useEffect(() => {
@@ -249,16 +251,41 @@ export function ShpInput({
       );
     }
     if (f.type === "file") {
+      const docMeta = portalState.documents?.[id];
+      const strVal = typeof v === "string" ? v : "";
+      const docUrl =
+        docMeta?.url || (/^https?:\/\//i.test(strVal) ? strVal : null);
+      const docLabel =
+        docMeta?.name ||
+        (docUrl
+          ? decodeURIComponent(docUrl.split("/").pop()?.split("?")[0] || "Document")
+          : strVal);
       return (
-        <div ref={elRef} id={`f-${id}`} className={ringCls}>
+        <div ref={elRef} id={`f-${id}`} className={`flex flex-wrap items-center gap-1.5 ${ringCls}`}>
           {v ? (
-            <button
-              type="button"
-              onClick={() => setDocPreviewName(String(v))}
-              className="bg-[#EEF6EC] text-[#017F01] rounded-md px-2.5 py-1 text-[13px] font-semibold text-left hover:underline cursor-pointer"
-            >
-              {String(v)}
-            </button>
+            docUrl ? (
+              <>
+                <span className="text-[13px] font-medium text-[#1C2421] truncate max-w-[180px]" title={docLabel}>
+                  {docLabel}
+                </span>
+                <a
+                  href={docUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 bg-[#EEF6EC] text-[#017F01] border border-[#CBE0CC] rounded-md px-2.5 py-1 text-[13px] font-semibold hover:bg-[#DFF0DF] transition-colors"
+                >
+                  View
+                </a>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setDocPreviewName(strVal)}
+                className="bg-[#EEF6EC] text-[#017F01] rounded-md px-2.5 py-1 text-[13px] font-semibold text-left hover:underline cursor-pointer"
+              >
+                {docLabel}
+              </button>
+            )
           ) : (
             <span className="text-[13px] text-[#55615B] italic">
               No document
@@ -522,6 +549,16 @@ export function ShpInput({
   }
 
   if (f.type === "file") {
+    const docMeta = portalState.documents?.[id];
+    const strVal = typeof v === "string" ? v : "";
+    const docUrl =
+      docMeta?.url || (/^https?:\/\//i.test(strVal) ? strVal : null);
+    const docLabel =
+      docMeta?.name ||
+      (docUrl
+        ? decodeURIComponent(docUrl.split("/").pop()?.split("?")[0] || "Document")
+        : strVal);
+
     return (
       <div
         ref={elRef}
@@ -529,31 +566,63 @@ export function ShpInput({
         className={`flex flex-wrap items-center gap-1.5 ${ringCls}`}
       >
         {v && (
-          <button
-            type="button"
-            onClick={() => setDocPreviewName(String(v))}
-            className="bg-[#EEF6EC] text-[#017F01] rounded-md px-2 py-1 text-[13px] font-semibold text-left hover:underline cursor-pointer"
-          >
-            {String(v)}
-          </button>
+          docUrl ? (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span
+                className="text-[13px] font-medium text-[#1C2421] truncate max-w-[160px]"
+                title={docLabel}
+              >
+                {docLabel}
+              </span>
+              <a
+                href={docUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center bg-[#EEF6EC] text-[#017F01] border border-[#CBE0CC] rounded-md px-2.5 py-1 text-[13px] font-semibold hover:bg-[#DFF0DF] transition-colors"
+              >
+                View
+              </a>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setDocPreviewName(strVal)}
+              className="bg-[#EEF6EC] text-[#017F01] rounded-md px-2 py-1 text-[13px] font-semibold text-left hover:underline cursor-pointer"
+            >
+              {docLabel}
+            </button>
+          )
         )}
         <label
-          className={`inline-block border-[1.5px] border-dashed rounded-lg px-2.5 py-1.5 font-semibold text-sm cursor-pointer whitespace-nowrap ${missing
-            ? "border-[#C62828] text-[#C62828] bg-[#FFF7F6]"
-            : "border-[#017F01] text-[#017F01] hover:bg-[#EEF6EC]"
-            }`}
+          className={`inline-block border-[1.5px] border-dashed rounded-lg px-2.5 py-1.5 font-semibold text-sm cursor-pointer whitespace-nowrap ${
+            uploadingFile
+              ? "opacity-60 pointer-events-none border-[#9AA39E] text-[#55615B]"
+              : missing
+                ? "border-[#C62828] text-[#C62828] bg-[#FFF7F6]"
+                : "border-[#017F01] text-[#017F01] hover:bg-[#EEF6EC]"
+          }`}
         >
-          {v ? "Replace" : "Upload document"}
+          {uploadingFile ? "Uploading..." : v ? "Replace" : "Upload document"}
           <input
             type="file"
+            disabled={uploadingFile}
             className="hidden"
-            onChange={(e) => {
+            onChange={async (e) => {
               const file = e.target.files?.[0];
-              if (file) {
-                setFieldValue(id, file.name);
-                toast.success(`Attached ${file.name}`);
+              e.target.value = "";
+              if (!file) return;
+              setUploadingFile(true);
+              try {
+                await uploadDocument(id, file);
+                toast.success(`Uploaded ${file.name}`);
                 void addComment;
                 void user;
+              } catch (err: any) {
+                toast.error(
+                  err?.message || `Failed to upload ${file.name}`,
+                );
+              } finally {
+                setUploadingFile(false);
               }
             }}
           />

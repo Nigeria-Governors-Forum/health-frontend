@@ -205,9 +205,21 @@ export interface PreviousPopulationBaseline {
   coverageMeta?: Record<string, BaselineCoverageMetaItem>;
 }
 
+export interface ShpDocumentEntry {
+  url: string;
+  name: string;
+  sectionId?: string | null;
+  pageId?: string | null;
+  publicId?: string | null;
+  mimeType?: string | null;
+  bytes?: number | null;
+  uploadedAt?: string | null;
+}
+
 export interface ShpPortalState {
   status: SubmissionStatus;
   values: Record<string, FieldValue>;
+  documents: Record<string, ShpDocumentEntry>;
   comments: ShpComment[];
   saved: Record<string, string>;
   approvals: Record<string, SectionApproval>;
@@ -473,7 +485,7 @@ export function createInitialPortalState(
   });
   reg("fac_10k", {
     page: "p3",
-    label: "Health facilities per Capital",
+    label: "Health facilities per Capita",
     src: "calc",
     tip: "Total facilities ÷ total population × 10,000, truncated to a whole number.",
   });
@@ -704,6 +716,7 @@ export function createInitialPortalState(
   const initialState: ShpPortalState = {
     status: "draft",
     values,
+    documents: {},
     comments: [],
     saved: {},
     approvals: {},

@@ -1246,11 +1246,22 @@ export default function ShpOverlays() {
                 ×
               </button>
             </div>
-            <div className="p-5 text-sm space-y-2">
-              <p className="font-bold text-[#0B3D17]">{docPreviewName}</p>
-              <p className="text-[#55615B]">
-                Validation document reference recorded for this indicator.
-              </p>
+            <div className="p-5 text-sm space-y-3">
+              <p className="font-bold text-[#0B3D17] break-all">{docPreviewName}</p>
+              {/^https?:\/\//i.test(docPreviewName) ? (
+                <a
+                  href={docPreviewName}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center rounded-[9px] bg-[#017F01] text-white font-bold px-3.5 py-2 text-sm hover:bg-[#016a01]"
+                >
+                  Open in new tab
+                </a>
+              ) : (
+                <p className="text-[#55615B]">
+                  Validation document reference recorded for this indicator.
+                </p>
+              )}
             </div>
           </div>
         </div>

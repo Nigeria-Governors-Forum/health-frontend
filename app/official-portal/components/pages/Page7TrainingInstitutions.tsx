@@ -45,10 +45,24 @@ export default function Page7TrainingInstitutions({
                     {t[0]}
                   </td>
                   <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-left">
-                    <ShpInput id={`tr${i}_pub`} preview={preview} />
+                    <div className="flex items-center gap-1.5">
+                      <ShpInput id={`tr${i}_pub`} preview={preview} />
+                      <CommentButton
+                        target={`f:tr${i}_pub`}
+                        label={`${t[0]} (Public)`}
+                        preview={preview}
+                      />
+                    </div>
                   </td>
                   <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-left">
-                    <ShpInput id={`tr${i}_pvt`} preview={preview} />
+                    <div className="flex items-center gap-1.5">
+                      <ShpInput id={`tr${i}_pvt`} preview={preview} />
+                      <CommentButton
+                        target={`f:tr${i}_pvt`}
+                        label={`${t[0]} (Private)`}
+                        preview={preview}
+                      />
+                    </div>
                   </td>
                   <td className="py-2 px-3 border-b border-dashed border-[#D7DFD9] text-left font-bold tabular-nums">
                     {fmt(numv(`tr${i}_pub`) + numv(`tr${i}_pvt`))}

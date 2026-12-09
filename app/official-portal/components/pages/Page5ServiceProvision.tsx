@@ -43,7 +43,13 @@ export default function Page5ServiceProvision({
             )}
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full border-separate border-spacing-0 text-[15px]">
+            <table className="w-full min-w-[640px] table-fixed border-separate border-spacing-0 text-[15px]">
+              <colgroup>
+                <col />
+                <col className="w-[170px]" />
+                <col className="w-[155px]" />
+                <col className="w-[60px]" />
+              </colgroup>
               <thead>
                 <tr>
                   <ThHeader text="Service(s)" />

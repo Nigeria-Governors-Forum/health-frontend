@@ -235,7 +235,7 @@ export function buildShpSections(stateName: string): ShpSectionDef[] {
             id: "sc_hs",
             title: "Health Security",
             chip: "6/6",
-            src: "To be confirmed",
+            src: "State Ministry of Health",
           },
         ],
       },
@@ -318,6 +318,7 @@ interface OfficialPortalContextType {
   isEditable: (fieldId: string, preview?: boolean) => boolean;
   isMissing: (fieldId: string) => boolean;
   setFieldValue: (fieldId: string, val: FieldValue) => void;
+  uploadDocument: (fieldId: string, file: File) => Promise<string>;
   savePage: (pageId: string) => void;
   addFlagshipRow: () => void;
   removeFlagshipRow: (k: string) => void;
@@ -452,7 +453,7 @@ export function OfficialPortalProvider({
   const [previousBaseline, setPreviousBaseline] =
     useState<PreviousPopulationBaseline | null>(null);
 
-  const currentYear = new Date().getFullYear() + 1;
+  const currentYear = new Date().getFullYear();
   const userRole = user?.portalView || user?.role || "";
   const isNational = useMemo(
     () =>
@@ -478,8 +479,8 @@ export function OfficialPortalProvider({
   );
 
   const initialBundle = useMemo(
-    () => createInitialPortalState(activeState, currentYear, stateLgas),
-    [activeState, currentYear, stateLgas],
+    () => createInitialPortalState(activeState, currentYear),
+    [activeState, currentYear],
   );
 
   const [portalState, setPortalState] = useState<ShpPortalState>(
@@ -489,13 +490,17 @@ export function OfficialPortalProvider({
     initialBundle.fields,
   );
 
+  const lastResetKeyRef = useRef(`${activeState}|${currentYear}`);
   useEffect(() => {
+    const nextKey = `${activeState}|${currentYear}`;
+    if (lastResetKeyRef.current === nextKey) return;
+    lastResetKeyRef.current = nextKey;
     setPortalState((prev) => ({
       ...initialBundle.state,
       comments: prev.comments,
     }));
     setFields(initialBundle.fields);
-  }, [initialBundle]);
+  }, [activeState, currentYear, initialBundle]);
 
   const portalStateRef = useRef(portalState);
   portalStateRef.current = portalState;
@@ -697,6 +702,10 @@ export function OfficialPortalProvider({
           ...prev,
           status: (sub.status as SubmissionStatus) || prev.status,
           values: mergedValues,
+          documents:
+            sub.documents && typeof sub.documents === "object"
+              ? sub.documents
+              : prev.documents,
           saved:
             sub.saved && typeof sub.saved === "object" ? sub.saved : prev.saved,
           approvals:
@@ -1241,6 +1250,47 @@ export function OfficialPortalProvider({
       };
     });
   }, []);
+
+  const uploadDocument = useCallback(
+    async (fieldId: string, file: File): Promise<string> => {
+      const fDef = fields[fieldId];
+      const form = new FormData();
+      form.append("file", file);
+      form.append("state", activeStateRef.current);
+      form.append("year", String(currentYear));
+      form.append("fieldId", fieldId);
+      if (fDef?.page) form.append("pageId", fDef.page);
+      if (fDef?.sec) form.append("sectionId", fDef.sec);
+
+      const res = await httpClient.postForm<{
+        url: string;
+        fileName: string;
+        fieldId: string;
+        pageId?: string | null;
+        sectionId?: string | null;
+        documents?: ShpPortalState["documents"];
+      }>(Endpoints.shpSubmissions.upload, form);
+
+      setPortalState((prev) => ({
+        ...prev,
+        values: {
+          ...prev.values,
+          [fieldId]: res.url,
+        },
+        documents: res.documents ?? {
+          ...prev.documents,
+          [fieldId]: {
+            url: res.url,
+            name: res.fileName || file.name,
+            pageId: res.pageId ?? fDef?.page ?? null,
+            sectionId: res.sectionId ?? fDef?.sec ?? null,
+          },
+        },
+      }));
+      return res.url;
+    },
+    [fields, currentYear],
+  );
 
   const removePartnerRow = useCallback((k: string) => {
     const prefix = "pr_" + k + "_";
@@ -1838,6 +1888,7 @@ export function OfficialPortalProvider({
         isEditable,
         isMissing,
         setFieldValue,
+        uploadDocument,
         savePage,
         addFlagshipRow,
         removeFlagshipRow,

@@ -326,8 +326,18 @@ export const SHP_SCORECARDS: ScorecardSeed[] = [
   {
     id: "hs",
     name: "Health Security",
-    source: "To be confirmed",
-    items: [],
+    source: "State Ministry of Health",
+    items: [
+      ["State JEE and five-year SAPHS", "R"],
+      ["Annual assessment and Annual Operational Plan", "R"],
+      ["Functional multisectoral PHEMC", "R"],
+      ["NCDC-recognised public health laboratory", "R"],
+      ["Epidemiology Unit with dedicated funding", "R"],
+      ["At least 50% of outbreaks meeting 7-1-7", "R"],
+      ["Intra-state specimen referral and transport", "R"],
+      ["Functional PHEOC", "R"],
+      ["Functional infectious disease treatment facility", "R"],
+    ],
   },
 ];
 

@@ -79,6 +79,8 @@ export const Endpoints = {
     submit: "/shp-submissions/submit",
     publish: "/shp-submissions/publish",
     review: "/shp-submissions/review",
+    upload: "/shp-submissions/upload",
+    documents: "/shp-submissions/documents",
   },
   documents: {
     list: "/documents",

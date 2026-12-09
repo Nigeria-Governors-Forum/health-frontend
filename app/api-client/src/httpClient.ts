@@ -54,6 +54,32 @@ export const httpClient = {
   post: <T>(path: string, body: unknown, headers?: Record<string, string>) =>
     request<T>("POST", path, body, headers),
 
+  postForm: async <T>(
+    path: string,
+    body: FormData,
+    headers: Record<string, string> = {},
+  ): Promise<T> => {
+    const apiUrl = getApiUrl();
+    const finalHeaders: Record<string, string> = { ...headers };
+    if (typeof window !== "undefined") {
+      const token =
+        sessionStorage.getItem("token") || localStorage.getItem("token");
+      if (token) {
+        finalHeaders.Authorization = `Bearer ${token}`;
+      }
+    }
+    const res = await fetch(`${apiUrl}${path}`, {
+      method: "POST",
+      headers: finalHeaders,
+      body,
+    });
+    if (!res.ok) {
+      const errorText = await res.text();
+      throw new Error(`API error ${res.status}: ${errorText}`);
+    }
+    return res.json();
+  },
+
   put: <T>(path: string, body: unknown, headers?: Record<string, string>) =>
     request<T>("PUT", path, body, headers),
 

@@ -37,7 +37,7 @@ export default function Page6HumanResource({
             <tr>
               <ThHeader text="Occupation" src="ngf" />
               <ThHeader text="Number" src="state" />
-              <ThHeader text="Density per 10,000 pop." src="calc" />
+              <ThHeader text="Density per 10,000 population" src="calc" />
               <th className="bg-[#0B3D17] rounded-tr-[10px]" />
             </tr>
           </thead>
