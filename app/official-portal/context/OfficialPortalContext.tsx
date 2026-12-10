@@ -897,28 +897,16 @@ export function OfficialPortalProvider({
   useEffect(() => {
     let active = true;
     const verifySession = async () => {
-      const token =
-        typeof window !== "undefined"
-          ? sessionStorage.getItem("token") || localStorage.getItem("token")
-          : null;
-
-      if (!token) {
-        router.replace("/official-login");
-        return;
-      }
-
-      if (!sessionStorage.getItem("token")) {
-        sessionStorage.setItem("token", token);
-      }
-
       try {
         const profile = await httpClient.get<OfficialUser>(
           Endpoints.auth.profile,
         );
         if (!active) return;
         setUser(profile);
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        sessionStorage.removeItem("token");
         sessionStorage.setItem("user", JSON.stringify(profile));
-        localStorage.setItem("user", JSON.stringify(profile));
 
         const initialStateName =
           profile.state && profile.state !== "All" ? profile.state : "Abia";
@@ -947,7 +935,8 @@ export function OfficialPortalProvider({
         console.error("Failed to verify official session:", err);
         if (!active) return;
         sessionStorage.clear();
-        localStorage.clear();
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
         toast.error("Your session expired. Please sign in again.");
         router.replace("/official-login");
       } finally {
@@ -1938,8 +1927,10 @@ export function OfficialPortalProvider({
   );
 
   const signOut = () => {
+    void httpClient.post(Endpoints.auth.logout, {}).catch(() => null);
     sessionStorage.clear();
-    localStorage.clear();
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
     router.replace("/official-login");
   };
 

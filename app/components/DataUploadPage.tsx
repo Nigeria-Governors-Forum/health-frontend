@@ -109,6 +109,7 @@ const UploadPage = ({
         `${getApiUrl()}/user/data/${year}`,
         {
           method: "POST",
+          credentials: "include",
           body: formData,
         }
       );

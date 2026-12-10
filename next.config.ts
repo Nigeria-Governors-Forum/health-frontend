@@ -17,6 +17,19 @@ const nextConfig: NextConfig = {
 
     return config;
   },
+  async rewrites() {
+    const apiBase = (
+      process.env.NEXT_PUBLIC_API_URL || "http://localhost:7200/api/v1"
+    )
+      .trim()
+      .replace(/\/+$/, "");
+    return [
+      {
+        source: "/api/backend/:path*",
+        destination: `${apiBase}/:path*`,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

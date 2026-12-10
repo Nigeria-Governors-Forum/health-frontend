@@ -54,17 +54,16 @@ export default function OfficialLoginPage() {
 
     try {
       const result = await httpClient.post<{
-        access_token: string;
         user: OfficialUser;
       }>(Endpoints.auth.officialLogin, {
         email: email.trim(),
         password,
       });
 
-      sessionStorage.setItem("token", result.access_token);
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      sessionStorage.removeItem("token");
       sessionStorage.setItem("user", JSON.stringify(result.user));
-      localStorage.setItem("token", result.access_token);
-      localStorage.setItem("user", JSON.stringify(result.user));
 
       toast.success(
         `Signed in as ${result.user.username} (${result.user.roleLabel})`,

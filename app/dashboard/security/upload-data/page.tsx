@@ -334,17 +334,11 @@ const SecurityUploadPage = () => {
     setUploading(true);
     setUploadResult(null);
     try {
-      const token = typeof window !== "undefined" ? sessionStorage.getItem("token") : null;
-      const headers: Record<string, string> = {};
-      if (token) {
-        headers.Authorization = `Bearer ${token}`;
-      }
-
       const response = await fetch(
         `${apiUrl}${Endpoints.threatAssessment.upload(year)}`,
         {
           method: "POST",
-          headers,
+          credentials: "include",
           body: formData,
         },
       );

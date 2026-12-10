@@ -8,6 +8,7 @@ import {
   useEffect,
   ReactNode,
 } from "react";
+import { Endpoints, httpClient } from "../api-client/src";
 
 export const formatNumber = (num: number): string => {
   return num.toLocaleString("en-US");
@@ -36,27 +37,35 @@ export function TopbarFiltersProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    let userProfile = sessionStorage.getItem("user");
-    if (!userProfile) {
-      userProfile = localStorage.getItem("user");
-      if (userProfile) {
-        sessionStorage.setItem("user", userProfile);
+    let active = true;
+    const loadProfile = async () => {
+      const cached = sessionStorage.getItem("user");
+      if (cached) {
+        try {
+          const parsedUserProfile = JSON.parse(cached);
+          if (parsedUserProfile && Object.keys(parsedUserProfile).length > 0) {
+            setSelectedState(parsedUserProfile.state || "");
+            return;
+          }
+        } catch {
+          // Fall through to profile check
+        }
       }
-    }
-    if (!userProfile) {
-      router.push("/");
-      return;
-    }
-
-    try {
-      const parsedUserProfile = JSON.parse(userProfile);
-      if (Object.keys(parsedUserProfile).length === 0) {
-        router.push("/");
+      try {
+        const profile = await httpClient.get<Record<string, any>>(
+          Endpoints.auth.profile,
+        );
+        if (!active) return;
+        sessionStorage.setItem("user", JSON.stringify(profile));
+        setSelectedState(profile?.state || "");
+      } catch {
+        if (active) router.push("/");
       }
-      setSelectedState(parsedUserProfile.state || "");
-    } catch {
-      router.push("/");
-    }
+    };
+    void loadProfile();
+    return () => {
+      active = false;
+    };
   }, [router]);
 
   return (

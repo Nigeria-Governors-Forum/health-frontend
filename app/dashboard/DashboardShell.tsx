@@ -12,6 +12,7 @@ import {
   TopbarFiltersProvider,
   useTopbarFilters,
 } from "../context/TopbarFiltersContext";
+import { Endpoints, httpClient } from "../api-client/src";
 import Sidebar from "../components/Sidebar";
 
 const stateLogos: Record<string, string> = {
@@ -65,23 +66,34 @@ export default function DashboardShell({
   const router = useRouter();
 
   useEffect(() => {
-    let token =
-      typeof window !== "undefined" ? sessionStorage.getItem("token") : null;
-    if (!token && typeof window !== "undefined") {
-      token = localStorage.getItem("token");
-      if (token) {
-        sessionStorage.setItem("token", token);
+    let active = true;
+    const verifyCookieSession = async () => {
+      try {
+        const profile = await httpClient.get<Record<string, any>>(
+          Endpoints.auth.profile,
+        );
+        if (!active) return;
+        sessionStorage.setItem("user", JSON.stringify(profile));
+      } catch {
+        if (!active) return;
+        sessionStorage.clear();
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        router.replace("/");
       }
-    }
-    if (!token) {
-      router.replace("/");
-    }
+    };
+    void verifyCookieSession();
+    return () => {
+      active = false;
+    };
   }, [router]);
 
   const handleLogout = () => {
+    void httpClient.post(Endpoints.auth.logout, {}).catch(() => null);
     if (typeof window !== "undefined") {
       sessionStorage.clear();
-      localStorage.clear();
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
     }
     router.replace("/");
   };

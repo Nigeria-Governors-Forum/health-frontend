@@ -1,6 +1,7 @@
-import { Endpoints } from "./endpoints";
-
 export function getApiUrl(): string {
+  if (typeof window !== "undefined") {
+    return "/api/backend";
+  }
   const raw = process.env.NEXT_PUBLIC_API_URL?.trim();
   if (!raw) {
     throw new Error(
@@ -17,24 +18,14 @@ async function request<T>(
   headers: Record<string, string> = {}
 ): Promise<T> {
   const apiUrl = getApiUrl();
-  let finalHeaders: Record<string, string> = {
+  const finalHeaders: Record<string, string> = {
     "Content-Type": "application/json",
     ...headers,
   };
 
-  const isPublicAuthPath =
-    path === Endpoints.auth.login || path === Endpoints.auth.officialLogin;
-
-  if (!isPublicAuthPath && typeof window !== "undefined") {
-    const token =
-      sessionStorage.getItem("token") || localStorage.getItem("token");
-    if (token) {
-      finalHeaders.Authorization = `Bearer ${token}`;
-    }
-  }
-
   const res = await fetch(`${apiUrl}${path}`, {
     method,
+    credentials: "include",
     headers: finalHeaders,
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -56,17 +47,10 @@ export const httpClient = {
     headers: Record<string, string> = {},
   ): Promise<{ blob: Blob; contentType: string }> => {
     const apiUrl = getApiUrl();
-    const finalHeaders: Record<string, string> = { ...headers };
-    if (typeof window !== "undefined") {
-      const token =
-        sessionStorage.getItem("token") || localStorage.getItem("token");
-      if (token) {
-        finalHeaders.Authorization = `Bearer ${token}`;
-      }
-    }
     const res = await fetch(`${apiUrl}${path}`, {
       method: "GET",
-      headers: finalHeaders,
+      credentials: "include",
+      headers,
     });
     if (!res.ok) {
       const errorText = await res.text();
@@ -87,17 +71,10 @@ export const httpClient = {
     headers: Record<string, string> = {},
   ): Promise<T> => {
     const apiUrl = getApiUrl();
-    const finalHeaders: Record<string, string> = { ...headers };
-    if (typeof window !== "undefined") {
-      const token =
-        sessionStorage.getItem("token") || localStorage.getItem("token");
-      if (token) {
-        finalHeaders.Authorization = `Bearer ${token}`;
-      }
-    }
     const res = await fetch(`${apiUrl}${path}`, {
       method: "POST",
-      headers: finalHeaders,
+      credentials: "include",
+      headers,
       body,
     });
     if (!res.ok) {

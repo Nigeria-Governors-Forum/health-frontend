@@ -177,7 +177,7 @@ export default function UserManagementView({
     const loadCurrentUser = async () => {
       try {
         if (typeof window !== "undefined") {
-          const cached = localStorage.getItem("user");
+          const cached = sessionStorage.getItem("user");
           if (cached) {
             const parsed = JSON.parse(cached);
             if (active && parsed) {

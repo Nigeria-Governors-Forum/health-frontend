@@ -34,16 +34,15 @@ export default function HomeLoginClient() {
   async function fetchData() {
     try {
       const stats: {
-        access_token: string;
         user: User;
       } = await httpClient.post(Endpoints.auth.login, {
         email: username,
         password,
       });
-      sessionStorage.setItem("token", stats.access_token);
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      sessionStorage.removeItem("token");
       sessionStorage.setItem("user", JSON.stringify(stats.user));
-      localStorage.setItem("token", stats.access_token);
-      localStorage.setItem("user", JSON.stringify(stats.user));
 
       router.push("/dashboard");
       toast.success(`Welcome, ${username}!`);
